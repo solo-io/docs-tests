@@ -1,0 +1,36 @@
+format: 1
+source: assets/kgw-docs/snippets/waf-memory-sizing.md
+blocks:
+- f9764e8400bd31c7 sh
+- da325c6b8381d891 sh
+- db125d02cb9513a6 console
+tags:
+- paths: waf-enable
+  block: 1
+  fingerprint: da325c6b8381d891
+  lang: sh
+  lines: 18cb4ed9 3a2953b0
+  preview: kubectl get pods -n kgateway-system -l app.kubernetes.io/name=waf-server \
+  form:
+    attr: paths="waf-enable"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 2
+    fingerprint: db125d02cb9513a6
+    lang: console
+    lines: db125d02
+    preview: waf-server-enterprise-kgateway-6d5f8c7b9d-x2k4p   1   OOMKilled
+  content: |-
+    {{< doc-test paths="waf-enable" >}}
+    # The label selector and jsonpath must select the WAF server pod: an empty
+    # selection prints nothing and still exits 0, so check the output.
+    restarts=$(kubectl get pods -n kgateway-system -l app.kubernetes.io/name=waf-server \
+      -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.status.containerStatuses[0].restartCount}{"\t"}{.status.containerStatuses[0].lastState.terminated.reason}{"\n"}{end}')
+    echo "$restarts"
+    case "$restarts" in
+      *waf-server-enterprise-kgateway-*) echo "the restart check lists the WAF server pod" ;;
+      *) echo "the restart check listed no WAF server pod" >&2; exit 1 ;;
+    esac
+    {{< /doc-test >}}
