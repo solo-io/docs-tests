@@ -4,7 +4,10 @@ blocks:
 - 83a3319e904c55b8 yaml
 - db081ab2936cac95 yaml
 - 415ee97d73943083 bash
-- 2e7831fcb59eff53
+- e3d2b3ec9062d3eb
+- cd2f0416ff77f5d2 yaml
+- 9d3fa1c921910bfe sh
+- 14857a0feb7977dc console
 tags:
 - paths: waf-enable
   block: 0
@@ -36,6 +39,26 @@ tags:
     attr: paths="waf-enable"
     only: true
     lead: ' '
+- paths: waf-enable
+  block: 4
+  fingerprint: cd2f0416ff77f5d2
+  lang: yaml
+  lines: 16c71da1 bd0fb8f4 24bf663e 8c8c4228 9048f7b8 1288d06d 36184fa5 9cc14d83 356067ee 9eb3a28d ff7360cf a1f4619b cab2be2b 77f1ea54 0123dda7 fba8a78b 2629ac0e 4a0d84c8 14551a55 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="waf-enable"
+    only: true
+    lead: ' '
+- paths: waf-enable
+  block: 5
+  fingerprint: 9d3fa1c921910bfe
+  lang: sh
+  lines: 0723613b 5646450c
+  preview: kubectl get deploy waf-server-enterprise-kgateway -n kgateway-system \
+  form:
+    attr: paths="waf-enable"
+    only: true
+    lead: ' '
 hidden:
 - after:
     block: 1
@@ -61,4 +84,44 @@ hidden:
           timeoutSeconds: 300
           intervalSeconds: 5
     EOF
+    {{< /doc-test >}}
+- after:
+    block: 4
+    fingerprint: cd2f0416ff77f5d2
+    lang: yaml
+    lines: 16c71da1 bd0fb8f4 24bf663e 8c8c4228 9048f7b8 1288d06d 36184fa5 9cc14d83 356067ee 9eb3a28d ff7360cf a1f4619b cab2be2b 77f1ea54 0123dda7 fba8a78b 2629ac0e 4a0d84c8 14551a55 abc56510
+    preview: kubectl apply -f- <<EOF
+  content: |-
+    {{< doc-test paths="waf-enable" >}}
+    YAMLTest -f - <<'EOF'
+    - name: "the waf-server container has the 512Mi memory limit from waf.resources"
+      wait:
+        target:
+          kind: Deployment
+          metadata:
+            namespace: {{< reuse "kgw-docs/snippets/namespace.md" >}}
+            name: waf-server-enterprise-kgateway
+        jsonPath: "$.spec.template.spec.containers[0].resources.limits.memory"
+        jsonPathExpectation:
+          comparator: equals
+          value: "512Mi"
+        polling:
+          timeoutSeconds: 300
+          intervalSeconds: 5
+    - name: "the waf-server container sets GOMEMLIMIT to 90% of 512Mi (483183820 bytes)"
+      wait:
+        target:
+          kind: Deployment
+          metadata:
+            namespace: {{< reuse "kgw-docs/snippets/namespace.md" >}}
+            name: waf-server-enterprise-kgateway
+        jsonPath: "$.spec.template.spec.containers[0].env[?(@.name=='GOMEMLIMIT')].value"
+        jsonPathExpectation:
+          comparator: equals
+          value: "483183820"
+        polling:
+          timeoutSeconds: 300
+          intervalSeconds: 5
+    EOF
+    kubectl rollout status deployment/waf-server-enterprise-kgateway -n {{< reuse "kgw-docs/snippets/namespace.md" >}} --timeout=300s
     {{< /doc-test >}}
