@@ -153,13 +153,20 @@ def verdict(key: str, result: dict | None, affected: set[str] | None, known: set
     on_affected_page = affected is None or step.get("file") in affected
     if step.get("kind") in PAGE_KINDS and on_affected_page:
         page = step["file"]
-        # No line number: it counts lines in the page as rendered, after reuse
-        # and rebase are expanded, which matches no file the contributor
-        # edits. The command is what they can search for.
-        parts = [
-            f"This step in `{page}` failed. "
-            "Find it on the page, fix it, then push the fix.",
-        ]
+        # `line` counts lines in the page as rendered, after reuse and rebase
+        # are expanded, which matches no file the contributor edits. `origin`,
+        # when the runner found it, is the file and line they do edit. The
+        # command is always shown, so they can search for it either way.
+        if step.get("origin"):
+            parts = [
+                f"This step in `{page}` failed. It comes from `{step['origin']}`. "
+                "Fix it there, then push the fix.",
+            ]
+        else:
+            parts = [
+                f"This step in `{page}` failed. "
+                "Find it on the page, fix it, then push the fix.",
+            ]
         if step.get("command"):
             parts += ["", "**Step**", "", _fence(step["command"])]
         if step.get("output_tail"):

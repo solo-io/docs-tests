@@ -78,6 +78,26 @@ tags:
     attr: paths="guardrails-regex,guardrails-regex-run"
     only: true
     lead: ' '
+- paths: guardrails-regex-run
+  block: 3
+  fingerprint: 2662d5f15e0701b3
+  lang: sh
+  lines: a8bd636c 2665f611 4b3b16d3 021fb596 09d1b3dd 3766f7bc d10b36aa cfae0d42 fc075a9d
+  preview: curl -v "$INGRESS_GW_ADDRESS/openai" -H content-type:application/json -d '{
+  form:
+    attr: paths="guardrails-regex-run"
+    only: true
+    lead: ' '
+- paths: guardrails-regex-run
+  block: 6
+  fingerprint: 04e2fa219e0061df
+  lang: sh
+  lines: adf11cef 2665f611 4b3b16d3 021fb596 09d1b3dd 761734e9 d10b36aa cfae0d42 fc075a9d
+  preview: curl "$INGRESS_GW_ADDRESS/openai" -H content-type:application/json -d '{
+  form:
+    attr: paths="guardrails-regex-run"
+    only: true
+    lead: ' '
 - paths: guardrails-regex,guardrails-regex-run
   block: 9
   fingerprint: 145b049405d465f4
@@ -86,6 +106,16 @@ tags:
   preview: kubectl apply -f - <<EOF
   form:
     attr: paths="guardrails-regex,guardrails-regex-run"
+    only: true
+    lead: ' '
+- paths: guardrails-regex-run
+  block: 10
+  fingerprint: ba9393f39b7e4c98
+  lang: sh
+  lines: adf11cef 2665f611 4b3b16d3 021fb596 09d1b3dd 4321d8d1 d10b36aa cfae0d42 c83aa0a4
+  preview: curl "$INGRESS_GW_ADDRESS/openai" -H content-type:application/json -d '{
+  form:
+    attr: paths="guardrails-regex-run"
     only: true
     lead: ' '
 - paths: guardrails-regex

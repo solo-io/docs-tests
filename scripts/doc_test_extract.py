@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import argparse
+import difflib
 import json
 import os
 import re
@@ -21,6 +22,18 @@ SHELL_LANGS = {"", "sh", "bash", "shell", "zsh", "yaml", "yml"}
 # in one block reach the next. Its page blocks are PowerShell fences; its hidden
 # blocks are PowerShell too, whatever language the hidden block was given.
 PWSH_LANGS = {"powershell", "pwsh", "ps1", "ps"}
+
+# `check_output: true` on a scenario (see build_script). A page command block is
+# paired with the example output shown after it, and when that example has an
+# HTTP status line, the test asserts the command returned the same status. That
+# is what makes a typo in a visible curl fail: curl exits 0 on a 404, so the
+# command alone never fails.
+COMMAND_LANGS = {"sh", "bash", "shell", "zsh"}
+OUTPUT_LANGS = {"", "console", "text", "txt", "output", "plaintext"}
+HTTP_STATUS_RE = re.compile(r"HTTP/[0-9.]+ ([0-9]{3})")
+# Lines that end the search for a command's example output: a heading, or the
+# next numbered step.
+OUTPUT_SEARCH_STOP_RE = re.compile(r"^\s*(#{1,6}\s|\d+\.\s)")
 
 
 # An upstream version directory under content/docs/<mode>/: latest, main, or a
@@ -61,6 +74,31 @@ def split_rebase_file(file_value: str) -> Tuple[str, Optional[str], str]:
 ASSERT_PREFIXES = ("YAMLTest", "yamltest")
 
 
+# Written at the top of a `check_output: true` script. A page block's output goes
+# to a file through fd redirection, not a pipe, so the block still runs in this
+# shell: variables it exports reach later blocks, and `set -e` still stops on the
+# first failing command. The EXIT trap prints the captured output when a block
+# fails mid-capture, so the log shows it.
+CHECK_OUTPUT_PRELUDE = [
+    'DOC_TEST_LAST_OUTPUT="$(mktemp)"',
+    "DOC_TEST_CAPTURING=",
+    "doc_test_capture_start() { exec 3>&1 4>&2 >\"$DOC_TEST_LAST_OUTPUT\" 2>&1; DOC_TEST_CAPTURING=1; }",
+    "doc_test_capture_end() { exec 1>&3 2>&4 3>&- 4>&-; DOC_TEST_CAPTURING=; cat \"$DOC_TEST_LAST_OUTPUT\"; }",
+    # Keep the failing command's exit status: without `exit $rc`, the trap's
+    # last command sets it, and a failed block would pass.
+    "trap 'rc=$?; if [ -n \"$DOC_TEST_CAPTURING\" ]; then doc_test_capture_end; fi; exit $rc' EXIT",
+    "doc_test_expect_status() {",
+    "  local want=\"$1\" got",
+    "  got=$(grep -oE 'HTTP/[0-9.]+ [0-9]{3}' \"$DOC_TEST_LAST_OUTPUT\" | tail -n 1 | awk '{print $2}' || true)",
+    "  if [ \"$got\" != \"$want\" ]; then",
+    "    echo \"DOC TEST FAILURE: the command at $2 ($4) returned ${got:+HTTP }${got:-no HTTP status line}, but the example output at $3 shows HTTP $want. Check the command for a typo, or update the example output.\" >&2",
+    "    exit 1",
+    "  fi",
+    "}",
+    "",
+]
+
+
 def step_kind(block: "CodeBlock") -> str:
     if not block.hidden:
         return "page"
@@ -94,6 +132,21 @@ class CodeBlock:
     # after its anchor -- which shares the same start_line -- and relative to
     # sibling entries from the same assert: list. See select_blocks().
     synthetic_order: Optional[int] = None
+    # Set on a command block whose example output shows an HTTP status line:
+    # the status, and the line of the example output block. See
+    # _link_example_outputs.
+    expected_status: Optional[str] = None
+    expected_line: Optional[int] = None
+    # Where an author finds the block: the file they edit and its line there.
+    # `start_line` counts lines in the page as reuse expands it, which matches
+    # no file when the page reuses an asset. See _assign_origins.
+    origin_file: Optional[str] = None
+    origin_line: Optional[int] = None
+    expected_origin: Optional[str] = None
+
+    @property
+    def origin(self) -> Optional[str]:
+        return f"{self.origin_file}:{self.origin_line}" if self.origin_file else None
 
 
 @dataclass
@@ -111,6 +164,7 @@ class FileResult:
     code_blocks: List[CodeBlock] = field(default_factory=list)
     test_includes: List[TestInclude] = field(default_factory=list)
     links: List[str] = field(default_factory=list)
+    origins_assigned: bool = False
 
 
 def _load_link_version_map(repo_root: Path, product: Optional[str] = None) -> Dict[str, str]:
@@ -786,7 +840,39 @@ class Extractor:
             )
 
             i = j + 1 if j < len(lines) else j
+        self._link_example_outputs(blocks, lines)
         return blocks
+
+    @staticmethod
+    def _link_example_outputs(blocks: List[CodeBlock], lines: List[str]) -> None:
+        """Pair each command block with the example output shown after it.
+
+        The output block must come before the next heading or numbered step,
+        and say "output" in one of the three lines above it ("Example output:").
+        Other command blocks in between are skipped, because a tabbed command
+        (LoadBalancer and port-forward) shows one example output after its last
+        tab. Only an HTTP status line is taken from the example: response
+        bodies from the test's mock provider never match a real provider's.
+        """
+        for k, block in enumerate(blocks):
+            if block.language not in COMMAND_LANGS:
+                continue
+            for nxt in blocks[k + 1:]:
+                between = lines[block.start_line:nxt.start_line - 1]
+                if any(OUTPUT_SEARCH_STOP_RE.match(l) for l in between):
+                    break
+                if nxt.language in COMMAND_LANGS:
+                    continue
+                if nxt.language not in OUTPUT_LANGS or nxt.paths:
+                    break
+                above = [l for l in lines[:nxt.start_line - 1] if l.strip()][-3:]
+                if not any("output" in l.lower() for l in above):
+                    break
+                m = HTTP_STATUS_RE.search(nxt.content)
+                if m:
+                    block.expected_status = m.group(1)
+                    block.expected_line = nxt.start_line
+                break
 
     def _extract_hidden_shell_blocks(self, source_file: Path, text: str) -> List[CodeBlock]:
         blocks: List[CodeBlock] = []
@@ -938,6 +1024,142 @@ class Extractor:
         self.file_cache[file_path] = result
         return result
 
+    @staticmethod
+    def _unmarked_line_map(text: str) -> Optional[Dict[int, int]]:
+        """Line index in a page with test markup attached -> line index in the page without it.
+
+        Test markup lives in docs-tests and is attached to a copy of the page
+        before extraction (annotations.py attach), which inserts hidden checks
+        and so moves every line after them. The file an author edits has no
+        markup. None when the page carries no markup, so lines map to
+        themselves.
+        """
+        if 'paths="' not in text and "doc-test" not in text:
+            return None
+        import annotations as ann  # same directory; only needed for marked pages
+        clean = ann.parse(text, preview=False).lines
+        marked = []
+        for line in text.split("\n"):
+            m = ann.FENCE.match(line)
+            if m and ann.PATHS_ATTR.search(m.group(3)):
+                line = m.group(1) + m.group(2) + ann.strip_paths(m.group(3))[0]
+            marked.append(line)
+        out: Dict[int, int] = {}
+        for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, marked, clean, autojunk=False).get_opcodes():
+            if op == "equal":
+                for k in range(i2 - i1):
+                    out[i1 + k] = j1 + k
+        return out
+
+    _SHORTCODE_RE = re.compile(r"\{\{[<%].*?[>%]\}\}")
+
+    @classmethod
+    def _body_similarity(cls, expanded: List[str], source: List[str]) -> float:
+        """How alike an expanded block body is to a body in a source file, 0 to 1.
+
+        A source line can hold inline shortcodes (`--namespace {{< reuse ... >}}`)
+        that expansion replaced, so each shortcode matches any text there.
+        """
+        if not expanded and not source:
+            return 1.0
+        def same(e: str, src: str) -> bool:
+            if "{{" not in src:
+                return e == src
+            parts = cls._SHORTCODE_RE.split(src)
+            return re.fullmatch(".*?".join(re.escape(x) for x in parts), e, re.S) is not None
+        if len(expanded) == len(source):
+            return sum(same(e, src) for e, src in zip(expanded, source)) / len(expanded)
+        return difflib.SequenceMatcher(None, expanded, source, autojunk=False).ratio()
+
+    def _assign_origins(self, file_path: Path, expanded: str, blocks: List[CodeBlock]) -> None:
+        """Find each block in the file an author edits, and its line there.
+
+        Expansion inlines reused assets and drops excluded version blocks, so a
+        block's line in the expanded page is not its line in any file. This
+        looks for the block in the page and in every file the page reuses or
+        includes: the same opener line, then the closest body. Inline snippets
+        such as a model name are expanded in the block and not in its file, so
+        bodies are compared for similarity, not equality. Identical blocks are
+        matched in document order, which is the order expansion keeps.
+
+        Only for messages and comments. Step markers keep the expanded page and
+        line, which test selection and failure matching depend on.
+        """
+        # Index the reuse and include edges once: the link walk records
+        # thousands of edges, and scanning them per file dominated the cost.
+        if getattr(self, "_reuse_index_size", -1) != len(self.recursion_edges):
+            index: Dict[str, List[str]] = {}
+            for src, dst, kind in self.recursion_edges:
+                if kind in ("reuse", "include"):
+                    index.setdefault(os.path.realpath(src), []).append(os.path.realpath(dst))
+            self._reuse_index, self._reuse_index_size = index, len(self.recursion_edges)
+        tree = [file_path.resolve()]
+        seen = {str(tree[0])}
+        for f in tree:
+            for dst in self._reuse_index.get(str(f), ()):
+                if dst not in seen:
+                    seen.add(dst)
+                    tree.append(Path(dst))
+        raw: Dict[Path, List[str]] = {}
+        unmarked: Dict[Path, Optional[Dict[int, int]]] = {}
+        for f in tree:
+            try:
+                text = self._read_file(f)
+            except OSError:
+                continue
+            raw[f] = text.split("\n")
+            unmarked[f] = self._unmarked_line_map(text)
+        exp_lines = expanded.split("\n")
+        used: Set[Tuple[Path, int]] = set()
+        for block in sorted(blocks, key=lambda b: b.start_line):
+            # A hidden check is not in the page an author edits; it lives in a
+            # docs-tests annotation file, so it gets no origin.
+            if block.hidden or block.from_metadata or block.start_line < 1 or block.start_line > len(exp_lines):
+                continue
+            opener = exp_lines[block.start_line - 1].strip()
+            if not opener:
+                continue
+            closer = None
+            body = [l.strip() for l in block.content.split("\n") if l.strip()]
+            best: Optional[Tuple[float, int, int, Path]] = None
+            for order, f in enumerate(tree):
+                lines = raw.get(f)
+                if not lines:
+                    continue
+                for i, line in enumerate(lines):
+                    if line.strip() != opener or (f, i) in used:
+                        continue
+                    cand: List[str] = []
+                    for l in lines[i + 1:]:
+                        st = l.strip()
+                        if (closer and st.startswith(closer)) or (not closer and re.match(r"^`{3,}\s*$", st)):
+                            break
+                        if st:
+                            cand.append(st)
+                    score = self._body_similarity(body, cand)
+                    key = (score, -order, -i, f)
+                    if best is None or key[:3] > best[:3]:
+                        best = key
+            if best is None or best[0] < 0.5:
+                continue
+            f, i = best[3], -best[2]
+            used.add((f, i))
+            lmap = unmarked.get(f)
+            if lmap is not None:
+                if i not in lmap:
+                    continue
+                i = lmap[i]
+            try:
+                block.origin_file = f.relative_to(self.repo_root.resolve()).as_posix()
+            except ValueError:
+                block.origin_file = f.as_posix()
+            block.origin_line = i + 1
+        by_line = {b.start_line: b for b in blocks if not b.hidden and not b.from_metadata}
+        for block in blocks:
+            if block.expected_line is not None:
+                out = by_line.get(block.expected_line)
+                block.expected_origin = out.origin if out else None
+
     def walk(self) -> None:
         # The third field is True for a page that is reached only by following a
         # link. `select_blocks` never takes blocks from such a page (see
@@ -1064,6 +1286,17 @@ class Extractor:
             lines = ["$ErrorActionPreference = 'Stop'", "$PSNativeCommandUseErrorActionPreference = $true", ""]
         else:
             lines = ["#!/usr/bin/env bash", "set -euo pipefail", ""]
+        check_output = bool(self.definition.get("check_output")) and self.shell != "pwsh"
+        # Origins only for the pages this script takes steps from. A scenario
+        # walks every page its pages link to, and working out origins for all
+        # of them made generation more than ten times slower.
+        for path in {b.file_path.resolve() for b in blocks}:
+            result = self.file_cache.get(path)
+            if result is not None and not getattr(result, "origins_assigned", False):
+                self._assign_origins(path, result.expanded_text, result.code_blocks)
+                result.origins_assigned = True
+        if check_output:
+            lines.extend(CHECK_OUTPUT_PRELUDE)
         seen = set()
         for block in blocks:
             content = block.content.strip("\n")
@@ -1076,11 +1309,34 @@ class Extractor:
             if block.hidden and block.from_metadata:
                 lines.append(f"# Hidden source (front-matter assert, anchored at {rel}:{block.start_line}): paths={','.join(block.paths)}")
             elif block.hidden:
-                lines.append(f"# Hidden source: {rel}:{block.start_line} paths={','.join(block.paths)}")
+                lines.append(f"# Hidden source: {rel}:{block.start_line} paths={','.join(block.paths)}"
+                             + (f" origin={block.origin}" if block.origin else ""))
             else:
-                lines.append(f"# Source: {rel}:{block.start_line} paths={','.join(block.paths)}")
+                lines.append(f"# Source: {rel}:{block.start_line} paths={','.join(block.paths)}"
+                             + (f" origin={block.origin}" if block.origin else ""))
             lines.append(step_marker(step_kind(block), rel, block.start_line, self.shell))
-            lines.append(content)
+            if check_output and not block.hidden:
+                lines.append("doc_test_capture_start")
+                lines.append(content)
+                lines.append("doc_test_capture_end")
+                if block.expected_status:
+                    # Part of the page step, not an assert: the command and its
+                    # example output are both on the page, so a mismatch is the
+                    # author's to fix, and the PR check reports only page and
+                    # setup failures to the author. Locations name the file the
+                    # author edits (see _assign_origins), and the message quotes
+                    # the command so it can be found even when they do not.
+                    first = next((l.strip() for l in content.splitlines() if l.strip()), "")
+                    if len(first) > 70:
+                        first = first[:67] + "..."
+                    quoted = first.replace("'", "'\\''")
+                    where = block.origin or f"{rel}:{block.start_line}"
+                    example = block.expected_origin or f"{rel}:{block.expected_line}"
+                    lines.append(
+                        f"doc_test_expect_status {block.expected_status} '{where}' '{example}' '{quoted}'"
+                    )
+            else:
+                lines.append(content)
             lines.append("")
 
         seen_tests = set()

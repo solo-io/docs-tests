@@ -601,10 +601,29 @@ def align(old_fps: List[str], new_fps: List[str]) -> Dict[int, tuple]:
     return res
 
 
+def positional(old_fps: List[str], new_fps: List[str]) -> Dict[int, int]:
+    """Old block index -> the new block in the same place, for edited regions of equal size.
+
+    A tabbed command (LoadBalancer and port-forward tabs) is two nearly
+    identical blocks. An edit to both, such as a new URL path, leaves each old
+    block exactly as similar to its own new version as to its twin, so
+    `close_match` cannot choose. When a `replace` run has as many new blocks as
+    old ones, the block in the same position is the answer `map_blocks` falls
+    back to, and only when it is tied for the best score.
+    """
+    out: Dict[int, int] = {}
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, old_fps, new_fps, autojunk=False).get_opcodes():
+        if op == "replace" and i2 - i1 == j2 - j1:
+            for k in range(i2 - i1):
+                out[i1 + k] = j1 + k
+    return out
+
+
 def map_blocks(ann: dict, page: Page, refs: List[dict]) -> Dict[int, tuple]:
     """Resolve every old block the markup refers to: old index -> (state, new index, score)."""
     old_fps = [b.split()[0] for b in ann.get("blocks", [])]
     aligned = align(old_fps, [b.fp for b in page.blocks])
+    same_place = positional(old_fps, [b.fp for b in page.blocks])
     wanted: Dict[int, dict] = {}
     for r in refs:
         if r.get("block") is not None:
@@ -622,6 +641,14 @@ def map_blocks(ann: dict, page: Page, refs: List[dict]) -> Dict[int, tuple]:
             if j is not None:
                 out[bi] = (CLOSE, j, score)
                 continue
+            # A tie between twins (see `positional`): take the block in the
+            # same place if it is one of the best, never a weaker candidate.
+            p = same_place.get(bi)
+            if p is not None and p in cands and page.blocks[p].lang == ref.get("lang", ""):
+                ps = similarity(_split(ref["lines"]), page.blocks[p].lines)
+                if ps >= MIN_SIMILARITY and ps >= score:
+                    out[bi] = (CLOSE, p, ps)
+                    continue
             out[bi] = (NEEDS_UPDATE, None, score)
             continue
         same = [j for j, b in enumerate(page.blocks) if b.fp == ref["fingerprint"]]

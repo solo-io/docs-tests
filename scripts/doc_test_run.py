@@ -49,6 +49,9 @@ class TestCase:
     # bash, or pwsh for a page written in PowerShell (a Windows install guide).
     # A pwsh scenario is generated as one .ps1 script and run with `pwsh -File`.
     shell: str = "bash"
+    # Assert each page command's HTTP status against the example output shown
+    # after it (see doc_test_extract.build_script). Opt-in per scenario.
+    check_output: bool = False
 
 
 RUNNERS = ("linux", "macos", "windows")
@@ -542,6 +545,7 @@ def build_test_cases_from_manifests(
                     f"{mpath}: scenario '{name}' has `runner: {runner}`; use one of {', '.join(RUNNERS)}."
                 )
 
+            check_output = bool(entry.get("check_output", False))
             shell = str(entry.get("shell") or "bash")
             if shell not in SHELLS:
                 raise RuntimeError(
@@ -600,6 +604,7 @@ def build_test_cases_from_manifests(
                             type=test_type,
                             runner=runner,
                             shell=shell,
+                            check_output=check_output,
                         )
                     )
 
@@ -1172,13 +1177,36 @@ def script_steps(script: str) -> List[Tuple[str, str]]:
             continue
         command: List[str] = []
         for body in lines[i + 1:]:
-            if body.startswith(("# Source:", "# Hidden source", "# Test include:")):
+            if body.startswith(("# Source:", "# Hidden source", "# Test include:")) or STEP_MARKER_LINE.match(body):
                 break
+            # The check_output wrapper (doc_test_capture_*, doc_test_expect_status)
+            # is not the page's command: leave it out of what the author sees
+            # and out of the step id.
+            if body.startswith("doc_test_"):
+                continue
             command.append(body)
         while command and not command[-1].strip():
             command.pop()
         steps.append((match.group(1), "\n".join(command[:FAILED_STEP_COMMAND_LINES])))
     return steps
+
+
+ORIGIN_RE = re.compile(r"\sorigin=(\S+)\s*$")
+
+
+def step_origin(script: str, marker: str) -> Optional[str]:
+    """The file and line an author edits for a step, from the `origin=` on its source comment.
+
+    `file` and `line` in a failed step name the page as reuse expands it, which
+    test selection and failure matching rely on. `origin` is for people.
+    """
+    lines = script.splitlines()
+    for i, text in enumerate(lines):
+        m = STEP_MARKER_LINE.match(text)
+        if m and m.group(1) == marker and i > 0:
+            o = ORIGIN_RE.search(lines[i - 1])
+            return o.group(1) if o and lines[i - 1].startswith("#") else None
+    return None
 
 
 def _parse_marker(marker: str) -> Optional[Tuple[str, str, int]]:
@@ -1216,10 +1244,12 @@ def failed_step_from(marker: str, script: str, output: str) -> Optional[Dict[str
         step = _parse_marker(step_marker)
         if step is not None:
             reached.append(step_hash(step[0], step[1], step_command))
+    origin = step_origin(script, marker)
     return {
         "kind": kind,
         "file": file,
         "line": line,
+        **({"origin": origin} if origin else {}),
         "command": command,
         "output_tail": "\n".join(output.strip().splitlines()[-FAILED_STEP_OUTPUT_LINES:]),
         "reached": reached,
@@ -1699,6 +1729,7 @@ def main() -> int:
             },
             "options": DEFAULT_OPTIONS,
             "shell": test_case.shell,
+            "check_output": test_case.check_output,
             "sources": [
                 {
                     "file": src["file"],

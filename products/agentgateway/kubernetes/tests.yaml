@@ -592,6 +592,9 @@ scenarios:
     type:
     - schema
     - functional
+    # Run the visible curls and check each HTTP status against the example
+    # output on the page, so a typo in a curl fails the test.
+    check_output: true
     needs:
     - install-standard
     - gateway
