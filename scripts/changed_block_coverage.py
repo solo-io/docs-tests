@@ -236,7 +236,10 @@ def hidden_texts(ann: dict, ann_file: Path) -> List[Tuple[str, str]]:
             if p.exists():
                 text += "\n" + p.read_text(encoding="utf-8")
         label = ann_lib.CANON_OPEN.match(text.strip().split("\n", 1)[0].strip())
-        out.append((label.group(1) if label else "hidden check", text))
+        # Comments explain a check and often name the old value on purpose
+        # ("the setup route matches only /openai"); only commands count.
+        code = "\n".join(l for l in text.split("\n") if not l.lstrip().startswith("#"))
+        out.append((label.group(1) if label else "hidden check", code))
     return out
 
 
