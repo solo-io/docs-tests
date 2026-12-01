@@ -142,10 +142,11 @@ hidden:
     EOF
     {{< /doc-test >}}
 - after:
-    fingerprint: 4ccf4918d63eb5f0
+    block: 9
+    fingerprint: a0fb27c6fd71cad5
     lang: console
-    lines: 4ccf4918
-    preview: 'data: {"jsonrpc":"2.0","id":4,"result":{"content":[{"type":"text","text":"<!doct'
+    lines: a0fb27c6
+    preview: 06a47098-e176-4874-a1e6-fcd6056fcd4a
   content: |-
     {{< doc-test paths="mcp-guardrails" >}}
     YAMLTest -f - <<'EOF'
@@ -167,12 +168,12 @@ hidden:
         statusCode: 200
     EOF
     {{< /doc-test >}}
-  status: needs-update
 - after:
-    fingerprint: 4ccf4918d63eb5f0
+    block: 16
+    fingerprint: 3a9750d1fc27b7cd
     lang: console
-    lines: 4ccf4918
-    preview: 'data: {"jsonrpc":"2.0","id":4,"result":{"content":[{"type":"text","text":"<!doct'
+    lines: 90066fec 4ccf4918
+    preview: 'event: message'
   content: |-
     {{< doc-test paths="mcp-guardrails" >}}
     # Assert the guardrails behaviors end-to-end: response-phase mutation,
@@ -210,4 +211,3 @@ hidden:
 
     echo "PASS: MCP guardrails mutate, deny, and allow behaviors verified"
     {{< /doc-test >}}
-  status: needs-update
