@@ -464,5 +464,44 @@ class ParseVersionedTests(unittest.TestCase):
         self.assertEqual(paths[None], [pathlib.Path("/tmp/x=y").resolve(), pathlib.Path("c").resolve()])
 
 
+# Gateway API 1.7's address item: a oneOf whose branches name only `type` and
+# `value`, beside the item's own `routability` field.
+ADDRESS_ITEM = {
+    "type": "object",
+    "oneOf": [
+        {"properties": {"type": {"enum": ["IPAddress"]}, "value": {"anyOf": [{"format": "ipv4"}, {"format": "ipv6"}]}}},
+        {"properties": {"type": {"not": {"enum": ["IPAddress"]}}}},
+    ],
+    "properties": {
+        "type": {"type": "string"},
+        "value": {"type": "string"},
+        "routability": {"type": "string"},
+    },
+}
+
+
+@unittest.skipUnless(importlib.util.find_spec("jsonschema"), "jsonschema is not installed")
+class MakeStrictTests(unittest.TestCase):
+    def validator(self, schema):
+        import copy
+        import doc_test_schema_check as S
+        return S._validator(S._make_strict(copy.deepcopy(schema)))
+
+    def test_oneof_branch_does_not_reject_a_sibling_field(self):
+        v = self.validator(ADDRESS_ITEM)
+        self.assertEqual([e.message for e in v.iter_errors({"type": "IPAddress", "routability": "Cluster"})], [])
+
+    def test_unknown_field_is_still_rejected(self):
+        v = self.validator(ADDRESS_ITEM)
+        errors = [e.message for e in v.iter_errors({"type": "IPAddress", "bogus": "x"})]
+        self.assertTrue(any("bogus" in m for m in errors), errors)
+
+    def test_field_named_like_a_keyword_is_still_tightened(self):
+        schema = {"type": "object", "properties": {"not": {"type": "object", "properties": {"a": {"type": "string"}}}}}
+        v = self.validator(schema)
+        errors = [e.message for e in v.iter_errors({"not": {"a": "x", "bogus": 1}})]
+        self.assertTrue(any("bogus" in m for m in errors), errors)
+
+
 if __name__ == "__main__":
     unittest.main()

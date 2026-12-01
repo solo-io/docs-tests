@@ -60,7 +60,6 @@ class GateTests(unittest.TestCase):
             KEY: {"status": "failed", "type": "functional", "failed_step": {
                 "kind": "setup", "file": HUB_PAGE, "line": 9, "command": "kubectl rollout restart deployment/agentgateway",
                 "output_tail": 'deployments.apps "agentgateway" not found'}},
-            f"{HUB_PAGE}::schema-only::schema": {"status": "failed", "type": "schema"},
             f"{HUB_PAGE}::fine": {"status": "passed", "type": "functional"},
         }}
         self.failures = CF.collect(results, "agentgateway-enterprise", "", self.ws, self.ws / "consumer",
@@ -86,6 +85,19 @@ class GateTests(unittest.TestCase):
         self.assertEqual(self.failures[0]["upstream_page"], UP_REL)
         self.assertEqual(self.failures[0]["step"]["upstream_file"], UP_REL)
         self.assertIn("not found", self.failures[0]["output"])
+
+    def test_collect_lists_a_schema_failure_with_its_error_as_output(self):
+        error = f"{HUB_PAGE}:12: config file at frontendPolicies/tracing: is not valid under any of the given schemas"
+        failures = CF.collect({"tests": {
+            f"{HUB_PAGE}::view-schema": {"status": "failed", "type": "schema", "error": error},
+            f"{HUB_PAGE}::ok-schema": {"status": "passed", "type": "schema"},
+            f"{HUB_PAGE}::manual": {"status": "failed", "type": "live"},
+        }}, "agentgateway-enterprise", "", self.ws, self.ws / "consumer", {"latest": "latest"})
+        self.assertEqual([f["key"] for f in failures], [f"{HUB_PAGE}::view-schema"])
+        self.assertEqual(failures[0]["type"], "schema")
+        self.assertIsNone(failures[0]["step"])
+        self.assertEqual(failures[0]["output"], error)
+        self.assertEqual(failures[0]["upstream_page"], UP_REL)
 
     # rule 1
 

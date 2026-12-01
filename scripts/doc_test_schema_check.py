@@ -122,16 +122,33 @@ def _make_strict(node):
     `additionalProperties` is already an explicit schema (the map-type pattern,
     e.g. `additionalProperties: {type: string}` for a `map[string]string`) or
     that opts out via `x-kubernetes-preserve-unknown-fields: true` is left as-is.
+
+    Nothing under `oneOf`, `anyOf`, `allOf`, or `not` is tightened. In a
+    Kubernetes structural schema those branches only constrain values: their
+    `properties` name some of the object's fields, never all of them, and the
+    fields an object may have come from its own `properties`, which is
+    tightened. Gateway API 1.7 has `addresses[]: {oneOf: [{properties: {type,
+    value}}, ...]}` beside a `routability` field. A strict branch there rejects
+    every `type: IPAddress` address that sets `routability`, a valid Gateway
+    (agentgateway/website run 46587542115, customize-examples.md).
     """
     if isinstance(node, dict):
         if "properties" in node and "additionalProperties" not in node and not node.get("x-kubernetes-preserve-unknown-fields"):
             node["additionalProperties"] = False
-        for value in node.values():
-            _make_strict(value)
+        for key, value in node.items():
+            if key == "properties" and isinstance(value, dict):
+                # Field name -> schema. A field may be named `not` or `allOf`.
+                for field_schema in value.values():
+                    _make_strict(field_schema)
+            elif key not in _VALUE_VALIDATION_KEYS:
+                _make_strict(value)
     elif isinstance(node, list):
         for item in node:
             _make_strict(item)
     return node
+
+
+_VALUE_VALIDATION_KEYS = ("oneOf", "anyOf", "allOf", "not")
 
 
 def _validator(schema: dict):

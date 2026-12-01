@@ -893,6 +893,17 @@ the failing scenario passes on a cluster with the fix applied, and nothing reach
    annotation here too (`products/<product>/annotations/<page>.yaml`): a hidden
    check that broke lives there, not in the page.
 
+   A `schema` failure (`"type": "schema"`) has no step. Its `output` is the schema
+   check's error, in the form `<page>:<line>: <Kind> at <path>: <message>`. The line
+   is counted after each `{{< reuse >}}` is expanded, so find the block by its
+   content, not by the line number. The message names the field that the version
+   tree's schema rejects: a field that was renamed or removed, a value of the wrong
+   type, or a required field that the block leaves out. Read the schema for that
+   tree before you decide. The schema check takes the same files as the product's
+   nightly schema job. When the block is valid and the check is wrong, the kind is
+   `unknown`. Say why in the reason, because the check's code is not a file a fix
+   may change.
+
 3. **Decide what kind of failure it is.**
 
    | Kind | What it looks like | What to do |
@@ -973,8 +984,10 @@ a cluster. It fails when any of the following is true:
 
 A check edited to fix a failure may change more than a re-anchor would, so
 `annotation_fix_check.py --exempt-pages` does not hold it to the small-edit rule. The
-cluster run holds it instead: the workflow re-runs every failure with a fix, and drops
-the fix of any that still fails.
+re-run holds it instead: the workflow re-runs every failure with a fix, and drops the
+fix of any that still fails. A `functional` failure re-runs on a kind cluster. A
+`schema` failure re-runs the schema check on its page, with the schemas of the
+product's nightly schema job, in a job that runs none of the page's commands.
 
 #### A second attempt
 

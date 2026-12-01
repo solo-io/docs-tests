@@ -956,6 +956,11 @@ def collect_cluster_context(cluster_name: str, context_dir: Path) -> None:
 CLUSTER_CREATE_ATTEMPTS = 3
 CLUSTER_CREATE_RETRY_DELAY_SECONDS = 15
 
+# Number of times to try "kind delete cluster" after a test, and the pause
+# between tries. See the cleanup in run_test_case.
+CLUSTER_DELETE_ATTEMPTS = 3
+CLUSTER_DELETE_RETRY_DELAY_SECONDS = 5
+
 # Substrings that mark a cluster-creation failure as a transient image-pull issue
 # rather than a real problem with the test or cluster config. Matching is
 # case-insensitive. We deliberately keep this narrow so genuine failures fail fast.
@@ -1015,29 +1020,74 @@ _TOOL_CRASH_MARKERS = (
 )
 
 
+def _failure_text(result: Dict[str, Any]) -> str:
+    """The error and the failed step's output, where a failure's cause is written."""
+    fs = result.get("failed_step") or {}
+    return f"{result.get('error') or ''}\n{fs.get('output_tail') or ''}"
+
+
 def _is_tool_crash(result: Dict[str, Any]) -> bool:
     if result.get("status") == "passed":
         return False
-    error = result.get("error") or ""
-    return any(marker in error for marker in _TOOL_CRASH_MARKERS)
+    return any(marker in _failure_text(result) for marker in _TOOL_CRASH_MARKERS)
 
 
-def run_with_tool_crash_retry(run_once: Callable[[], Dict[str, Any]], key: str) -> Dict[str, Any]:
-    """Run a test, and run it again if it failed on a known tool crash.
+# Number of times to run a test whose failure was a download that the server
+# refused for a moment, and the pause before each rerun. In agentgateway/website
+# run 46587542115, github.com answered 45 release downloads (the Gateway API
+# CRDs, `kubectl apply -f https://github.com/...`) with status 618 over nine
+# minutes, and downloads in between succeeded, so 9 tests failed before
+# reaching their own pages. The pause gives the server time to recover.
+TRANSIENT_DOWNLOAD_ATTEMPTS = 3
+TRANSIENT_DOWNLOAD_RETRY_DELAY_SECONDS = 30
+
+# kubectl: `error: unable to read URL "https://...", server reported 618 , status code=618`.
+# curl -f: `curl: (22) The requested URL returned error: 503`.
+# Only a status that means "try again later": 429, 5xx, and GitHub's 618. A 404
+# is a wrong URL on the page, which a rerun cannot fix, so it is not matched.
+_TRANSIENT_DOWNLOAD_RE = re.compile(
+    r'unable to read URL "https?://[^"]+",.*?status code=(?:429|5\d\d|618)\b'
+    r"|curl: \(22\) The requested URL returned error: (?:429|5\d\d|618)\b"
+)
+
+
+def _is_transient_download_failure(result: Dict[str, Any]) -> bool:
+    if result.get("status") == "passed":
+        return False
+    return bool(_TRANSIENT_DOWNLOAD_RE.search(_failure_text(result)))
+
+
+def run_with_tool_crash_retry(
+    run_once: Callable[[], Dict[str, Any]],
+    key: str,
+    sleep: Callable[[float], None] = time.sleep,
+) -> Dict[str, Any]:
+    """Run a test, and run it again if it failed on a known tool crash or a
+    download that the server refused for a moment.
 
     `run_once` must start from a clean slate each call; run_test_case creates and
     deletes its own cluster, so it does. A result that needed a retry carries
-    `retried: <count>` so a crash that keeps recurring still shows in the report.
+    `retried: <count>` so a cause that keeps recurring still shows in the report.
     """
     result: Dict[str, Any] = {}
-    for attempt in range(1, TOOL_CRASH_ATTEMPTS + 1):
+    attempt = 0
+    while True:
+        attempt += 1
         result = run_once()
-        if attempt == TOOL_CRASH_ATTEMPTS or not _is_tool_crash(result):
-            break
-        logger.warning(
-            "Tool crash in %s (attempt %d/%d); rerunning the test",
-            key, attempt, TOOL_CRASH_ATTEMPTS,
-        )
+        if _is_tool_crash(result) and attempt < TOOL_CRASH_ATTEMPTS:
+            logger.warning(
+                "Tool crash in %s (attempt %d/%d); rerunning the test",
+                key, attempt, TOOL_CRASH_ATTEMPTS,
+            )
+            continue
+        if _is_transient_download_failure(result) and attempt < TRANSIENT_DOWNLOAD_ATTEMPTS:
+            logger.warning(
+                "Download refused for a moment in %s (attempt %d/%d); rerunning the test in %ds",
+                key, attempt, TRANSIENT_DOWNLOAD_ATTEMPTS, TRANSIENT_DOWNLOAD_RETRY_DELAY_SECONDS,
+            )
+            sleep(TRANSIENT_DOWNLOAD_RETRY_DELAY_SECONDS)
+            continue
+        break
     if attempt > 1:
         result["retried"] = attempt - 1
     return result
@@ -1224,6 +1274,7 @@ def run_test_case(repo_root: Path, test_case: TestCase, cluster_prefix: str, con
     status = "failed"
     error: Optional[str] = None
     failed_step: Optional[Dict[str, Any]] = None
+    cleanup_warning: Optional[str] = None
     collected_context_dir: Optional[Path] = None
 
     logger.info('\n')
@@ -1329,10 +1380,20 @@ def run_test_case(repo_root: Path, test_case: TestCase, cluster_prefix: str, con
                 except subprocess.TimeoutExpired:
                     cloud_provider.kill()
 
-            delete_code, delete_output = run_command(["kind", "delete", "cluster", "--name", cluster_name], repo_root)
-            if delete_code != 0 and not error:
-                error = delete_output.strip()
-                status = "failed"
+            # Deleting the cluster is cleanup, not part of the test. Docker can
+            # fail to stop the node container for a moment ("did not receive an
+            # exit event", agentgateway/website run 46587542115, where a passing
+            # helm-install was reported failed for it), so try again, and if it
+            # still fails, warn instead of failing the test.
+            for delete_attempt in range(1, CLUSTER_DELETE_ATTEMPTS + 1):
+                delete_code, delete_output = run_command(["kind", "delete", "cluster", "--name", cluster_name], repo_root)
+                if delete_code == 0:
+                    break
+                if delete_attempt < CLUSTER_DELETE_ATTEMPTS:
+                    time.sleep(CLUSTER_DELETE_RETRY_DELAY_SECONDS)
+            if delete_code != 0:
+                logger.warning("Could not delete cluster '%s': %s", cluster_name, delete_output.strip())
+                cleanup_warning = delete_output.strip()
 
     result = {
         "status": status,
@@ -1343,6 +1404,8 @@ def run_test_case(repo_root: Path, test_case: TestCase, cluster_prefix: str, con
         result["error"] = error
     if failed_step:
         result["failed_step"] = failed_step
+    if cleanup_warning:
+        result["cleanup_warning"] = cleanup_warning
     if collected_context_dir is not None:
         result["context_dir"] = str(collected_context_dir.relative_to(repo_root))
     return result

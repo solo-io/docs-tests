@@ -65,7 +65,8 @@ hidden:
     #   * "Step 4": a `:streamGenerateContent` request without `alt=sse` is rejected
     #     with the documented status (400) and the documented INVALID_ARGUMENT
     #     message. This check needs no provider, because agentgateway answers it
-    #     before any upstream call.
+    #     before any upstream call. In 1.8 and later the request is forwarded
+    #     instead, so the check is that the local rejection is gone.
     #
     # WHAT THIS TEST DOES NOT VALIDATE (and why):
     #   * The request and response in "Step 3" - external dependency; a real
@@ -156,6 +157,7 @@ hidden:
     preview: '{'
   content: |-
     {{< doc-test paths="gemini-inbound" >}}
+    {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}
     YAMLTest -f - <<'EOF'
     - name: streamGenerateContent without alt=sse is rejected before the provider is called
       retries: 1
@@ -181,6 +183,22 @@ hidden:
             comparator: contains
             value: "streamGenerateContent requires alt=sse"
     EOF
+    {{< /version >}}
+    {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}
+    # In 1.8 and later the request is forwarded instead of rejected. The secret
+    # holds a placeholder key, so the provider answers with an auth error; the
+    # check is only that the local alt=sse rejection is gone.
+    STATUS=$(curl -s --max-time 30 -o /tmp/agw-stream-noalt.json -w '%{http_code}' \
+      -X POST "http://${INGRESS_GW_ADDRESS}:80/v1beta/models/gemini-2.5-flash:streamGenerateContent" \
+      -H content-type:application/json \
+      -d '{"contents": [{"role": "user", "parts": [{"text": "Count to five"}]}]}')
+    if grep -q "requires alt=sse" /tmp/agw-stream-noalt.json; then
+      echo "FAIL: streamGenerateContent without alt=sse was still rejected locally (status $STATUS)"
+      cat /tmp/agw-stream-noalt.json
+      exit 1
+    fi
+    echo "ok: streamGenerateContent without alt=sse is forwarded (status $STATUS)"
+    {{< /version >}}
     {{< /doc-test >}}
 - after:
     block: 7

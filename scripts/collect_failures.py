@@ -14,8 +14,10 @@ hub's agentgateway pages), pass --consumer-root, --upstream-root and
 also resolved to the upstream page it rebases, under `upstream_page`, because
 that page, not the shell, is what a content fix edits.
 
-Only `functional` and `live` failures are listed. A `schema` failure has no
-cluster step to re-run, and the fixer only publishes a fix it has re-run.
+`functional` and `schema` failures are listed. A `schema` failure has no
+step: its `output` is the schema check's error, which names the page and line
+(`<page>:<line>: <Kind> at <path>: <message>`), and the fixer re-runs the schema
+check, not a cluster, to verify its fix.
 
 Each entry:
 
@@ -42,7 +44,7 @@ from reuse_consumers import rebase_targets, resolve_rebase_target  # noqa: E402
 # Enough to see the error and the commands just before it, small enough that a
 # dozen failures fit in an agent's first read.
 OUTPUT_CHARS = 4000
-FIXABLE_TYPES = {"functional"}
+FIXABLE_TYPES = {"functional", "schema"}
 
 
 def split_key(key: str) -> tuple[str, str, str]:

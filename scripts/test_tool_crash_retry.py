@@ -14,7 +14,12 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-from doc_test_run import TOOL_CRASH_ATTEMPTS, run_with_tool_crash_retry  # noqa: E402
+from doc_test_run import (  # noqa: E402
+    TOOL_CRASH_ATTEMPTS,
+    TRANSIENT_DOWNLOAD_ATTEMPTS,
+    TRANSIENT_DOWNLOAD_RETRY_DELAY_SECONDS,
+    run_with_tool_crash_retry,
+)
 
 HELM_PANIC = (
     "Release \"agentgateway\" does not exist. Installing it now.\n"
@@ -72,6 +77,58 @@ class ToolCrashRetryTests(unittest.TestCase):
         self.assertEqual(runs.calls, TOOL_CRASH_ATTEMPTS)
         self.assertEqual(result["status"], "failed")
         self.assertEqual(result["retried"], TOOL_CRASH_ATTEMPTS - 1)
+
+
+# kubectl's message when github.com refuses a release download for a moment
+# (agentgateway/website run 46587542115).
+GITHUB_618 = (
+    'error: unable to read URL "https://github.com/kubernetes-sigs/gateway-api/releases/download/'
+    'v1.7.0/standard-install.yaml", server reported 618 , status code=618'
+)
+
+
+class TransientDownloadRetryTests(unittest.TestCase):
+    def run_with(self, runs):
+        self.pauses = []
+        return run_with_tool_crash_retry(runs, "page.md::t", sleep=self.pauses.append)
+
+    def test_github_618_then_pass_is_marked_retried(self):
+        runs = FakeRuns({"status": "failed", "error": GITHUB_618}, {"status": "passed", "checks": []})
+        result = self.run_with(runs)
+        self.assertEqual(runs.calls, 2)
+        self.assertEqual(result["status"], "passed")
+        self.assertEqual(result["retried"], 1)
+        self.assertEqual(self.pauses, [TRANSIENT_DOWNLOAD_RETRY_DELAY_SECONDS])
+
+    def test_found_in_the_failed_step_output(self):
+        runs = FakeRuns(
+            {"status": "failed", "error": "exit 1", "failed_step": {"output_tail": GITHUB_618}},
+            {"status": "passed", "checks": []},
+        )
+        self.run_with(runs)
+        self.assertEqual(runs.calls, 2)
+
+    def test_curl_503_is_retried(self):
+        runs = FakeRuns(
+            {"status": "failed", "error": "curl: (22) The requested URL returned error: 503"},
+            {"status": "passed", "checks": []},
+        )
+        self.run_with(runs)
+        self.assertEqual(runs.calls, 2)
+
+    def test_a_404_is_not_retried(self):
+        """A wrong URL on the page is a real failure."""
+        runs = FakeRuns({"status": "failed", "error": GITHUB_618.replace("618", "404")})
+        self.run_with(runs)
+        self.assertEqual(runs.calls, 1)
+        self.assertEqual(self.pauses, [])
+
+    def test_618_every_time_stops_at_the_limit(self):
+        runs = FakeRuns(*[{"status": "failed", "error": GITHUB_618}] * TRANSIENT_DOWNLOAD_ATTEMPTS)
+        result = self.run_with(runs)
+        self.assertEqual(runs.calls, TRANSIENT_DOWNLOAD_ATTEMPTS)
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["retried"], TRANSIENT_DOWNLOAD_ATTEMPTS - 1)
 
 
 if __name__ == "__main__":
