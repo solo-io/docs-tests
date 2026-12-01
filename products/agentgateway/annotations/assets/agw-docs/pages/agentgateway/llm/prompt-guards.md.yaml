@@ -200,6 +200,22 @@ tags:
     lead: ' '
 hidden:
 - after:
+    block: 0
+    fingerprint: c79a01b6f1e791d2
+    lang: yaml
+    lines: 1b7d1862 fbc30693 7f57603a 8c8c4228 b309a767 8af957d1 36184fa5 588a5d84 b5a028c9 56bf9360 6666820d bb85cefe ad3afdb1 7262a56b 14ddcd05 51da151f ceea3490 eaaad965 92bb250e 0a1a0438 d31c69b7 eb54a172 99c83b01 60c03189 a10b540a abc56510
+    preview: kubectl apply -f - <<'EOF'
+  content: |-
+    {{< doc-test paths="guardrails-regex-run" >}}
+    # The guide sends requests to /v1/chat/completions, the default route in the
+    # OpenAI setup guide. The openai-setup prerequisite applies the Custom route
+    # instead, which matches only /openai. Drop that route's match and rewrite so
+    # it serves every path, as the default route does. The route keeps its name,
+    # so the policies in this guide still attach to it.
+    kubectl patch httproute openai -n {{< reuse "agw-docs/snippets/namespace.md" >}} --type=json \
+      -p '[{"op":"remove","path":"/spec/rules/0/filters"},{"op":"remove","path":"/spec/rules/0/matches"}]'
+    {{< /doc-test >}}
+- after:
     block: 1
     fingerprint: 5432b9c66bb9b68a
     lang: yaml
@@ -224,7 +240,7 @@ hidden:
              intervalSeconds: 2
        - name: a prompt that mentions a credit card is rejected
          http:
-           url: "http://${INGRESS_GW_ADDRESS}:80/openai"
+           url: "http://${INGRESS_GW_ADDRESS}:80/v1/chat/completions"
            method: POST
            headers:
              content-type: application/json
@@ -237,7 +253,7 @@ hidden:
            statusCode: 403
        - name: the same prompt without the word credit is allowed
          http:
-           url: "http://${INGRESS_GW_ADDRESS}:80/openai"
+           url: "http://${INGRESS_GW_ADDRESS}:80/v1/chat/completions"
            method: POST
            headers:
              content-type: application/json
@@ -277,7 +293,7 @@ hidden:
              intervalSeconds: 2
        - name: a credit card number in the response is masked
          http:
-           url: "http://${INGRESS_GW_ADDRESS}:80/openai"
+           url: "http://${INGRESS_GW_ADDRESS}:80/v1/chat/completions"
            method: POST
            headers:
              content-type: application/json
