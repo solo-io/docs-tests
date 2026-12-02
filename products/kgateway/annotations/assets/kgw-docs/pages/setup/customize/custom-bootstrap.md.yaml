@@ -97,6 +97,13 @@ hidden:
           timeoutSeconds: 300
           intervalSeconds: 5
     EOF
+    # Programmed can turn True a moment before the control plane creates the
+    # proxy Deployment (seen in enterprise), and `rollout status` fails at once
+    # on a Deployment that does not exist yet. Wait for it to exist first.
+    for attempt in $(seq 1 60); do
+      kubectl get deployment custom -n kgateway-system >/dev/null 2>&1 && break
+      echo "deployment/custom does not exist yet, retrying ($attempt/60)"; sleep 2
+    done
     kubectl rollout status deployment/custom -n kgateway-system --timeout=300s
     # The control plane generates a ConfigMap named after the Gateway, with the
     # Envoy bootstrap in its envoy.yaml entry. The next step reads it.
