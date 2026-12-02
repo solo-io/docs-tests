@@ -134,8 +134,10 @@ hidden:
   content: |-
     {{< doc-test paths="install-httpbin" >}}
     YAMLTest -f - <<'EOF'
+    # 10 retries: the load balancer can reset a connection while cloud-provider-kind
+    # updates it, even after the warm-up request above got an answer.
     - name: verify httpbin returns 200 for www.example.com
-      retries: 1
+      retries: 10
       http:
         url: "http://${INGRESS_GW_ADDRESS}:80/headers"
         method: GET

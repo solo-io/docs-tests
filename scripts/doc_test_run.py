@@ -1048,11 +1048,24 @@ TRANSIENT_DOWNLOAD_RETRY_DELAY_SECONDS = 30
 
 # kubectl: `error: unable to read URL "https://...", server reported 618 , status code=618`.
 # curl -f: `curl: (22) The requested URL returned error: 503`.
+# helm (chart URL): `Error: failed to fetch https://.../tempo-1.24.4.tgz : 618 jwt:expired`
+# (kgateway.dev run 46594315711, otel-stack).
 # Only a status that means "try again later": 429, 5xx, and GitHub's 618. A 404
 # is a wrong URL on the page, which a rerun cannot fix, so it is not matched.
+#
+# Go clients (helm, kubectl) that lose the connection get no status at all:
+# `Error: failed to perform "FetchReference" on source: Get "https://cr.kgateway.dev/v2/...":
+# read tcp 10.1.1.16:47170->172.67.165.197:443: read: connection reset by peer`
+# (kgateway.dev run 46859884768, keycloak-setup). That form is matched only for
+# an https URL whose host is a name, not an IP address: the tests' own requests
+# go to the gateway's IP address, and a gateway that resets connections is a
+# real failure.
 _TRANSIENT_DOWNLOAD_RE = re.compile(
     r'unable to read URL "https?://[^"]+",.*?status code=(?:429|5\d\d|618)\b'
     r"|curl: \(22\) The requested URL returned error: (?:429|5\d\d|618)\b"
+    r"|failed to fetch https?://\S+ : (?:429|5\d\d|618)\b"
+    r'|Get "https://[A-Za-z][^"/:]*\.[A-Za-z]+[/:"][^"]*":[^\n]*?'
+    r"(?:connection reset by peer|i/o timeout|TLS handshake timeout)"
 )
 
 
