@@ -1,0 +1,122 @@
+format: 1
+source: assets/kgw-docs/pages/traffic-management/header-control/max-request-headers-size.md
+blocks:
+- a38ec0237be6259b yaml
+- 05c2a0ab4608c73e sh
+- 9e351e944f725be5 sh
+- 4259049d37c460ce console
+- 7f9e2dee8f4de6a5 sh
+- 8a4def0fb559306d sh
+- 73602d57ed7063e5 console
+- 73fa7e879a00b0ed sh
+tags:
+- paths: max-request-headers-size
+  block: 0
+  fingerprint: a38ec0237be6259b
+  lang: yaml
+  lines: 16c71da1 d664f32c 9144003f 8c8c4228 6f82cb46 0bebd850 36184fa5 588a5d84 b5a028c9 cd44d8cd 9278ed91 0b02fb9c 74de47a5 95f1d909 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="max-request-headers-size"
+    only: true
+    lead: ' '
+- paths: max-request-headers-size
+  block: 1
+  fingerprint: 05c2a0ab4608c73e
+  lang: sh
+  lines: 471779c4 801a20c9
+  preview: 'curl -i http://$INGRESS_GW_ADDRESS:8080/headers -H "host: www.example.com" \'
+  form:
+    attr: paths="max-request-headers-size"
+    only: true
+    lead: ' '
+- paths: max-request-headers-size
+  block: 4
+  fingerprint: 7f9e2dee8f4de6a5
+  lang: sh
+  lines: 471779c4 e4caecab
+  preview: 'curl -i http://$INGRESS_GW_ADDRESS:8080/headers -H "host: www.example.com" \'
+  form:
+    attr: paths="max-request-headers-size"
+    only: true
+    lead: ' '
+- paths: max-request-headers-size
+  block: 7
+  fingerprint: 73fa7e879a00b0ed
+  lang: sh
+  lines: 73fa7e87
+  preview: kubectl delete listenerpolicy max-request-headers-size -n {{< reuse "kgw-docs/sn
+  form:
+    attr: paths="max-request-headers-size"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 0
+    fingerprint: a38ec0237be6259b
+    lang: yaml
+    lines: 16c71da1 d664f32c 9144003f 8c8c4228 6f82cb46 0bebd850 36184fa5 588a5d84 b5a028c9 cd44d8cd 9278ed91 0b02fb9c 74de47a5 95f1d909 abc56510
+    preview: kubectl apply -f- <<EOF
+  content: |2-
+       {{< doc-test paths="max-request-headers-size" >}}
+       YAMLTest -f - <<'EOF'
+       - name: wait for the max-request-headers-size ListenerPolicy to be accepted
+         wait:
+           target:
+             kind: ListenerPolicy
+             metadata:
+               namespace: kgateway-system
+               name: max-request-headers-size
+           jsonPath: "$.status.ancestors[0].conditions[?(@.type=='Accepted')].status"
+           jsonPathExpectation:
+             comparator: equals
+             value: "True"
+           polling:
+             timeoutSeconds: 300
+             intervalSeconds: 5
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 3
+    fingerprint: 4259049d37c460ce
+    lang: console
+    lines: 92413e97 ab5df625
+    preview: HTTP/1.1 200 OK
+  content: |2-
+       {{< doc-test paths="max-request-headers-size" >}}
+       YAMLTest -f - <<'EOF'
+       - name: max-request-headers-size - a request with a 500-byte header, under the 1 KiB limit, gets 200
+         retries: 5
+         command:
+           command: "curl -s -o /dev/null --max-time 5 -w '%{http_code}' http://${INGRESS_GW_ADDRESS}:8080/headers -H 'host: www.example.com' -H \"x-large-header: $(printf '%500s' '' | tr ' ' a)\""
+         source:
+           type: local
+         expect:
+           exitCode: 0
+           stdout:
+             equals: "200"
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 6
+    fingerprint: 73602d57ed7063e5
+    lang: console
+    lines: 8c526638 b650a623 fa948eea 8fd4c756 5f7c6523 6caa5261 56d32f52
+    preview: HTTP/1.1 431 Request Header Fields Too Large
+  content: |2-
+       {{< doc-test paths="max-request-headers-size" >}}
+       YAMLTest -f - <<'EOF'
+       - name: max-request-headers-size - a request with a 2,000-byte header, over the 1 KiB limit, gets 431 from the gateway proxy
+         retries: 20
+         command:
+           command: "curl -s -o /dev/null -D - --max-time 5 http://${INGRESS_GW_ADDRESS}:8080/headers -H 'host: www.example.com' -H \"x-large-header: $(printf '%2000s' '' | tr ' ' a)\""
+         source:
+           type: local
+         expect:
+           exitCode: 0
+           stdout:
+           - matches: '^HTTP/1\.1 431'
+           - contains: 'x-envoy-upstream-service-time'
+             negate: true
+       EOF
+       {{< /doc-test >}}

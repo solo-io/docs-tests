@@ -1,0 +1,325 @@
+format: 1
+source: assets/kgw-docs/pages/traffic-management/header-control/request-id.md
+blocks:
+- 6db1d63ff458c8c0 sh
+- f66b57747d3b948f sh
+- ef14f4a6e17acb1d console
+- 5b866129e2ee31fd yaml
+- 6db1d63ff458c8c0 sh
+- f66b57747d3b948f sh
+- a87ebb6ad97a90c3 console
+- a4eefe91e3e7e08a sh
+- 7e32b22f75020c3b sh
+- 23b44af1d4757aaa console
+- f22f2e9e1fad9976 yaml
+- a4eefe91e3e7e08a sh
+- 7e32b22f75020c3b sh
+- 88342ed1783c09ad console
+- 64c1ba08cda22d29 yaml
+- f420a4cefb8fc543 sh
+- 9d2f7fd6a7993f0b sh
+- 33590531c64ace96 console
+- 802c6b7fce4bfb8e sh
+tags:
+- paths: request-id
+  block: 0
+  fingerprint: 6db1d63ff458c8c0
+  lang: sh
+  lines: 4555a4cb 0c4e6bf4
+  preview: 'curl http://$INGRESS_GW_ADDRESS:8080/headers -H "host: www.example.com" \'
+  form:
+    attr: paths="request-id"
+    only: true
+    lead: ' '
+- paths: request-id
+  block: 3
+  fingerprint: 5b866129e2ee31fd
+  lang: yaml
+  lines: 16c71da1 d664f32c 9144003f 8c8c4228 3fe6c3d7 0bebd850 36184fa5 588a5d84 b5a028c9 cd44d8cd 9278ed91 0b02fb9c 74de47a5 1adc0a50 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="request-id"
+    only: true
+    lead: ' '
+- paths: request-id
+  block: 4
+  fingerprint: 6db1d63ff458c8c0
+  lang: sh
+  lines: 4555a4cb 0c4e6bf4
+  preview: 'curl http://$INGRESS_GW_ADDRESS:8080/headers -H "host: www.example.com" \'
+  form:
+    attr: paths="request-id"
+    only: true
+    lead: ' '
+- paths: request-id
+  block: 7
+  fingerprint: a4eefe91e3e7e08a
+  lang: sh
+  lines: a4eefe91
+  preview: 'curl http://$INGRESS_GW_ADDRESS:8080/headers -H "host: www.example.com"'
+  form:
+    attr: paths="request-id"
+    only: true
+    lead: ' '
+- paths: request-id
+  block: 10
+  fingerprint: f22f2e9e1fad9976
+  lang: yaml
+  lines: 16c71da1 d664f32c 9144003f 8c8c4228 3fe6c3d7 0bebd850 36184fa5 588a5d84 b5a028c9 cd44d8cd 9278ed91 0b02fb9c 74de47a5 3b3f6048 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="request-id"
+    only: true
+    lead: ' '
+- paths: request-id
+  block: 11
+  fingerprint: a4eefe91e3e7e08a
+  lang: sh
+  lines: a4eefe91
+  preview: 'curl http://$INGRESS_GW_ADDRESS:8080/headers -H "host: www.example.com"'
+  form:
+    attr: paths="request-id"
+    only: true
+    lead: ' '
+- paths: request-id
+  block: 14
+  fingerprint: 64c1ba08cda22d29
+  lang: yaml
+  lines: 16c71da1 d664f32c 9144003f 8c8c4228 3fe6c3d7 0bebd850 36184fa5 588a5d84 b5a028c9 cd44d8cd 9278ed91 0b02fb9c 74de47a5 1adc0a50 ff947302 e367b7b4 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="request-id"
+    only: true
+    lead: ' '
+- paths: request-id
+  block: 18
+  fingerprint: 802c6b7fce4bfb8e
+  lang: sh
+  lines: 802c6b7f
+  preview: kubectl delete listenerpolicy request-id -n {{< reuse "kgw-docs/snippets/namespa
+  form:
+    attr: paths="request-id"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 2
+    fingerprint: ef14f4a6e17acb1d
+    lang: console
+    lines: 021fb596 2e253c22 c7197869 817ad316 39d4b54e 6056662a 6ef1e4db 39d4b54e 0653176f f538f08a 39d4b54e cf93d32e 3bc0f6e2 39d4b54e 45bf2c44 88270499 39d4b54e 59bc501f 70635b0e 39d4b54e cfa27b48 a321f717 39d4b54e b467788d 0b85f8e7 cfae0d42 d10b36aa d10b36aa
+    preview: '{'
+  content: |-
+    {{< doc-test paths="request-id" >}}
+    YAMLTest -f - <<'EOF'
+    - name: request-id - default replaces the client x-request-id with a UUID
+      retries: 5
+      command:
+        command: |
+          rid=$(curl -s --max-time 5 http://${INGRESS_GW_ADDRESS}:8080/headers -H 'host: www.example.com' -H 'x-request-id: my-request-123' | jq -r '.headers["X-Request-Id"][0] // "none"')
+          if echo "$rid" | grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'; then echo uuid; else echo "not a UUID: $rid"; fi
+      source:
+        type: local
+      expect:
+        exitCode: 0
+        stdout:
+          equals: "uuid"
+    EOF
+    {{< /doc-test >}}
+- after:
+    section: Keep request IDs from clients
+    line: 70fd2164c1743334
+    occurrence: 0
+    words: 012cfb52 6ee0eb49 663ea1bf b5bea41b 663ea1bf 6ca7ea2f b9776d7d c0a49d56 1e0584a2 8e7fc023 ca978112 948fe603 c626da0c 99262a02 28391d3b cc037394 2ad8a704 0695b563 ca978112 11507a0e cd42404d
+    block_before:
+      block: 3
+      fingerprint: 5b866129e2ee31fd
+      lang: yaml
+      lines: 16c71da1 d664f32c 9144003f 8c8c4228 3fe6c3d7 0bebd850 36184fa5 588a5d84 b5a028c9 cd44d8cd 9278ed91 0b02fb9c 74de47a5 1adc0a50 abc56510
+      preview: kubectl apply -f- <<EOF
+  content: |2-
+       {{< doc-test paths="request-id" >}}
+       YAMLTest -f - <<'EOF'
+       - name: wait for the request-id ListenerPolicy (preserveExternalRequestId) to be accepted
+         wait:
+           target:
+             kind: ListenerPolicy
+             metadata:
+               namespace: kgateway-system
+               name: request-id
+           jsonPath: "$.status.ancestors[0].conditions[?(@.type=='Accepted')].status"
+           jsonPathExpectation:
+             comparator: equals
+             value: "True"
+           polling:
+             timeoutSeconds: 300
+             intervalSeconds: 5
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 6
+    fingerprint: a87ebb6ad97a90c3
+    lang: console
+    lines: ab5df625 b467788d 4c602d54 cfae0d42 ab5df625
+    preview: '...'
+  content: |2-
+       {{< doc-test paths="request-id" >}}
+       YAMLTest -f - <<'EOF'
+       - name: request-id - preserveExternalRequestId keeps the client x-request-id
+         retries: 20
+         command:
+           command: |
+             rid=$(curl -s --max-time 5 http://${INGRESS_GW_ADDRESS}:8080/headers -H 'host: www.example.com' -H 'x-request-id: my-request-123' | jq -r '.headers["X-Request-Id"][0] // "none"')
+             echo "$rid"
+         source:
+           type: local
+         expect:
+           exitCode: 0
+           stdout:
+             equals: "my-request-123"
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 9
+    fingerprint: 23b44af1d4757aaa
+    lang: console
+    lines: ab5df625 b467788d 8a747b94 cfae0d42 ab5df625
+    preview: '...'
+  content: |2-
+       {{< doc-test paths="request-id" >}}
+       YAMLTest -f - <<'EOF'
+       - name: request-id - preserveExternalRequestId still generates a UUID when none is sent
+         retries: 5
+         command:
+           command: |
+             rid=$(curl -s --max-time 5 http://${INGRESS_GW_ADDRESS}:8080/headers -H 'host: www.example.com' | jq -r '.headers["X-Request-Id"][0] // "none"')
+             if echo "$rid" | grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'; then echo uuid; else echo "not a UUID: $rid"; fi
+         source:
+           type: local
+         expect:
+           exitCode: 0
+           stdout:
+             equals: "uuid"
+       EOF
+       {{< /doc-test >}}
+- after:
+    section: Stop generating request IDs
+    line: cb615c14e88841d5
+    occurrence: 0
+    words: 773a79a3 6ee0eb49 663ea1bf fcbcf165 663ea1bf 6c45cb72 941ee53e 1f58b914 23466067 ea325d76 c0a49d56 1e0584a2 8e7fc023 ca978112 948fe603 c626da0c fa51fd49 94e8566d 79f076ab
+    block_before:
+      block: 10
+      fingerprint: f22f2e9e1fad9976
+      lang: yaml
+      lines: 16c71da1 d664f32c 9144003f 8c8c4228 3fe6c3d7 0bebd850 36184fa5 588a5d84 b5a028c9 cd44d8cd 9278ed91 0b02fb9c 74de47a5 3b3f6048 abc56510
+      preview: kubectl apply -f- <<EOF
+  content: |2-
+       {{< doc-test paths="request-id" >}}
+       YAMLTest -f - <<'EOF'
+       - name: wait for the request-id ListenerPolicy (generateRequestId false) to be accepted
+         wait:
+           target:
+             kind: ListenerPolicy
+             metadata:
+               namespace: kgateway-system
+               name: request-id
+           jsonPath: "$.status.ancestors[0].conditions[?(@.type=='Accepted')].status"
+           jsonPathExpectation:
+             comparator: equals
+             value: "True"
+           polling:
+             timeoutSeconds: 300
+             intervalSeconds: 5
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 13
+    fingerprint: 88342ed1783c09ad
+    lang: console
+    lines: 021fb596 2e253c22 c7197869 817ad316 39d4b54e 6056662a 6ef1e4db 39d4b54e 0653176f f538f08a 39d4b54e cf93d32e 3bc0f6e2 39d4b54e 45bf2c44 88270499 39d4b54e 59bc501f 70635b0e 39d4b54e cfa27b48 a321f717 cfae0d42 d10b36aa d10b36aa
+    preview: '{'
+  content: |2-
+       {{< doc-test paths="request-id" >}}
+       YAMLTest -f - <<'EOF'
+       - name: request-id - generateRequestId false forwards no X-Request-Id when none is sent
+         retries: 20
+         command:
+           command: |
+             rid=$(curl -s --max-time 5 http://${INGRESS_GW_ADDRESS}:8080/headers -H 'host: www.example.com' | jq -r '.headers["X-Request-Id"][0] // "none"')
+             echo "$rid"
+         source:
+           type: local
+         expect:
+           exitCode: 0
+           stdout:
+             equals: "none"
+       - name: request-id - generateRequestId false keeps a client x-request-id
+         retries: 5
+         command:
+           command: |
+             rid=$(curl -s --max-time 5 http://${INGRESS_GW_ADDRESS}:8080/headers -H 'host: www.example.com' -H 'x-request-id: my-request-123' | jq -r '.headers["X-Request-Id"][0] // "none"')
+             echo "$rid"
+         source:
+           type: local
+         expect:
+           exitCode: 0
+           stdout:
+             equals: "my-request-123"
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 17
+    fingerprint: 33590531c64ace96
+    lang: console
+    lines: 245843ab 021fb596 9b654588 1f16af9f a0f01a26 27c1694d 69851d0c a9570628 d10b36aa d10b36aa d10b36aa cfae0d42
+    preview: '['
+  content: |2-
+       {{< doc-test paths="request-id" >}}
+       YAMLTest -f - <<'EOF'
+       - name: wait for the request-id ListenerPolicy (packTraceReason false) to be accepted
+         wait:
+           target:
+             kind: ListenerPolicy
+             metadata:
+               namespace: kgateway-system
+               name: request-id
+           jsonPath: "$.status.ancestors[0].conditions[?(@.type=='Accepted')].status"
+           jsonPathExpectation:
+             comparator: equals
+             value: "True"
+           polling:
+             timeoutSeconds: 300
+             intervalSeconds: 5
+       - name: request-id - packTraceReason false with preserve keeps the client x-request-id
+         retries: 20
+         command:
+           command: |
+             rid=$(curl -s --max-time 5 http://${INGRESS_GW_ADDRESS}:8080/headers -H 'host: www.example.com' -H 'x-request-id: my-request-123' | jq -r '.headers["X-Request-Id"][0] // "none"')
+             echo "$rid"
+         source:
+           type: local
+         expect:
+           exitCode: 0
+           stdout:
+             equals: "my-request-123"
+       EOF
+
+       # Envoy admin check from the page's config_dump step, without a port-forward:
+       # read the admin endpoint from inside the proxy pod (same pattern as
+       # proxy-protocol.md.yaml). Retry until the new HCM config is on the listener.
+       rid_ok=""
+       for i in $(seq 1 30); do
+         rid_cfg=$(kubectl exec deploy/http -n kgateway-system -- wget -qO- 127.0.0.1:19000/config_dump \
+           | jq -c '[.. | objects | select(has("request_id_extension")) | {preserve_external_request_id, request_id_extension}]') || true
+         if jq -e 'any(.[]; .preserve_external_request_id == true
+             and .request_id_extension.typed_config.pack_trace_reason == false
+             and .request_id_extension.typed_config.use_request_id_for_trace_sampling == true)' <<<"$rid_cfg" >/dev/null 2>&1; then
+           rid_ok=yes; break
+         fi
+         echo "request_id_extension not configured yet, retrying ($i/30)"; sleep 2
+       done
+       echo "$rid_cfg"
+       if [ -z "$rid_ok" ]; then
+         echo "FAIL: expected an HCM with preserve_external_request_id true and a UuidRequestIdConfig with pack_trace_reason false, use_request_id_for_trace_sampling true"
+         exit 1
+       fi
+       {{< /doc-test >}}

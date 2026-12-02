@@ -1,0 +1,366 @@
+format: 1
+source: assets/kgw-docs/pages/traffic-management/header-control/original-client-ip.md
+blocks:
+- 4a4ed0cab187f8a3 sh
+- 81884945556ea935 sh
+- 9d6fb78f704c1294 console
+- 592a8e00e2b52d91 yaml
+- 4a4ed0cab187f8a3 sh
+- 81884945556ea935 sh
+- 873e247f3a66f474 console
+- 2dcf799eab4ba206 sh
+- a2aaa6b451c53a73 sh
+- 84602c707bb7889e console
+- daacc379daa5a74f yaml
+- f420a4cefb8fc543 sh
+- 5b0f9540835af202 sh
+- 062ec76a7f2c0dcc console
+- 27f5911d48392b19 yaml
+- 4a4ed0cab187f8a3 sh
+- 81884945556ea935 sh
+- 306de7f25ee59efd console
+- 5ce9d9f1e3c1e407 sh
+tags:
+- paths: original-client-ip
+  block: 0
+  fingerprint: 4a4ed0cab187f8a3
+  lang: sh
+  lines: 4555a4cb e7c79fc4
+  preview: 'curl http://$INGRESS_GW_ADDRESS:8080/headers -H "host: www.example.com" \'
+  form:
+    attr: paths="original-client-ip"
+    only: true
+    lead: ' '
+- paths: original-client-ip
+  block: 3
+  fingerprint: 592a8e00e2b52d91
+  lang: yaml
+  lines: 16c71da1 d664f32c 9144003f 8c8c4228 7d343797 0bebd850 36184fa5 588a5d84 b5a028c9 cd44d8cd 9278ed91 0b02fb9c 74de47a5 bc7dae16 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="original-client-ip"
+    only: true
+    lead: ' '
+- paths: original-client-ip
+  block: 4
+  fingerprint: 4a4ed0cab187f8a3
+  lang: sh
+  lines: 4555a4cb e7c79fc4
+  preview: 'curl http://$INGRESS_GW_ADDRESS:8080/headers -H "host: www.example.com" \'
+  form:
+    attr: paths="original-client-ip"
+    only: true
+    lead: ' '
+- paths: original-client-ip
+  block: 7
+  fingerprint: 2dcf799eab4ba206
+  lang: sh
+  lines: 4555a4cb 8d590779
+  preview: 'curl http://$INGRESS_GW_ADDRESS:8080/headers -H "host: www.example.com" \'
+  form:
+    attr: paths="original-client-ip"
+    only: true
+    lead: ' '
+- paths: original-client-ip
+  block: 10
+  fingerprint: daacc379daa5a74f
+  lang: yaml
+  lines: 16c71da1 d664f32c 9144003f 8c8c4228 7d343797 0bebd850 36184fa5 588a5d84 b5a028c9 cd44d8cd 9278ed91 0b02fb9c 74de47a5 ac4fb02b 42faef14 ca6c547b 6830e36e abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="original-client-ip"
+    only: true
+    lead: ' '
+- paths: original-client-ip
+  block: 14
+  fingerprint: 27f5911d48392b19
+  lang: yaml
+  lines: 16c71da1 d664f32c 9144003f 8c8c4228 7d343797 0bebd850 36184fa5 588a5d84 b5a028c9 cd44d8cd 9278ed91 0b02fb9c 74de47a5 fb212c62 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="original-client-ip"
+    only: true
+    lead: ' '
+- paths: original-client-ip
+  block: 15
+  fingerprint: 4a4ed0cab187f8a3
+  lang: sh
+  lines: 4555a4cb e7c79fc4
+  preview: 'curl http://$INGRESS_GW_ADDRESS:8080/headers -H "host: www.example.com" \'
+  form:
+    attr: paths="original-client-ip"
+    only: true
+    lead: ' '
+- paths: original-client-ip
+  block: 18
+  fingerprint: 5ce9d9f1e3c1e407
+  lang: sh
+  lines: 5ce9d9f1
+  preview: kubectl delete listenerpolicy client-ip -n {{< reuse "kgw-docs/snippets/namespac
+  form:
+    attr: paths="original-client-ip"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 2
+    fingerprint: 9d6fb78f704c1294
+    lang: console
+    lines: 021fb596 2e253c22 c7197869 817ad316 39d4b54e 6056662a 6ef1e4db 39d4b54e 0653176f f538f08a 39d4b54e cf93d32e 3bc0f6e2 39d4b54e 45bf2c44 88270499 39d4b54e 59bc501f f8bbd0cc 39d4b54e cfa27b48 a321f717 39d4b54e b467788d dc0191dd cfae0d42 d10b36aa d10b36aa
+    preview: '{'
+  content: |2-
+       {{< doc-test paths="original-client-ip" >}}
+       # Test-only helpers. The page port-forwards the Envoy admin port; the test reads
+       # the same config_dump with kubectl exec instead. oci_hcm prints the client IP
+       # settings of the HTTP connection managers on the Gateway listeners as compact
+       # JSON. oci_wait_hcm DESC PATTERN... polls until that JSON has every PATTERN,
+       # so that the request checks after a policy change run against the new config.
+       oci_hcm() {
+         kubectl exec deploy/http -n kgateway-system -- wget -qO- 127.0.0.1:19000/config_dump \
+           | jq -c '[.configs[] | select(.["@type"] == "type.googleapis.com/envoy.admin.v3.ListenersConfigDump")
+               | .dynamic_listeners[]?.active_state.listener | .. | objects
+               | select(.["@type"]? == "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager")
+               | {use_remote_address, xff_num_trusted_hops, skip_xff_append, original_ip_detection_extensions}]'
+       }
+       oci_wait_hcm() {
+         desc=$1; shift
+         for i in $(seq 1 60); do
+           hcm=$(oci_hcm) || true
+           ok=1
+           for p in "$@"; do grep -qF -- "$p" <<<"$hcm" || ok=0; done
+           if [ "$ok" = 1 ]; then echo "$hcm"; return 0; fi
+           echo "Envoy HCM does not show $desc yet, retrying ($i/60)"; sleep 5
+         done
+         echo "FAIL: Envoy HCM never showed $desc: $hcm"
+         return 1
+       }
+       YAMLTest -f - <<'EOF'
+       - name: "original-client-ip - without a ListenerPolicy, the client IP address is the source address and the XFF header gets an address appended"
+         retries: 5
+         http:
+           url: "http://${INGRESS_GW_ADDRESS}:8080/headers"
+           method: GET
+           headers:
+             host: "www.example.com"
+             X-Forwarded-For: "203.0.113.10"
+         source:
+           type: local
+         expect:
+           statusCode: 200
+           bodyJsonPath:
+           - path: "$.headers['X-Forwarded-For'][0]"
+             comparator: matches
+             value: '^203\.0\.113\.10, ?[0-9a-fA-F.:]+$'
+           - path: "$.headers['X-Envoy-External-Address'][0]"
+             comparator: equals
+             value: "203.0.113.10"
+             negate: true
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 3
+    fingerprint: 592a8e00e2b52d91
+    lang: yaml
+    lines: 16c71da1 d664f32c 9144003f 8c8c4228 7d343797 0bebd850 36184fa5 588a5d84 b5a028c9 cd44d8cd 9278ed91 0b02fb9c 74de47a5 bc7dae16 abc56510
+    preview: kubectl apply -f- <<EOF
+  content: |2-
+       {{< doc-test paths="original-client-ip" >}}
+       YAMLTest -f - <<'EOF'
+       - name: wait for the client-ip ListenerPolicy to be accepted
+         wait:
+           target:
+             kind: ListenerPolicy
+             metadata:
+               namespace: kgateway-system
+               name: client-ip
+           jsonPath: "$.status.ancestors[0].conditions[?(@.type=='Accepted')].status"
+           jsonPathExpectation:
+             comparator: equals
+             value: "True"
+           polling:
+             timeoutSeconds: 300
+             intervalSeconds: 5
+       EOF
+       oci_wait_hcm "xff_num_trusted_hops 1" '"use_remote_address":true' '"xff_num_trusted_hops":1'
+       {{< /doc-test >}}
+- after:
+    block: 6
+    fingerprint: 873e247f3a66f474
+    lang: console
+    lines: 021fb596 2e253c22 c7197869 817ad316 39d4b54e 6056662a 6ef1e4db 39d4b54e 0653176f f538f08a 39d4b54e cf93d32e 3bc0f6e2 39d4b54e 45bf2c44 a228fd8c 39d4b54e 59bc501f f8bbd0cc 39d4b54e cfa27b48 a321f717 39d4b54e b467788d 811bf53e cfae0d42 d10b36aa d10b36aa
+    preview: '{'
+  content: |2-
+       {{< doc-test paths="original-client-ip" >}}
+       YAMLTest -f - <<'EOF'
+       - name: "original-client-ip - xffNumTrustedHops 1 takes the client IP address from the XFF header and still appends to it"
+         retries: 5
+         http:
+           url: "http://${INGRESS_GW_ADDRESS}:8080/headers"
+           method: GET
+           headers:
+             host: "www.example.com"
+             X-Forwarded-For: "203.0.113.10"
+         source:
+           type: local
+         expect:
+           statusCode: 200
+           bodyJsonPath:
+           - path: "$.headers['X-Envoy-External-Address'][0]"
+             comparator: equals
+             value: "203.0.113.10"
+           - path: "$.headers['X-Forwarded-For'][0]"
+             comparator: matches
+             value: '^203\.0\.113\.10, ?[0-9a-fA-F.:]+$'
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 9
+    fingerprint: 84602c707bb7889e
+    lang: console
+    lines: ab5df625 45bf2c44 0d37f982 39d4b54e 59bc501f 3c83dd3d 39d4b54e ab5df625
+    preview: '...'
+  content: |2-
+       {{< doc-test paths="original-client-ip" >}}
+       YAMLTest -f - <<'EOF'
+       - name: "original-client-ip - xffNumTrustedHops 1 uses the rightmost XFF address, not the forged one to its left"
+         retries: 5
+         http:
+           url: "http://${INGRESS_GW_ADDRESS}:8080/headers"
+           method: GET
+           headers:
+             host: "www.example.com"
+             X-Forwarded-For: "203.0.113.10, 198.51.100.7"
+         source:
+           type: local
+         expect:
+           statusCode: 200
+           bodyJsonPath:
+           - path: "$.headers['X-Envoy-External-Address'][0]"
+             comparator: equals
+             value: "198.51.100.7"
+           - path: "$.headers['X-Forwarded-For'][0]"
+             comparator: matches
+             value: '^203\.0\.113\.10, 198\.51\.100\.7, ?[0-9a-fA-F.:]+$'
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 10
+    fingerprint: daacc379daa5a74f
+    lang: yaml
+    lines: 16c71da1 d664f32c 9144003f 8c8c4228 7d343797 0bebd850 36184fa5 588a5d84 b5a028c9 cd44d8cd 9278ed91 0b02fb9c 74de47a5 ac4fb02b 42faef14 ca6c547b 6830e36e abc56510
+    preview: kubectl apply -f- <<EOF
+  content: |2-
+       {{< doc-test paths="original-client-ip" >}}
+       YAMLTest -f - <<'EOF'
+       - name: wait for the client-ip ListenerPolicy to be accepted
+         wait:
+           target:
+             kind: ListenerPolicy
+             metadata:
+               namespace: kgateway-system
+               name: client-ip
+           jsonPath: "$.status.ancestors[0].conditions[?(@.type=='Accepted')].status"
+           jsonPathExpectation:
+             comparator: equals
+             value: "True"
+           polling:
+             timeoutSeconds: 300
+             intervalSeconds: 5
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 13
+    fingerprint: 062ec76a7f2c0dcc
+    lang: console
+    lines: 245843ab 021fb596 de45d4e0 5086a899 021fb596 bcd80bc1 a0f01a26 542864a8 3830ad6b 6731ea37 021fb596 036a370c 7e9c6142 e52a1813 021fb596 50b629ce 6e2ef3a2 d10b36aa cfae0d42 d10b36aa d10b36aa d10b36aa cfae0d42 d10b36aa cfae0d42
+    preview: '['
+  content: |2-
+       {{< doc-test paths="original-client-ip" >}}
+       # Same check as the port-forward step: useRemoteAddress is false and the XFF
+       # original IP detection extension lists both trusted CIDR ranges.
+       oci_wait_hcm "the trusted CIDR ranges" '"use_remote_address":false' \
+         'envoy.http.original_ip_detection.xff' \
+         '{"address_prefix":"10.0.0.0","prefix_len":8}' '{"address_prefix":"127.0.0.1","prefix_len":32}'
+       # The source address that the proxy sees in CI may or may not be in a trusted
+       # range, so the request check asserts only what holds either way: with
+       # useRemoteAddress false, no X-Envoy-External-Address header is set, and the
+       # XFF header keeps the addresses that the client sent.
+       YAMLTest -f - <<'EOF'
+       - name: "original-client-ip - with useRemoteAddress false and xffTrustedCIDRs, X-Envoy-External-Address is not set"
+         retries: 5
+         http:
+           url: "http://${INGRESS_GW_ADDRESS}:8080/headers"
+           method: GET
+           headers:
+             host: "www.example.com"
+             X-Forwarded-For: "198.51.100.7, 203.0.113.10, 10.0.0.5"
+         source:
+           type: local
+         expect:
+           statusCode: 200
+           bodyJsonPath:
+           - path: "$.headers['X-Envoy-External-Address']"
+             comparator: exists
+             negate: true
+           - path: "$.headers['X-Forwarded-For'][0]"
+             comparator: matches
+             value: '^198\.51\.100\.7, 203\.0\.113\.10, 10\.0\.0\.5'
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 14
+    fingerprint: 27f5911d48392b19
+    lang: yaml
+    lines: 16c71da1 d664f32c 9144003f 8c8c4228 7d343797 0bebd850 36184fa5 588a5d84 b5a028c9 cd44d8cd 9278ed91 0b02fb9c 74de47a5 fb212c62 abc56510
+    preview: kubectl apply -f- <<EOF
+  content: |2-
+       {{< doc-test paths="original-client-ip" >}}
+       YAMLTest -f - <<'EOF'
+       - name: wait for the client-ip ListenerPolicy to be accepted
+         wait:
+           target:
+             kind: ListenerPolicy
+             metadata:
+               namespace: kgateway-system
+               name: client-ip
+           jsonPath: "$.status.ancestors[0].conditions[?(@.type=='Accepted')].status"
+           jsonPathExpectation:
+             comparator: equals
+             value: "True"
+           polling:
+             timeoutSeconds: 300
+             intervalSeconds: 5
+       EOF
+       oci_wait_hcm "skip_xff_append true" '"use_remote_address":true' '"skip_xff_append":true'
+       {{< /doc-test >}}
+- after:
+    block: 17
+    fingerprint: 306de7f25ee59efd
+    lang: console
+    lines: ab5df625 45bf2c44 88270499 39d4b54e 59bc501f a228fd8c 39d4b54e ab5df625
+    preview: '...'
+  content: |2-
+       {{< doc-test paths="original-client-ip" >}}
+       YAMLTest -f - <<'EOF'
+       - name: "original-client-ip - skipXFFAppend true forwards the XFF header without appending, and the client IP address is the source address"
+         retries: 5
+         http:
+           url: "http://${INGRESS_GW_ADDRESS}:8080/headers"
+           method: GET
+           headers:
+             host: "www.example.com"
+             X-Forwarded-For: "203.0.113.10"
+         source:
+           type: local
+         expect:
+           statusCode: 200
+           bodyJsonPath:
+           - path: "$.headers['X-Forwarded-For'][0]"
+             comparator: equals
+             value: "203.0.113.10"
+           - path: "$.headers['X-Envoy-External-Address'][0]"
+             comparator: equals
+             value: "203.0.113.10"
+             negate: true
+       EOF
+       {{< /doc-test >}}

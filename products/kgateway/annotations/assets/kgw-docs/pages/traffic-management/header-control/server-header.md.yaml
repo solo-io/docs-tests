@@ -1,0 +1,390 @@
+format: 1
+source: assets/kgw-docs/pages/traffic-management/header-control/server-header.md
+blocks:
+- 66016fcfb9b49766 sh
+- aab32c5050482586 sh
+- deefac6ad5b3624b console
+- 3c4aa4b210f41b13 yaml
+- 66016fcfb9b49766 sh
+- aab32c5050482586 sh
+- 29b3942dd5e6175c console
+- 579b19038cf955c8 sh
+- 241dd920965f4bc6 sh
+- baabbc531c032d71 console
+- 84cb5cfbcd945be0 yaml
+- 66e91f3b4b68d216 yaml
+- 66016fcfb9b49766 sh
+- aab32c5050482586 sh
+- 29b3942dd5e6175c console
+- 579b19038cf955c8 sh
+- 241dd920965f4bc6 sh
+- 9560fe014df9903b console
+- d0761d408e838925 console
+- c9a1f975b407acec yaml
+- 66016fcfb9b49766 sh
+- aab32c5050482586 sh
+- 0f4b7d1fbc68b30f console
+- a39993eb92509b18 sh
+tags:
+- paths: server-header
+  block: 0
+  fingerprint: 66016fcfb9b49766
+  lang: sh
+  lines: 66016fcf
+  preview: 'curl -i "http://$INGRESS_GW_ADDRESS:8080/response-headers?Server=my-backend" -H '
+  form:
+    attr: paths="server-header"
+    only: true
+    lead: ' '
+- paths: server-header
+  block: 3
+  fingerprint: 3c4aa4b210f41b13
+  lang: yaml
+  lines: 16c71da1 d664f32c 9144003f 8c8c4228 622ebf97 0bebd850 36184fa5 588a5d84 b5a028c9 cd44d8cd 9278ed91 0b02fb9c 74de47a5 06dd2c1d abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="server-header"
+    only: true
+    lead: ' '
+- paths: server-header
+  block: 4
+  fingerprint: 66016fcfb9b49766
+  lang: sh
+  lines: 66016fcf
+  preview: 'curl -i "http://$INGRESS_GW_ADDRESS:8080/response-headers?Server=my-backend" -H '
+  form:
+    attr: paths="server-header"
+    only: true
+    lead: ' '
+- paths: server-header
+  block: 7
+  fingerprint: 579b19038cf955c8
+  lang: sh
+  lines: 579b1903
+  preview: 'curl -i http://$INGRESS_GW_ADDRESS:8080/status/200 -H "host: www.example.com"'
+  form:
+    attr: paths="server-header"
+    only: true
+    lead: ' '
+- paths: server-header
+  block: 10
+  fingerprint: 84cb5cfbcd945be0
+  lang: yaml
+  lines: 16c71da1 d664f32c 9144003f 8c8c4228 622ebf97 0bebd850 36184fa5 588a5d84 b5a028c9 cd44d8cd 9278ed91 0b02fb9c 74de47a5 4d4e296a abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="server-header"
+    only: true
+    lead: ' '
+- paths: server-header
+  block: 11
+  fingerprint: 66e91f3b4b68d216
+  lang: yaml
+  lines: 16c71da1 d664f32c 9144003f 8c8c4228 622ebf97 0bebd850 36184fa5 588a5d84 b5a028c9 cd44d8cd 9278ed91 0b02fb9c 74de47a5 4d4e296a 25849702 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="server-header"
+    only: true
+    lead: ' '
+- paths: server-header
+  block: 12
+  fingerprint: 66016fcfb9b49766
+  lang: sh
+  lines: 66016fcf
+  preview: 'curl -i "http://$INGRESS_GW_ADDRESS:8080/response-headers?Server=my-backend" -H '
+  form:
+    attr: paths="server-header"
+    only: true
+    lead: ' '
+- paths: server-header
+  block: 15
+  fingerprint: 579b19038cf955c8
+  lang: sh
+  lines: 579b1903
+  preview: 'curl -i http://$INGRESS_GW_ADDRESS:8080/status/200 -H "host: www.example.com"'
+  form:
+    attr: paths="server-header"
+    only: true
+    lead: ' '
+- paths: server-header
+  block: 19
+  fingerprint: c9a1f975b407acec
+  lang: yaml
+  lines: 16c71da1 d664f32c 9144003f 8c8c4228 622ebf97 0bebd850 36184fa5 588a5d84 b5a028c9 cd44d8cd 9278ed91 0b02fb9c 74de47a5 25849702 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="server-header"
+    only: true
+    lead: ' '
+- paths: server-header
+  block: 20
+  fingerprint: 66016fcfb9b49766
+  lang: sh
+  lines: 66016fcf
+  preview: 'curl -i "http://$INGRESS_GW_ADDRESS:8080/response-headers?Server=my-backend" -H '
+  form:
+    attr: paths="server-header"
+    only: true
+    lead: ' '
+- paths: server-header
+  block: 23
+  fingerprint: a39993eb92509b18
+  lang: sh
+  lines: a39993eb
+  preview: kubectl delete listenerpolicy server-header -n {{< reuse "kgw-docs/snippets/name
+  form:
+    attr: paths="server-header"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 2
+    fingerprint: deefac6ad5b3624b
+    lang: console
+    lines: 92413e97 a152bc23 c441a9d6 706d2426 5f7c6523 22d37ae4 4c30f210 cd8a298e 021fb596 179d369c 22e1ed0b cfae0d42 d10b36aa
+    preview: HTTP/1.1 200 OK
+  content: |-
+    {{< doc-test paths="server-header" >}}
+    YAMLTest -f - <<'EOF'
+    - name: server-header - default Overwrite replaces the backend server header with envoy
+      retries: 5
+      command:
+        command: |
+          srv=$(curl -s -o /dev/null -D - --max-time 5 "http://${INGRESS_GW_ADDRESS}:8080/response-headers?Server=my-backend" -H 'host: www.example.com' | tr -d '\r' | awk -F': ' 'tolower($1)=="server"{print $2}')
+          echo "${srv:-none}"
+      source:
+        type: local
+      expect:
+        exitCode: 0
+        stdout:
+          equals: "envoy"
+    EOF
+    {{< /doc-test >}}
+- after:
+    section: Pass through the backend server header
+    line: 73910557c31530cd
+    occurrence: 0
+    words: 53a5c785 6ee0eb49 663ea1bf f534b141 663ea1bf 9dc08e40 b9776d7d b3eacd33 1e0584a2 75857a45 b9776d7d 10e08a41 aaa8d3c8 6201111b 663ea1bf 254bb97b 7e9e5ac3 ca978112 b3eacd33 1e0584a2 935f6831 b9776d7d 10e08a41 961eb436 254bb97b 27ce1d1b 7692c3ad
+    block_before:
+      block: 3
+      fingerprint: 3c4aa4b210f41b13
+      lang: yaml
+      lines: 16c71da1 d664f32c 9144003f 8c8c4228 622ebf97 0bebd850 36184fa5 588a5d84 b5a028c9 cd44d8cd 9278ed91 0b02fb9c 74de47a5 06dd2c1d abc56510
+      preview: kubectl apply -f- <<EOF
+  content: |2-
+       {{< doc-test paths="server-header" >}}
+       YAMLTest -f - <<'EOF'
+       - name: wait for the server-header ListenerPolicy (PassThrough) to be accepted
+         wait:
+           target:
+             kind: ListenerPolicy
+             metadata:
+               namespace: kgateway-system
+               name: server-header
+           jsonPath: "$.status.ancestors[0].conditions[?(@.type=='Accepted')].status"
+           jsonPathExpectation:
+             comparator: equals
+             value: "True"
+           polling:
+             timeoutSeconds: 300
+             intervalSeconds: 5
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 6
+    fingerprint: 29b3942dd5e6175c
+    lang: console
+    lines: 92413e97 a152bc23 c441a9d6 706d2426 20d42867 22d37ae4 4c30f210 cd8a298e ab5df625
+    preview: HTTP/1.1 200 OK
+  content: |2-
+       {{< doc-test paths="server-header" >}}
+       YAMLTest -f - <<'EOF'
+       - name: server-header - PassThrough keeps the backend server header
+         retries: 20
+         command:
+           command: |
+             srv=$(curl -s -o /dev/null -D - --max-time 5 "http://${INGRESS_GW_ADDRESS}:8080/response-headers?Server=my-backend" -H 'host: www.example.com' | tr -d '\r' | awk -F': ' 'tolower($1)=="server"{print $2}')
+             echo "${srv:-none}"
+         source:
+           type: local
+         expect:
+           exitCode: 0
+           stdout:
+             equals: "my-backend"
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 9
+    fingerprint: baabbc531c032d71
+    lang: console
+    lines: 92413e97 a152bc23 c441a9d6 22d37ae4 15357256 cd8a298e
+    preview: HTTP/1.1 200 OK
+  content: |2-
+       {{< doc-test paths="server-header" >}}
+       YAMLTest -f - <<'EOF'
+       - name: server-header - PassThrough adds no server header when the backend sends none
+         retries: 5
+         command:
+           command: |
+             srv=$(curl -s -o /dev/null -D - --max-time 5 "http://${INGRESS_GW_ADDRESS}:8080/status/200" -H 'host: www.example.com' | tr -d '\r' | awk -F': ' 'tolower($1)=="server"{print $2}')
+             echo "${srv:-none}"
+         source:
+           type: local
+         expect:
+           exitCode: 0
+           stdout:
+             equals: "none"
+       EOF
+       {{< /doc-test >}}
+- after:
+    section: Set the server header only if the backend does not
+    line: 5970a397bfbad100
+    occurrence: 4
+    words: 5ca4f385
+    block_before:
+      block: 11
+      fingerprint: 66e91f3b4b68d216
+      lang: yaml
+      lines: 16c71da1 d664f32c 9144003f 8c8c4228 622ebf97 0bebd850 36184fa5 588a5d84 b5a028c9 cd44d8cd 9278ed91 0b02fb9c 74de47a5 4d4e296a 25849702 abc56510
+      preview: kubectl apply -f- <<EOF
+  content: |2-
+       {{< doc-test paths="server-header" >}}
+       YAMLTest -f - <<'EOF'
+       - name: wait for the server-header ListenerPolicy (AppendIfAbsent) to be accepted
+         wait:
+           target:
+             kind: ListenerPolicy
+             metadata:
+               namespace: kgateway-system
+               name: server-header
+           jsonPath: "$.status.ancestors[0].conditions[?(@.type=='Accepted')].status"
+           jsonPathExpectation:
+             comparator: equals
+             value: "True"
+           polling:
+             timeoutSeconds: 300
+             intervalSeconds: 5
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 14
+    fingerprint: 29b3942dd5e6175c
+    lang: console
+    lines: 92413e97 a152bc23 c441a9d6 706d2426 20d42867 22d37ae4 4c30f210 cd8a298e ab5df625
+    preview: HTTP/1.1 200 OK
+  content: |2-
+       {{< doc-test paths="server-header" >}}
+       YAMLTest -f - <<'EOF'
+       - name: server-header - AppendIfAbsent keeps the backend server header
+         retries: 20
+         command:
+           command: |
+             srv=$(curl -s -o /dev/null -D - --max-time 5 "http://${INGRESS_GW_ADDRESS}:8080/response-headers?Server=my-backend" -H 'host: www.example.com' | tr -d '\r' | awk -F': ' 'tolower($1)=="server"{print $2}')
+             echo "${srv:-none}"
+         source:
+           type: local
+         expect:
+           exitCode: 0
+           stdout:
+             equals: "my-backend"
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 17
+    fingerprint: 9560fe014df9903b
+    lang: console
+    lines: 92413e97 a152bc23 c441a9d6 22d37ae4 15357256 cd8a298e 5f7c6523
+    preview: HTTP/1.1 200 OK
+  content: |2-
+       {{< doc-test paths="server-header" >}}
+       YAMLTest -f - <<'EOF'
+       - name: server-header - AppendIfAbsent sets envoy when the backend sends no server header
+         retries: 20
+         command:
+           command: |
+             srv=$(curl -s -o /dev/null -D - --max-time 5 "http://${INGRESS_GW_ADDRESS}:8080/status/200" -H 'host: www.example.com' | tr -d '\r' | awk -F': ' 'tolower($1)=="server"{print $2}')
+             echo "${srv:-none}"
+         source:
+           type: local
+         expect:
+           exitCode: 0
+           stdout:
+             equals: "envoy"
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 18
+    fingerprint: d0761d408e838925
+    lang: console
+    lines: 92413e97 a152bc23 c441a9d6 22d37ae4 15357256 cd8a298e 34c4cf5d
+    preview: HTTP/1.1 200 OK
+  content: |2-
+       {{< doc-test paths="server-header" >}}
+       YAMLTest -f - <<'EOF'
+       - name: server-header - AppendIfAbsent sets the serverName value when the backend sends no server header
+         retries: 20
+         command:
+           command: |
+             srv=$(curl -s -o /dev/null -D - --max-time 5 "http://${INGRESS_GW_ADDRESS}:8080/status/200" -H 'host: www.example.com' | tr -d '\r' | awk -F': ' 'tolower($1)=="server"{print $2}')
+             echo "${srv:-none}"
+         source:
+           type: local
+         expect:
+           exitCode: 0
+           stdout:
+             equals: "my-gateway"
+       EOF
+       {{< /doc-test >}}
+- after:
+    section: Replace the server header with a custom value
+    line: d532a0f09609743a
+    occurrence: 0
+    words: dfde4307 b9776d7d cd42404d 8e7fc023 b9776d7d 4ea5ee68 1241936d 82c6db3d 58296753 b9776d7d b3eacd33 1e0584a2 a511aeee 82d42c0e fa51fd49 254bb97b 6ee0eb49 b9776d7d 37a8eec1 d093b090 e642b129 1754dbdd 6201111b b9776d7d 4ea5ee68 1241936d 71142855 d6a7cd2a b3eacd33 1e0584a2 75857a45 b9776d7d 10e08a41 0695b563 1eb79602 cd42404d
+    block_before:
+      block: 19
+      fingerprint: c9a1f975b407acec
+      lang: yaml
+      lines: 16c71da1 d664f32c 9144003f 8c8c4228 622ebf97 0bebd850 36184fa5 588a5d84 b5a028c9 cd44d8cd 9278ed91 0b02fb9c 74de47a5 25849702 abc56510
+      preview: kubectl apply -f- <<EOF
+  content: |2-
+       {{< doc-test paths="server-header" >}}
+       YAMLTest -f - <<'EOF'
+       - name: wait for the server-header ListenerPolicy (serverName only) to be accepted
+         wait:
+           target:
+             kind: ListenerPolicy
+             metadata:
+               namespace: kgateway-system
+               name: server-header
+           jsonPath: "$.status.ancestors[0].conditions[?(@.type=='Accepted')].status"
+           jsonPathExpectation:
+             comparator: equals
+             value: "True"
+           polling:
+             timeoutSeconds: 300
+             intervalSeconds: 5
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 22
+    fingerprint: 0f4b7d1fbc68b30f
+    lang: console
+    lines: 92413e97 a152bc23 c441a9d6 706d2426 34c4cf5d 22d37ae4 4c30f210 cd8a298e ab5df625
+    preview: HTTP/1.1 200 OK
+  content: |2-
+       {{< doc-test paths="server-header" >}}
+       YAMLTest -f - <<'EOF'
+       - name: server-header - serverName with default Overwrite replaces the backend server header
+         retries: 20
+         command:
+           command: |
+             srv=$(curl -s -o /dev/null -D - --max-time 5 "http://${INGRESS_GW_ADDRESS}:8080/response-headers?Server=my-backend" -H 'host: www.example.com' | tr -d '\r' | awk -F': ' 'tolower($1)=="server"{print $2}')
+             echo "${srv:-none}"
+         source:
+           type: local
+         expect:
+           exitCode: 0
+           stdout:
+             equals: "my-gateway"
+       EOF
+       {{< /doc-test >}}

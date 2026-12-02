@@ -1,0 +1,504 @@
+format: 1
+source: assets/kgw-docs/pages/traffic-management/extproc-processing-modes.md
+blocks:
+- 0bd677cd1da06cae yaml
+- bfd16b2b5defbd47 yaml
+- 9611a23fbf0d81f1 yaml
+- 6e3d766c694c7932 yaml
+- 3b37d7c1ce2cd953 yaml
+- 12b33ad46c7153f8 sh
+- e414538bc95ef306 sh
+- bba011baa24898f9 console
+- 464d7e1c615615e6 yaml
+- 12b33ad46c7153f8 sh
+- e414538bc95ef306 sh
+- 3f8c317fcd34b9e5 console
+- 7c0e5843fc8269af sh
+- fcd4e8c7a144aa7c sh
+- cd014fea0970db74 console
+- eaf7394d5fb80a88 yaml
+- 3f6a31434f473ed8 sh
+tags:
+- paths: processing-modes
+  block: 1
+  fingerprint: bfd16b2b5defbd47
+  lang: yaml
+  lines: 16c71da1 d664f32c 5ee5f7dc 8c8c4228 6d344f70 0bebd850 36184fa5 4927fe5a c2fbd82e 6d0a9a1d 70c97555 8019ef49 b8eebd11 8045c5d3 3b5f96e3 39989e72 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="processing-modes"
+    only: true
+    lead: ' '
+- paths: processing-modes
+  block: 2
+  fingerprint: 9611a23fbf0d81f1
+  lang: yaml
+  lines: 16c71da1 8c67597e 56bf9360 8c8c4228 4964d21a 0bebd850 36184fa5 d3d416e7 82601aaa 0bebd850 301e1bfa 2c6e7127 3de9d845 a3b86ab6 80e9487c bca8e5f7 0f10c5bc abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="processing-modes"
+    only: true
+    lead: ' '
+- paths: processing-modes
+  block: 3
+  fingerprint: 6e3d766c694c7932
+  lang: yaml
+  lines: 16c71da1 979905a0 e47a48f5 8c8c4228 378ebbd1 0f10c5bc 36184fa5 0e20b496 b5a028c9 56bf9360 0bebd850 55708cb7 e6365cc1 0d6480f0 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="processing-modes"
+    only: true
+    lead: ' '
+- paths: processing-modes
+  block: 4
+  fingerprint: 3b37d7c1ce2cd953
+  lang: yaml
+  lines: 16c71da1 88b9492f c548623c 8c8c4228 4964d21a 0bebd850 36184fa5 588a5d84 b5a028c9 56bf9360 4964d21a c2fbd82e 248578da 6d344f70 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="processing-modes"
+    only: true
+    lead: ' '
+- paths: processing-modes
+  block: 5
+  fingerprint: 12b33ad46c7153f8
+  lang: sh
+  lines: f794085a 30cbdbba
+  preview: 'curl -i -G http://$INGRESS_GW_ADDRESS:8080/response-headers -H "host: extproc-mo'
+  form:
+    attr: paths="processing-modes"
+    only: true
+    lead: ' '
+- paths: processing-modes
+  block: 8
+  fingerprint: 464d7e1c615615e6
+  lang: yaml
+  lines: 16c71da1 88b9492f c548623c 8c8c4228 4964d21a 0bebd850 36184fa5 588a5d84 b5a028c9 56bf9360 4964d21a c2fbd82e 248578da 6d344f70 8045c5d3 3b6fe2d8 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="processing-modes"
+    only: true
+    lead: ' '
+- paths: processing-modes
+  block: 9
+  fingerprint: 12b33ad46c7153f8
+  lang: sh
+  lines: f794085a 30cbdbba
+  preview: 'curl -i -G http://$INGRESS_GW_ADDRESS:8080/response-headers -H "host: extproc-mo'
+  form:
+    attr: paths="processing-modes"
+    only: true
+    lead: ' '
+- paths: processing-modes
+  block: 12
+  fingerprint: 7c0e5843fc8269af
+  lang: sh
+  lines: 1a98b022 45c0e6fa
+  preview: 'curl -s http://$INGRESS_GW_ADDRESS:8080/headers -H "host: extproc-modes.example"'
+  form:
+    attr: paths="processing-modes"
+    only: true
+    lead: ' '
+- paths: processing-modes
+  block: 16
+  fingerprint: 3f6a31434f473ed8
+  lang: sh
+  lines: 7549df05 b65cc8ad c5baa74f
+  preview: kubectl delete trafficpolicy extproc-modes -n {{< reuse "kgw-docs/snippets/names
+  form:
+    attr: paths="processing-modes"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 1
+    fingerprint: bfd16b2b5defbd47
+    lang: yaml
+    lines: 16c71da1 d664f32c 5ee5f7dc 8c8c4228 6d344f70 0bebd850 36184fa5 4927fe5a c2fbd82e 6d0a9a1d 70c97555 8019ef49 b8eebd11 8045c5d3 3b5f96e3 39989e72 abc56510
+    preview: kubectl apply -f- <<EOF
+  content: |2-
+       {{< doc-test paths="processing-modes" >}}
+       YAMLTest -f - <<'EOF'
+       - name: processing-modes - the ext-proc-modes GatewayExtension keeps responseHeaderMode SEND
+         wait:
+           target:
+             kind: GatewayExtension
+             metadata:
+               namespace: kgateway-system
+               name: ext-proc-modes
+           jsonPath: "$.spec.extProc.processingMode.responseHeaderMode"
+           jsonPathExpectation:
+             comparator: equals
+             value: SEND
+           polling:
+             timeoutSeconds: 60
+             intervalSeconds: 2
+       - name: processing-modes - the CRD fills the omitted requestBodyMode with its default NONE
+         wait:
+           target:
+             kind: GatewayExtension
+             metadata:
+               namespace: kgateway-system
+               name: ext-proc-modes
+           jsonPath: "$.spec.extProc.processingMode.requestBodyMode"
+           jsonPathExpectation:
+             comparator: equals
+             value: NONE
+           polling:
+             timeoutSeconds: 60
+             intervalSeconds: 2
+       - name: processing-modes - the CRD fills the omitted requestTrailerMode with its default SKIP
+         wait:
+           target:
+             kind: GatewayExtension
+             metadata:
+               namespace: kgateway-system
+               name: ext-proc-modes
+           jsonPath: "$.spec.extProc.processingMode.requestTrailerMode"
+           jsonPathExpectation:
+             comparator: equals
+             value: SKIP
+           polling:
+             timeoutSeconds: 60
+             intervalSeconds: 2
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 3
+    fingerprint: 6e3d766c694c7932
+    lang: yaml
+    lines: 16c71da1 979905a0 e47a48f5 8c8c4228 378ebbd1 0f10c5bc 36184fa5 0e20b496 b5a028c9 56bf9360 0bebd850 55708cb7 e6365cc1 0d6480f0 abc56510
+    preview: kubectl apply -f- <<EOF
+  content: |2-
+       {{< doc-test paths="processing-modes" >}}
+       YAMLTest -f - <<'EOF'
+       - name: processing-modes - wait for the extproc-modes HTTPRoute to be accepted
+         wait:
+           target:
+             kind: HTTPRoute
+             metadata:
+               namespace: kgateway-system
+               name: extproc-modes
+           jsonPath: "$.status.parents[0].conditions[?(@.type=='Accepted')].status"
+           jsonPathExpectation:
+             comparator: equals
+             value: "True"
+           polling:
+             timeoutSeconds: 240
+             intervalSeconds: 5
+       - name: processing-modes - wait for the extproc-modes HTTPRoute to resolve its httpbin backend in the httpbin namespace
+         wait:
+           target:
+             kind: HTTPRoute
+             metadata:
+               namespace: kgateway-system
+               name: extproc-modes
+           jsonPath: "$.status.parents[0].conditions[?(@.type=='ResolvedRefs')].status"
+           jsonPathExpectation:
+             comparator: equals
+             value: "True"
+           polling:
+             timeoutSeconds: 240
+             intervalSeconds: 5
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 4
+    fingerprint: 3b37d7c1ce2cd953
+    lang: yaml
+    lines: 16c71da1 88b9492f c548623c 8c8c4228 4964d21a 0bebd850 36184fa5 588a5d84 b5a028c9 56bf9360 4964d21a c2fbd82e 248578da 6d344f70 abc56510
+    preview: kubectl apply -f- <<EOF
+  content: |2-
+       {{< doc-test paths="processing-modes" >}}
+       YAMLTest -f - <<'EOF'
+       - name: processing-modes - wait for the extproc-modes TrafficPolicy to be accepted
+         wait:
+           target:
+             kind: {{< reuse "kgw-docs/snippets/trafficpolicy.md" >}}
+             metadata:
+               namespace: kgateway-system
+               name: extproc-modes
+           jsonPath: "$.status.ancestors[0].conditions[?(@.type=='Accepted')].status"
+           jsonPathExpectation:
+             comparator: equals
+             value: "True"
+           polling:
+             timeoutSeconds: 300
+             intervalSeconds: 5
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 7
+    fingerprint: bba011baa24898f9
+    lang: console
+    lines: 92413e97 a152bc23 c441a9d6 706d2426 9ea02439 ab5df625 7b18eabf 5f7c6523 ab5df625
+    preview: HTTP/1.1 200 OK
+  content: |2-
+       {{< doc-test paths="processing-modes" >}}
+       YAMLTest -f - <<'EOF'
+       - name: processing-modes - with responseHeaderMode SEND, the ExtProc server reads the instructions response header on /response-headers and adds extproc-response true
+         retries: 30
+         http:
+           url: "http://${INGRESS_GW_ADDRESS}:8080"
+           path: /response-headers
+           method: GET
+           headers:
+             host: extproc-modes.example
+           params:
+             instructions: '{"addHeaders":{"extproc-response":"true"}}'
+         source:
+           type: local
+         expect:
+           statusCode: 200
+           headers:
+             - name: instructions
+               comparator: equals
+               value: '{"addHeaders":{"extproc-response":"true"}}'
+             - name: extproc-response
+               comparator: equals
+               value: "true"
+       - name: processing-modes - with requestHeaderMode SEND, the ExtProc server adds Extproc-Request true to the request that httpbin receives on /headers
+         retries: 10
+         http:
+           url: "http://${INGRESS_GW_ADDRESS}:8080"
+           path: /headers
+           method: GET
+           headers:
+             host: extproc-modes.example
+             instructions: '{"addHeaders":{"extproc-request":"true"}}'
+         source:
+           type: local
+         expect:
+           statusCode: 200
+           bodyJsonPath:
+           - path: "$.headers['Extproc-Request'][0]"
+             comparator: equals
+             value: "true"
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 8
+    fingerprint: 464d7e1c615615e6
+    lang: yaml
+    lines: 16c71da1 88b9492f c548623c 8c8c4228 4964d21a 0bebd850 36184fa5 588a5d84 b5a028c9 56bf9360 4964d21a c2fbd82e 248578da 6d344f70 8045c5d3 3b6fe2d8 abc56510
+    preview: kubectl apply -f- <<EOF
+  content: |2-
+       {{< doc-test paths="processing-modes" >}}
+       YAMLTest -f - <<'EOF'
+       - name: processing-modes - the extproc-modes TrafficPolicy keeps responseHeaderMode SKIP
+         wait:
+           target:
+             kind: {{< reuse "kgw-docs/snippets/trafficpolicy.md" >}}
+             metadata:
+               namespace: kgateway-system
+               name: extproc-modes
+           jsonPath: "$.spec.extProc.processingMode.responseHeaderMode"
+           jsonPathExpectation:
+             comparator: equals
+             value: SKIP
+           polling:
+             timeoutSeconds: 60
+             intervalSeconds: 2
+       - name: processing-modes - the omitted requestHeaderMode in the TrafficPolicy gets its default SEND, not a value from the GatewayExtension
+         wait:
+           target:
+             kind: {{< reuse "kgw-docs/snippets/trafficpolicy.md" >}}
+             metadata:
+               namespace: kgateway-system
+               name: extproc-modes
+           jsonPath: "$.spec.extProc.processingMode.requestHeaderMode"
+           jsonPathExpectation:
+             comparator: equals
+             value: SEND
+           polling:
+             timeoutSeconds: 60
+             intervalSeconds: 2
+       - name: processing-modes - wait for the updated extproc-modes TrafficPolicy to be accepted
+         wait:
+           target:
+             kind: {{< reuse "kgw-docs/snippets/trafficpolicy.md" >}}
+             metadata:
+               namespace: kgateway-system
+               name: extproc-modes
+           jsonPath: "$.status.ancestors[0].conditions[?(@.type=='Accepted')].status"
+           jsonPathExpectation:
+             comparator: equals
+             value: "True"
+           polling:
+             timeoutSeconds: 300
+             intervalSeconds: 5
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 11
+    fingerprint: 3f8c317fcd34b9e5
+    lang: console
+    lines: 92413e97 a152bc23 c441a9d6 706d2426 9ea02439 ab5df625 5f7c6523 ab5df625
+    preview: HTTP/1.1 200 OK
+  content: |2-
+       {{< doc-test paths="processing-modes" >}}
+       YAMLTest -f - <<'EOF'
+       - name: processing-modes - with responseHeaderMode SKIP on the route, /response-headers still returns the instructions header but no extproc-response header
+         retries: 30
+         http:
+           url: "http://${INGRESS_GW_ADDRESS}:8080"
+           path: /response-headers
+           method: GET
+           headers:
+             host: extproc-modes.example
+           params:
+             instructions: '{"addHeaders":{"extproc-response":"true"}}'
+         source:
+           type: local
+         expect:
+           statusCode: 200
+           headers:
+             - name: instructions
+               comparator: equals
+               value: '{"addHeaders":{"extproc-response":"true"}}'
+             - name: extproc-response
+               comparator: exists
+               negate: true
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 14
+    fingerprint: cd014fea0970db74
+    lang: console
+    lines: 021fb596 2e253c22 c7197869 817ad316 39d4b54e c8dd84ce 18d10c7d 39d4b54e ab5df625
+    preview: '{'
+  content: |2-
+       {{< doc-test paths="processing-modes" >}}
+       YAMLTest -f - <<'EOF'
+       - name: processing-modes - with responseHeaderMode SKIP on the route, the request headers are still sent and the ExtProc server adds Extproc-Request true on /headers
+         retries: 30
+         http:
+           url: "http://${INGRESS_GW_ADDRESS}:8080"
+           path: /headers
+           method: GET
+           headers:
+             host: extproc-modes.example
+             instructions: '{"addHeaders":{"extproc-request":"true"}}'
+         source:
+           type: local
+         expect:
+           statusCode: 200
+           bodyJsonPath:
+           - path: "$.headers['Extproc-Request'][0]"
+             comparator: equals
+             value: "true"
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 15
+    fingerprint: eaf7394d5fb80a88
+    lang: yaml
+    lines: d664f32c 5ee5f7dc 8c8c4228 09ebff43 0bebd850 36184fa5 4927fe5a c2fbd82e 6d0a9a1d 70c97555 8019ef49 b8eebd11 b48aedb4 b1cbe9d2 1182e813
+    preview: 'apiVersion: gateway.kgateway.dev/v1alpha1'
+  content: |-
+    {{< doc-test paths="processing-modes" >}}
+    # The sample ExtProc server never sends mode_override, so the override itself
+    # cannot be exercised. Apply the example's override settings to the walkthrough's
+    # ext-proc-modes GatewayExtension instead, and check that the CRD fills the
+    # omitted fields of the listed mode with their defaults and that the route keeps
+    # working with the TrafficPolicy mode (request headers sent, response headers skipped).
+    kubectl apply -f- <<EOF
+    apiVersion: gateway.kgateway.dev/v1alpha1
+    kind: GatewayExtension
+    metadata:
+      name: ext-proc-modes
+      namespace: kgateway-system
+    spec:
+      type: ExtProc
+      extProc:
+        grpcService:
+          backendRef:
+            name: ext-proc-grpc
+            port: 4444
+        allowProcessingModeOverride: true
+        allowedProcessingModeOverrides:
+          - requestBodyMode: BUFFERED
+    EOF
+    YAMLTest -f - <<'EOF'
+    - name: processing-modes - the listed override mode keeps requestBodyMode BUFFERED
+      wait:
+        target:
+          kind: GatewayExtension
+          metadata:
+            namespace: kgateway-system
+            name: ext-proc-modes
+        jsonPath: "$.spec.extProc.allowedProcessingModeOverrides[0].requestBodyMode"
+        jsonPathExpectation:
+          comparator: equals
+          value: BUFFERED
+        polling:
+          timeoutSeconds: 60
+          intervalSeconds: 2
+    - name: processing-modes - the listed override mode gets the default responseHeaderMode SEND for the omitted field
+      wait:
+        target:
+          kind: GatewayExtension
+          metadata:
+            namespace: kgateway-system
+            name: ext-proc-modes
+        jsonPath: "$.spec.extProc.allowedProcessingModeOverrides[0].responseHeaderMode"
+        jsonPathExpectation:
+          comparator: equals
+          value: SEND
+        polling:
+          timeoutSeconds: 60
+          intervalSeconds: 2
+    - name: processing-modes - the listed override mode gets the default responseTrailerMode SKIP for the omitted field
+      wait:
+        target:
+          kind: GatewayExtension
+          metadata:
+            namespace: kgateway-system
+            name: ext-proc-modes
+        jsonPath: "$.spec.extProc.allowedProcessingModeOverrides[0].responseTrailerMode"
+        jsonPathExpectation:
+          comparator: equals
+          value: SKIP
+        polling:
+          timeoutSeconds: 60
+          intervalSeconds: 2
+    - name: processing-modes - with the override settings, the ExtProc server still adds Extproc-Override true to the request headers on /headers
+      retries: 30
+      http:
+        url: "http://${INGRESS_GW_ADDRESS}:8080"
+        path: /headers
+        method: GET
+        headers:
+          host: extproc-modes.example
+          instructions: '{"addHeaders":{"extproc-override":"true"}}'
+      source:
+        type: local
+      expect:
+        statusCode: 200
+        bodyJsonPath:
+        - path: "$.headers['Extproc-Override'][0]"
+          comparator: equals
+          value: "true"
+    - name: processing-modes - with the override settings, the TrafficPolicy mode still skips the response headers on /response-headers
+      retries: 10
+      http:
+        url: "http://${INGRESS_GW_ADDRESS}:8080"
+        path: /response-headers
+        method: GET
+        headers:
+          host: extproc-modes.example
+        params:
+          instructions: '{"addHeaders":{"extproc-response":"true"}}'
+      source:
+        type: local
+      expect:
+        statusCode: 200
+        headers:
+          - name: instructions
+            comparator: equals
+            value: '{"addHeaders":{"extproc-response":"true"}}'
+          - name: extproc-response
+            comparator: exists
+            negate: true
+    EOF
+    {{< /doc-test >}}

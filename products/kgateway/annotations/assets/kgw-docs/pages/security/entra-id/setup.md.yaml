@@ -1,0 +1,511 @@
+format: 1
+source: assets/kgw-docs/pages/security/entra-id/setup.md
+blocks:
+- 1767f4b600feb6cd yaml
+- 5495b351d2e7dd8b yaml
+- 8a70275d3c4c783f sh
+tags:
+- paths: entra-setup,entra-idp
+  block: 0
+  fingerprint: 1767f4b600feb6cd
+  lang: yaml
+  lines: 16c71da1 d664f32c ad65deb7 8c8c4228 640c63e9 0bebd850 36184fa5 c582fe46 2efcbf93 bfce7f60 b1ff4512 c6ba4159 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="entra-setup,entra-idp"
+    only: true
+    lead: ' '
+- paths: entra-setup,entra-idp
+  block: 1
+  fingerprint: 5495b351d2e7dd8b
+  lang: yaml
+  lines: 16c71da1 d664f32c 3f173fd2 8c8c4228 05950279 0bebd850 36184fa5 588a5d84 71ab14c2 ad65deb7 640c63e9 3195c5f5 e242ddb9 9efe4f94 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="entra-setup,entra-idp"
+    only: true
+    lead: ' '
+- paths: entra-setup
+  block: 2
+  fingerprint: 8a70275d3c4c783f
+  lang: sh
+  lines: d7d8c124 e9504778
+  preview: kubectl delete BackendConfigPolicy entra-id-tls -n {{< reuse "kgw-docs/snippets/
+  form:
+    attr: paths="entra-setup"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    section: Connect kgateway to Microsoft Entra ID
+    line: c8ce83785d60243b
+    occurrence: 0
+    words: ff777205 b9d90628 2e9ecdb7 be8dff00 ca978112 3009be76 a0af9f86 75857a45 b9776d7d 4ea5ee68 663ea1bf 7f3a98bc a5614527 fa8847b0 b808e156 3fc4ccfe 41d311a6 6db7d803 f0619c64 94f106e0 3b212781
+    block_before: null
+  content: |-
+    {{< doc-test paths="entra-setup,entra-idp" >}}
+    # ============================================================================
+    # Test-only sign-in provider stand-in (these comments are not rendered)
+    # ============================================================================
+    # CI has no Entra ID tenant, so this block runs a small OIDC server in the
+    # cluster that answers on the same host, paths, and issuer formats as Entra ID
+    # for the tenant YOUR_TENANT_ID:
+    #   v2.0 issuer https://login.microsoftonline.com/YOUR_TENANT_ID/v2.0,
+    #   .../v2.0/.well-known/openid-configuration, .../discovery/v2.0/keys,
+    #   .../discovery/keys (v1.0 keys), .../oauth2/v2.0/authorize,
+    #   .../oauth2/v2.0/token, .../oauth2/v2.0/logout
+    # Access tokens are v1.0 tokens for the exposed API, as the guides describe:
+    # iss https://sts.windows.net/YOUR_TENANT_ID/, aud api://YOUR_CLIENT_ID, ver 1.0.
+    # It signs RS256 tokens with a key from this block, and supports the grants
+    # the tests use: client credentials and authorization code with PKCE.
+    # The client is YOUR_CLIENT_ID / YOUR_CLIENT_SECRET, the user is
+    # testuser@yourdomain.onmicrosoft.com / YOUR_PASSWORD, and the registered
+    # callback is https://www.example.com/oauth2/redirect, so the guides'
+    # placeholders work as typed.
+    #
+    # How the page's own YAML reaches the stand-in, unchanged:
+    #   * The pages name the real host, login.microsoftonline.com, and put the
+    #     tenant placeholder only in URL paths, so no command is rewritten.
+    #   * A CoreDNS rewrite (`name exact`) resolves login.microsoftonline.com in the
+    #     cluster to the stand-in Service. Only pods use CoreDNS: image pulls (the
+    #     kind node's own resolver) and commands on the runner do not, and nothing
+    #     else in these scenarios calls Microsoft. kgateway does no OIDC discovery
+    #     for the authorization code page because it sets every endpoint
+    #     explicitly (oidcDiscoveryRequired in kgateway's trafficpolicy plugin).
+    #   * HTTPS: the stand-in's certificate comes from a test CA. The page's
+    #     BackendConfigPolicy trusts the proxy's system CA file
+    #     (`wellKnownCACertificates: System`, which the proxy reads from
+    #     /etc/ssl/certs/ca-certificates.crt). A GatewayParameters on the `http`
+    #     Gateway mounts a copy of the runner's CA bundle plus the test CA over that
+    #     file, so other public hosts keep working. The page does not show this
+    #     step; the real Entra ID has a public certificate.
+    #   * The stand-in Service is a LoadBalancer, so curl on the runner reaches it
+    #     with --resolve "${IDP_HOST}:443:${IDP_ADDRESS}" --cacert "${IDP_DIR}/ca.crt".
+    # The server is the shared Auth0/Okta stand-in (security/okta/setup.md.yaml)
+    # with an `entra` provider added.
+    export IDP_PROVIDER=entra
+    export IDP_HOST=login.microsoftonline.com
+    export IDP_ISSUER="https://${IDP_HOST}/YOUR_TENANT_ID/v2.0"
+    export IDP_AUTHORIZE_URL="https://${IDP_HOST}/YOUR_TENANT_ID/oauth2/v2.0/authorize"
+    export IDP_TOKEN_URL="https://${IDP_HOST}/YOUR_TENANT_ID/oauth2/v2.0/token"
+    IDP_DIR="$(mktemp -d)"
+    export IDP_DIR
+
+    # Test CA, the stand-in's server certificate, and the token signing key.
+    cat > "$IDP_DIR/ca.cnf" <<'CNF'
+    [req]
+    distinguished_name = dn
+    prompt = no
+    x509_extensions = v3
+    [dn]
+    O = kgateway doc tests
+    CN = IdP stand-in test CA
+    [v3]
+    basicConstraints = critical,CA:TRUE
+    keyUsage = critical,keyCertSign,cRLSign
+    subjectKeyIdentifier = hash
+    CNF
+    openssl req -x509 -sha256 -nodes -days 7 -newkey rsa:2048 -config "$IDP_DIR/ca.cnf" \
+      -keyout "$IDP_DIR/ca.key" -out "$IDP_DIR/ca.crt"
+    openssl req -new -nodes -newkey rsa:2048 -subj "/CN=${IDP_HOST}" \
+      -keyout "$IDP_DIR/tls.key" -out "$IDP_DIR/tls.csr"
+    printf 'subjectAltName=DNS:%s\nextendedKeyUsage=serverAuth\nbasicConstraints=CA:FALSE\n' "$IDP_HOST" > "$IDP_DIR/tls.ext"
+    openssl x509 -req -sha256 -days 7 -in "$IDP_DIR/tls.csr" -CA "$IDP_DIR/ca.crt" -CAkey "$IDP_DIR/ca.key" \
+      -CAcreateserial -out "$IDP_DIR/tls.crt" -extfile "$IDP_DIR/tls.ext"
+    openssl verify -CAfile "$IDP_DIR/ca.crt" "$IDP_DIR/tls.crt"
+    openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$IDP_DIR/signing.key"
+
+    cat > "$IDP_DIR/server.js" <<'JS'
+    // Test-only OIDC stand-in for Auth0, Okta, or Entra ID. Node.js standard library only.
+    'use strict';
+    const https = require('https');
+    const crypto = require('crypto');
+    const fs = require('fs');
+
+    const env = process.env;
+    const PROVIDER = env.PROVIDER;
+    const BASE = 'https://' + env.IDP_HOST;
+    const REDIRECT_URIS = env.REDIRECT_URIS.split(',');
+    const T = '/' + (env.TENANT_ID || '');
+    const P = PROVIDER === 'entra' ? {
+      issuer: BASE + T + '/v2.0', prefix: T + '/v2.0',
+      jwks: T + '/discovery/v2.0/keys', jwksV1: T + '/discovery/keys', authorize: T + '/oauth2/v2.0/authorize',
+      token: T + '/oauth2/v2.0/token', logout: T + '/oauth2/v2.0/logout',
+      grants: ['authorization_code', 'client_credentials'],
+      badRedirect: 'AADSTS50011: The redirect URI specified in the request does not match the redirect URIs configured for the application',
+    } : PROVIDER === 'okta' ? {
+      issuer: BASE + '/oauth2/default', prefix: '/oauth2/default',
+      jwks: '/oauth2/default/v1/keys', authorize: '/oauth2/default/v1/authorize',
+      token: '/oauth2/default/v1/token', logout: '/oauth2/default/v1/logout',
+      grants: ['authorization_code', 'client_credentials'],
+      badRedirect: "The 'redirect_uri' parameter must be a Login redirect URI in the client app settings",
+    } : {
+      issuer: BASE + '/', prefix: '',
+      jwks: '/.well-known/jwks.json', authorize: '/authorize',
+      token: '/oauth/token', logout: '/v2/logout',
+      grants: ['authorization_code', 'client_credentials', 'password'],
+      badRedirect: 'Callback URL mismatch',
+    };
+    const DISCOVERY = P.prefix + '/.well-known/openid-configuration';
+
+    const signingKey = crypto.createPrivateKey(fs.readFileSync(env.SIGNING_KEY || '/keys/signing.key'));
+    const pub = crypto.createPublicKey(signingKey).export({ format: 'jwk' });
+    const KID = crypto.createHash('sha256').update(pub.n).digest('base64url').slice(0, 16);
+    const JWKS = { keys: [{ kty: 'RSA', use: 'sig', alg: 'RS256', kid: KID, n: pub.n, e: pub.e }] };
+
+    const b64 = (obj) => Buffer.from(JSON.stringify(obj)).toString('base64url');
+    function jwt(claims) {
+      const now = Math.floor(Date.now() / 1000);
+      const body = Object.assign({ iss: P.issuer, iat: now, exp: now + 3600, jti: crypto.randomUUID() }, claims);
+      const data = b64({ alg: 'RS256', typ: 'JWT', kid: KID }) + '.' + b64(body);
+      return data + '.' + crypto.sign('sha256', Buffer.from(data), signingKey).toString('base64url');
+    }
+
+    const USER = { sub: { okta: '00u1standin', entra: 'standin-object-id' }[PROVIDER] || 'auth0|standin', email: env.IDP_USERNAME, name: 'Test User' };
+    const transactions = new Map();
+    const codes = new Map();
+
+    function send(res, status, body, headers) {
+      const json = typeof body !== 'string';
+      res.writeHead(status, Object.assign({ 'content-type': json ? 'application/json' : 'text/html; charset=utf-8', 'cache-control': 'no-store' }, headers || {}));
+      res.end(json ? JSON.stringify(body) : body);
+    }
+    const oauthError = (res, status, error, description) => send(res, status, { error, error_description: description });
+    const cookies = (req) => Object.fromEntries((req.headers.cookie || '').split(/;\s*/).filter(Boolean).map((c) => [c.split('=')[0], c.split('=').slice(1).join('=')]));
+
+    function clientAuth(req, form) {
+      let id = form.get('client_id');
+      let secret = form.get('client_secret');
+      const basic = /^Basic (.+)$/i.exec(req.headers.authorization || '');
+      if (basic) {
+        const pair = Buffer.from(basic[1], 'base64').toString();
+        id = decodeURIComponent(pair.split(':')[0]);
+        secret = decodeURIComponent(pair.split(':').slice(1).join(':'));
+      }
+      return id === env.CLIENT_ID && secret === env.CLIENT_SECRET;
+    }
+
+    function accessClaims(scope, audience, subject) {
+      if (PROVIDER === 'entra') {
+        // v1.0 access token for the API exposed as api://CLIENT_ID.
+        const scp = (scope || '').split(' ').filter((s) => s.startsWith('api://')).map((s) => s.slice(s.lastIndexOf('/') + 1)).filter((s) => s !== '.default');
+        return { ver: '1.0', iss: 'https://sts.windows.net' + T + '/', aud: 'api://' + env.CLIENT_ID, appid: env.CLIENT_ID, sub: subject, scp: scp.join(' ') };
+      }
+      if (PROVIDER === 'okta') {
+        return { ver: 1, aud: 'api://default', cid: env.CLIENT_ID, sub: subject, scp: scope ? scope.split(' ') : [] };
+      }
+      return { sub: subject, aud: audience || BASE + '/userinfo', azp: env.CLIENT_ID, scope: scope || '' };
+    }
+
+    function tokenEndpoint(req, res, form) {
+      const grant = form.get('grant_type');
+      if (!P.grants.includes(grant)) return oauthError(res, 400, 'unsupported_grant_type', 'Unsupported grant type: ' + grant);
+      if (!clientAuth(req, form)) return oauthError(res, 401, 'invalid_client', 'Client authentication failed.');
+      const scope = form.get('scope') || '';
+      if (grant === 'client_credentials') {
+        const reserved = scope.split(' ').filter((s) => ['openid', 'profile', 'email', 'address', 'phone', 'offline_access'].includes(s));
+        if (PROVIDER === 'okta' && reserved.length) return oauthError(res, 400, 'invalid_scope', 'Client Credentials requests cannot contain scopes: ' + reserved.join(', '));
+        return send(res, 200, { token_type: 'Bearer', expires_in: 3600, scope, access_token: jwt(Object.assign(accessClaims(scope, form.get('audience'), env.CLIENT_ID), { gty: PROVIDER === 'auth0' ? 'client-credentials' : undefined })) });
+      }
+      if (grant === 'password') {
+        if (form.get('username') !== env.IDP_USERNAME || form.get('password') !== env.IDP_PASSWORD) return oauthError(res, 403, 'invalid_grant', 'Wrong email or password.');
+        return send(res, 200, { token_type: 'Bearer', expires_in: 3600, scope, access_token: jwt(Object.assign(accessClaims(scope, form.get('audience'), USER.sub), { gty: 'password' })) });
+      }
+      const entry = codes.get(form.get('code'));
+      codes.delete(form.get('code'));
+      if (!entry) return oauthError(res, 400, 'invalid_grant', 'Invalid authorization code');
+      if (form.get('redirect_uri') !== entry.redirectUri) return oauthError(res, 400, 'invalid_grant', 'redirect_uri does not match the authorization request');
+      if (entry.challenge) {
+        const verifier = form.get('code_verifier') || '';
+        const computed = entry.method === 'S256' ? crypto.createHash('sha256').update(verifier).digest('base64url') : verifier;
+        if (computed !== entry.challenge) return oauthError(res, 400, 'invalid_grant', 'PKCE verification failed');
+      }
+      const idToken = jwt(Object.assign({ aud: env.CLIENT_ID, email: USER.email, email_verified: true, name: USER.name, sub: USER.sub }, entry.nonce ? { nonce: entry.nonce } : {}));
+      return send(res, 200, { token_type: 'Bearer', expires_in: 3600, scope: entry.scope, access_token: jwt(accessClaims(entry.scope, null, USER.sub)), id_token: idToken });
+    }
+
+    const loginPage = (tx, message) => '<!doctype html><title>Sign in (test stand-in)</title><p>' + (message || 'Sign in') + '</p>' +
+      '<form method="post" action="' + P.authorize + '"><input type="hidden" name="tx" value="' + tx + '">' +
+      '<input name="username"><input name="password" type="password"><button type="submit">Continue</button></form>';
+
+    function authorizeGet(res, q) {
+      if (q.get('client_id') !== env.CLIENT_ID) return send(res, 400, '<p>Unknown client: ' + q.get('client_id') + '</p>');
+      if (!REDIRECT_URIS.includes(q.get('redirect_uri'))) return send(res, 400, '<p>' + P.badRedirect + '</p>');
+      if (q.get('response_type') !== 'code') return send(res, 400, '<p>Unsupported response_type</p>');
+      const tx = crypto.randomUUID();
+      transactions.set(tx, { redirectUri: q.get('redirect_uri'), state: q.get('state'), nonce: q.get('nonce'), scope: q.get('scope') || '', challenge: q.get('code_challenge'), method: q.get('code_challenge_method') || 'plain' });
+      return send(res, 200, loginPage(tx), { 'set-cookie': 'idp_tx=' + tx + '; Path=/; Secure; HttpOnly; SameSite=None' });
+    }
+
+    function authorizePost(req, res, form) {
+      const tx = form.get('tx');
+      const entry = transactions.get(tx);
+      if (!entry || cookies(req).idp_tx !== tx) return send(res, 400, '<p>Login session not found. Start again from the application.</p>');
+      if (form.get('username') !== env.IDP_USERNAME || form.get('password') !== env.IDP_PASSWORD) return send(res, 401, loginPage(tx, 'Wrong email or password.'));
+      transactions.delete(tx);
+      const code = crypto.randomBytes(24).toString('base64url');
+      codes.set(code, entry);
+      const location = new URL(entry.redirectUri);
+      location.searchParams.set('code', code);
+      if (entry.state) location.searchParams.set('state', entry.state);
+      res.writeHead(302, { location: location.toString(), 'set-cookie': 'idp_tx=; Path=/; Max-Age=0; Secure' });
+      return res.end();
+    }
+
+    const server = https.createServer({ key: fs.readFileSync((env.TLS_DIR || '/tls') + '/tls.key'), cert: fs.readFileSync((env.TLS_DIR || '/tls') + '/tls.crt') }, (req, res) => {
+      const url = new URL(req.url, BASE);
+      let raw = '';
+      req.on('data', (d) => { raw += d; });
+      req.on('end', () => {
+        console.log(new Date().toISOString(), req.method, url.pathname, req.headers.host);
+        const ctype = req.headers['content-type'] || '';
+        const form = ctype.includes('application/json') ? new URLSearchParams(JSON.parse(raw || '{}')) : new URLSearchParams(raw);
+        const path = url.pathname;
+        if (path === '/healthz') return send(res, 200, { ok: true });
+        if (req.method === 'GET' && path === DISCOVERY) {
+          return send(res, 200, {
+            issuer: P.issuer, authorization_endpoint: BASE + P.authorize, token_endpoint: BASE + P.token,
+            end_session_endpoint: BASE + P.logout, jwks_uri: BASE + P.jwks,
+            response_types_supported: ['code'], grant_types_supported: P.grants, subject_types_supported: ['public'],
+            id_token_signing_alg_values_supported: ['RS256'], code_challenge_methods_supported: ['S256', 'plain'],
+            token_endpoint_auth_methods_supported: ['client_secret_post', 'client_secret_basic'],
+          });
+        }
+        if (req.method === 'GET' && (path === P.jwks || path === P.jwksV1)) return send(res, 200, JWKS);
+        if (req.method === 'GET' && path === P.authorize) return authorizeGet(res, url.searchParams);
+        if (req.method === 'POST' && path === P.authorize) return authorizePost(req, res, form);
+        if (req.method === 'POST' && path === P.token) return tokenEndpoint(req, res, form);
+        if (path === P.logout) {
+          const back = url.searchParams.get('returnTo') || url.searchParams.get('post_logout_redirect_uri');
+          if (back) { res.writeHead(302, { location: back }); return res.end(); }
+          return send(res, 200, '<p>Signed out</p>');
+        }
+        return send(res, 404, { error: 'not_found', path });
+      });
+    });
+    server.listen(Number(env.PORT || 8443), () => console.log('IdP stand-in for ' + PROVIDER + ' at ' + P.issuer));
+    JS
+
+    kubectl create namespace idp-standin
+    kubectl create secret tls idp-standin-tls -n idp-standin --cert="$IDP_DIR/tls.crt" --key="$IDP_DIR/tls.key"
+    kubectl create secret generic idp-standin-signing-key -n idp-standin --from-file=signing.key="$IDP_DIR/signing.key"
+    kubectl create configmap idp-standin-server -n idp-standin --from-file=server.js="$IDP_DIR/server.js"
+    kubectl apply -f- <<EOF
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: idp-standin
+      namespace: idp-standin
+    spec:
+      replicas: 1
+      selector:
+        matchLabels:
+          app: idp-standin
+      template:
+        metadata:
+          labels:
+            app: idp-standin
+        spec:
+          containers:
+          - name: server
+            image: node:22-alpine
+            command: ["node", "/app/server.js"]
+            env:
+            - {name: PROVIDER, value: "${IDP_PROVIDER}"}
+            - {name: IDP_HOST, value: "${IDP_HOST}"}
+            - {name: TENANT_ID, value: "YOUR_TENANT_ID"}
+            - {name: PORT, value: "8443"}
+            - {name: REDIRECT_URIS, value: "https://www.example.com/oauth2/redirect"}
+            - {name: CLIENT_ID, value: "YOUR_CLIENT_ID"}
+            - {name: CLIENT_SECRET, value: "YOUR_CLIENT_SECRET"}
+            - {name: IDP_USERNAME, value: "testuser@yourdomain.onmicrosoft.com"}
+            - {name: IDP_PASSWORD, value: "YOUR_PASSWORD"}
+            ports:
+            - containerPort: 8443
+            readinessProbe:
+              httpGet: {path: /healthz, port: 8443, scheme: HTTPS}
+              periodSeconds: 2
+            volumeMounts:
+            - {name: app, mountPath: /app}
+            - {name: tls, mountPath: /tls}
+            - {name: keys, mountPath: /keys}
+          volumes:
+          - name: app
+            configMap: {name: idp-standin-server}
+          - name: tls
+            secret: {secretName: idp-standin-tls}
+          - name: keys
+            secret: {secretName: idp-standin-signing-key}
+    ---
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: idp-standin
+      namespace: idp-standin
+    spec:
+      type: LoadBalancer
+      selector:
+        app: idp-standin
+      ports:
+      - name: https
+        port: 443
+        targetPort: 8443
+    EOF
+    kubectl rollout status deployment/idp-standin -n idp-standin --timeout=300s
+    IDP_ADDRESS=""
+    for i in $(seq 1 60); do
+      IDP_ADDRESS=$(kubectl get svc idp-standin -n idp-standin -o jsonpath="{.status.loadBalancer.ingress[0]['ip','hostname']}")
+      [ -n "$IDP_ADDRESS" ] && break
+      echo "waiting for the stand-in LoadBalancer address ($i/60)"; sleep 5
+    done
+    test -n "$IDP_ADDRESS" || { echo "the idp-standin Service got no LoadBalancer address"; exit 1; }
+    export IDP_ADDRESS
+    ok=false
+    for i in $(seq 1 30); do
+      doc=$(curl -sS --max-time 5 --cacert "$IDP_DIR/ca.crt" --resolve "${IDP_HOST}:443:${IDP_ADDRESS}" \
+        "${IDP_ISSUER}/.well-known/openid-configuration" || true)
+      if grep -qF "\"issuer\":\"${IDP_ISSUER}\"" <<<"$doc"; then ok=true; break; fi
+      echo "stand-in discovery document not served yet ($i/30)"; sleep 2
+    done
+    [ "$ok" = true ] || { echo "the stand-in does not serve its discovery document with issuer ${IDP_ISSUER}"; kubectl logs -n idp-standin deploy/idp-standin --tail=30 || true; exit 1; }
+
+    # DNS: in the cluster, IDP_HOST resolves to the stand-in Service.
+    kubectl get configmap coredns -n kube-system -o jsonpath='{.data.Corefile}' > "$IDP_DIR/Corefile"
+    python3 - "$IDP_DIR/Corefile" "$IDP_HOST" <<'PY'
+    import re, sys
+    path, host = sys.argv[1], sys.argv[2]
+    svc = "idp-standin.idp-standin.svc.cluster.local"
+    corefile = open(path).read()
+    rule = ("    rewrite stop {\n"
+            "        name exact " + host + " " + svc + "\n"
+            "        answer name " + svc + " " + host + "\n"
+            "    }\n")
+    corefile, n = re.subn(r"^(\.:53 \{\n)", lambda m: m.group(1) + rule, corefile, count=1, flags=re.M)
+    assert n == 1, "no .:53 server block in the CoreDNS Corefile"
+    open(path, "w").write(corefile)
+    PY
+    kubectl create configmap coredns -n kube-system --from-file=Corefile="$IDP_DIR/Corefile" --dry-run=client -o yaml | kubectl apply -f -
+    kubectl rollout restart deployment coredns -n kube-system
+    kubectl rollout status deployment coredns -n kube-system --timeout=180s
+    # One long-lived pod, and `kubectl exec` for each try: `kubectl run --rm -i`
+    # often loses the output of a pod that exits as fast as curl does. The body
+    # {"ok":true} comes only from the stand-in, not from the real Microsoft host.
+    kubectl run idp-dns-check -n idp-standin --restart=Never --image=curlimages/curl:8.10.1 --command -- sleep 3600
+    kubectl wait pod/idp-dns-check -n idp-standin --for=condition=Ready --timeout=120s
+    ok=false
+    for i in $(seq 1 30); do
+      out=$(kubectl exec -n idp-standin idp-dns-check -- \
+        curl -sk --max-time 5 "https://${IDP_HOST}/healthz" 2>/dev/null || true)
+      if grep -qF '{"ok":true}' <<<"$out"; then ok=true; break; fi
+      echo "${IDP_HOST} does not resolve to the stand-in in the cluster yet ($i/30)"; sleep 5
+    done
+    kubectl delete pod idp-dns-check -n idp-standin --wait=false >/dev/null 2>&1 || true
+    [ "$ok" = true ] || { echo "the CoreDNS rewrite for ${IDP_HOST} does not work"; exit 1; }
+
+    # Trust: the proxy's system CA file gets the test CA.
+    { cat /etc/ssl/certs/ca-certificates.crt 2>/dev/null || true; cat "$IDP_DIR/ca.crt"; } > "$IDP_DIR/ca-certificates.crt"
+    kubectl create configmap idp-standin-ca-bundle -n kgateway-system --from-file=ca-certificates.crt="$IDP_DIR/ca-certificates.crt"
+    kubectl apply -f- <<'EOF'
+    apiVersion: {{< reuse "kgw-docs/snippets/gatewayparam-apiversion.md" >}}
+    kind: {{< reuse "kgw-docs/snippets/gatewayparameters.md" >}}
+    metadata:
+      name: idp-standin-ca
+      namespace: kgateway-system
+    spec:
+      kube:
+        podTemplate:
+          extraVolumes:
+          - name: idp-standin-ca
+            configMap:
+              name: idp-standin-ca-bundle
+        envoyContainer:
+          extraVolumeMounts:
+          - name: idp-standin-ca
+            mountPath: /etc/ssl/certs/ca-certificates.crt
+            subPath: ca-certificates.crt
+            readOnly: true
+    EOF
+    kubectl patch gateway http -n kgateway-system --type=merge \
+      -p '{"spec":{"infrastructure":{"parametersRef":{"group":"gateway.kgateway.dev","kind":"GatewayParameters","name":"idp-standin-ca"}}}}'
+    ok=false
+    for i in $(seq 1 60); do
+      vols=$(kubectl get deployment http -n kgateway-system -o jsonpath='{.spec.template.spec.volumes[*].name}' || true)
+      if grep -qw idp-standin-ca <<<"$vols"; then ok=true; break; fi
+      echo "waiting for the http proxy Deployment to mount the test CA ($i/60)"; sleep 3
+    done
+    [ "$ok" = true ] || { echo "the http proxy Deployment never got the idp-standin-ca volume"; kubectl get gateway http -n kgateway-system -o yaml; exit 1; }
+    kubectl rollout status deployment/http -n kgateway-system --timeout=300s
+    {{< /doc-test >}}
+- after:
+    block: 1
+    fingerprint: 5495b351d2e7dd8b
+    lang: yaml
+    lines: 16c71da1 d664f32c 3f173fd2 8c8c4228 05950279 0bebd850 36184fa5 588a5d84 71ab14c2 ad65deb7 640c63e9 3195c5f5 e242ddb9 9efe4f94 abc56510
+    preview: kubectl apply -f- <<EOF
+  content: |-
+    {{< doc-test paths="entra-setup,entra-idp" >}}
+    YAMLTest -f - <<'EOF'
+    - name: wait for the entra-id-tls BackendConfigPolicy to be accepted (TLS to login.microsoftonline.com, system CA)
+      wait:
+        target:
+          kind: BackendConfigPolicy
+          metadata:
+            namespace: kgateway-system
+            name: entra-id-tls
+        jsonPath: "$.status.ancestors[0].conditions[?(@.type=='Accepted')].status"
+        jsonPathExpectation:
+          comparator: equals
+          value: "True"
+        polling:
+          timeoutSeconds: 300
+          intervalSeconds: 5
+    EOF
+    {{< /doc-test >}}
+- after:
+    block: 1
+    fingerprint: 5495b351d2e7dd8b
+    lang: yaml
+    lines: 16c71da1 d664f32c 3f173fd2 8c8c4228 05950279 0bebd850 36184fa5 588a5d84 71ab14c2 ad65deb7 640c63e9 3195c5f5 e242ddb9 9efe4f94 abc56510
+    preview: kubectl apply -f- <<EOF
+  content: |-
+    {{< doc-test paths="entra-setup" >}}
+    # Test-only check of "the gateway can reach Entra ID": a temporary route sends
+    # requests through the entra-id Backend, over TLS with the page's
+    # BackendConfigPolicy (system CA file, SNI login.microsoftonline.com), to the
+    # stand-in's discovery document. The route is removed right after, so the
+    # page's cleanup stays the same.
+    kubectl apply -f- <<'EOF'
+    apiVersion: gateway.networking.k8s.io/v1
+    kind: HTTPRoute
+    metadata:
+      name: idp-standin-check
+      namespace: kgateway-system
+    spec:
+      parentRefs:
+      - name: http
+        namespace: kgateway-system
+      hostnames:
+      - idp-check.example.com
+      rules:
+      - backendRefs:
+        - name: entra-id
+          kind: Backend
+          group: gateway.kgateway.dev
+        filters:
+        - type: URLRewrite
+          urlRewrite:
+            hostname: login.microsoftonline.com
+    EOF
+    code=""; body=""; ok=false
+    for i in $(seq 1 60); do
+      body=$(curl -s --max-time 5 -w '\n%{http_code}' "http://${INGRESS_GW_ADDRESS}:8080/YOUR_TENANT_ID/v2.0/.well-known/openid-configuration" -H "host: idp-check.example.com" || true)
+      code=${body##*$'\n'}
+      if [ "$code" = 200 ] && grep -qF "\"issuer\":\"${IDP_ISSUER}\"" <<<"$body"; then ok=true; break; fi
+      echo "GET /YOUR_TENANT_ID/v2.0/.well-known/openid-configuration through the entra-id Backend returned '$code', want 200 with issuer ${IDP_ISSUER} ($i/60)"; sleep 2
+    done
+    if [ "$ok" != true ]; then
+      echo "FAIL: the gateway did not reach the Entra ID stand-in through the entra-id Backend and the entra-id-tls BackendConfigPolicy"
+      echo "$body"; exit 1
+    fi
+    kubectl delete httproute idp-standin-check -n kgateway-system
+    {{< /doc-test >}}
