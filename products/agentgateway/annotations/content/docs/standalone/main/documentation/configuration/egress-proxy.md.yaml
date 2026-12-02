@@ -35,8 +35,8 @@ blocks:
 - 036d117971c033ee yaml
 - dfc7580c66923383 sh
 - bf8de9b6a8784c2d sh
-- 58b8382c050ee035 console
-- b14203e3d72810b1 console
+- e74bb6f49841c5f6 console
+- 4821f05d34df1fe0 console
 - d8391118be4f8f26 yaml
 - dfc7580c66923383 sh
 - bf8de9b6a8784c2d sh
@@ -179,7 +179,7 @@ hidden:
     #   * Inspect all HTTPS: a request to httpbingo.org through the dynamic CA carries
     #     the request transformation upstream and the response transformation back.
     #   * "Loopback and link-local destinations": a dynamic backend refuses
-    #     localhost:15021 with 503 `backend not allowed` and logs the documented
+    #     localhost:15021 with 403 `backend not allowed` and logs the documented
     #     reason; after adding config.backend.allowDynamicLoopback, the same request
     #     returns 200 `ready`.
     # WHAT THIS TEST DOES NOT VALIDATE (and why):
@@ -356,10 +356,10 @@ hidden:
        agentgateway -f egress-loopback.yaml --validate-only
        start_agw egress-loopback.yaml
        out=$(curl -s -i -m 20 --noproxy '' --proxy "$PROXY" http://localhost:15021/healthz/ready || true)
-       head -n1 <<<"$out" | grep -q ' 503' || { echo "FAIL: loopback should be refused with 503"; echo "$out"; exit 1; }
+       head -n1 <<<"$out" | grep -q ' 403' || { echo "FAIL: loopback should be refused with 403"; echo "$out"; exit 1; }
        grep -q 'backend not allowed' <<<"$out" || { echo "FAIL: body should be 'backend not allowed'"; echo "$out"; exit 1; }
        sleep 1
-       grep -q 'dynamic backend resolved to a loopback or link-local address' /tmp/doc-test-egress-agw.log \
+       grep -q 'dynamic backend resolved to a prohibited address' /tmp/doc-test-egress-agw.log \
          || { echo "FAIL: log does not record the reason"; cat /tmp/doc-test-egress-agw.log; exit 1; }
        echo "ok: a dynamic backend refuses loopback by default"
        stop_agw

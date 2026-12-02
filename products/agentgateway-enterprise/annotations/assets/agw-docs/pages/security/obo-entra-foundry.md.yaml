@@ -1,0 +1,183 @@
+format: 1
+source: assets/agw-docs/pages/security/obo-entra-foundry.md
+blocks:
+- b5e6046f7b79f85d sh
+- a2cba21e4b6e5bd6 sh
+- bd845c06eb2d9fe6 sh
+- 8ad7000848bdc224 json
+- db45c6bae760f3cc sh
+- 5d542f7dd3182d0d sh
+- 7bcd42670e313ce9 sh
+- 90848b043d8a46b6 yaml
+- 0f95bbc69c27e9c1 yaml
+- 9f3fcd7752a7feb0 yaml
+- ca9aeb410bfd2a50 yaml
+- 5be696aa78276751 sh
+- a2ae73466daf5d81
+- 60002873a1d9e2c8 sh
+- ea9369e06bbed134 sh
+- ef26daafbadcfb6c sh
+- ea207a59cd655e9e sh
+tags:
+- paths: te-idps-entra-foundry
+  block: 6
+  fingerprint: 7bcd42670e313ce9
+  lang: sh
+  lines: befe0351 b2b13b5a 22caf05a
+  preview: kubectl create secret generic foundry-obo-client \
+  form:
+    attr: paths="te-idps-entra-foundry"
+    only: true
+    lead: ' '
+- paths: te-idps-entra-foundry
+  block: 7
+  fingerprint: 90848b043d8a46b6
+  lang: yaml
+  lines: 16c71da1 263e4531 f84e6062 8c8c4228 bcc1fdd4 bb604ffa 36184fa5 2efcbf93 ab1a39d7 c6ba4159 c8f3f59a 3195c5f5 e242ddb9 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="te-idps-entra-foundry"
+    only: true
+    lead: ' '
+- paths: te-idps-entra-foundry
+  block: 8
+  fingerprint: 0f95bbc69c27e9c1
+  lang: yaml
+  lines: 16c71da1 263e4531 f84e6062 8c8c4228 a678b163 bb604ffa 36184fa5 ad3afdb1 93a4b62b 10f3150d 5a09f8ed 29e136f6 fbeb8892 7f8f7b3b c8f3f59a ad3afdb1 d67b54bf d3628ced 3489262a cb3f91d5 8c67597e 56bf9360 8c8c4228 a678b163 bb604ffa 36184fa5 d3d416e7 2d157081 bb604ffa 3de9d845 b733d726 aeca2b3d bf068a96 f6e365b4 ae6b70e3 555016a6 7471bbd1 57af3940 9337d19e 2d5ef846 94ae491e e9a46ca1 f84e6062 a678b163 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="te-idps-entra-foundry"
+    only: true
+    lead: ' '
+- paths: te-idps-entra-foundry
+  block: 9
+  fingerprint: 9f3fcd7752a7feb0
+  lang: yaml
+  lines: 16c71da1 00c69c65 5cad5c90 8c8c4228 4ce1d956 bb604ffa 36184fa5 588a5d84 b5a028c9 56bf9360 a678b163 e4f6a86d a9110e4f d3cb008e b6a868ee a1343bf6 e3617171 837dc1fd 0d519b9b 44ec9b74 b93c9907 70c97555 22aec9ce f84e6062 bcc1fdd4 c6ba4159 c5210559 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="te-idps-entra-foundry"
+    only: true
+    lead: ' '
+- paths: te-idps-entra-foundry
+  block: 10
+  fingerprint: ca9aeb410bfd2a50
+  lang: yaml
+  lines: 16c71da1 00c69c65 5cad5c90 8c8c4228 f4b1a03b bb604ffa 36184fa5 588a5d84 e9a46ca1 f84e6062 a678b163 bb85cefe 79677ded e82d6457 459a6308 61d9749c 986c1431 6787571b ff9ad870 e73ad6de ed56c76a fca0de04 70c97555 22aec9ce f84e6062 bcc1fdd4 c6ba4159 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="te-idps-entra-foundry"
+    only: true
+    lead: ' '
+- paths: te-idps-entra-foundry
+  block: 11
+  fingerprint: 5be696aa78276751
+  lang: sh
+  lines: b5fc9ea5 863c5005
+  preview: kubectl get enterpriseagentgatewaypolicy foundry-jwt foundry-obo -n {{< reuse "/
+  form:
+    attr: paths="te-idps-entra-foundry"
+    only: true
+    lead: ' '
+- paths: te-idps-entra-foundry
+  block: 16
+  fingerprint: ea207a59cd655e9e
+  lang: sh
+  lines: 965b0ff3 4c1b15db e84ea6d7 b5c3f6a7
+  preview: kubectl delete enterpriseagentgatewaypolicy foundry-jwt foundry-obo -n {{< reuse
+  form:
+    attr: paths="te-idps-entra-foundry"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    section: 'Step 4: Configure agentgateway'
+    line: 69229a0aa09ad990
+    occurrence: 0
+    words: 3e64cc41 4b227777 90d08e58 56e57ada 90d08e58
+    block_before:
+      block: 5
+      fingerprint: 5d542f7dd3182d0d
+      lang: sh
+      lines: 5d542f7d
+      preview: az resource update --ids "$FOUNDRY_ID" --set properties.disableLocalAuth=true
+  content: |-
+    {{< doc-test paths="te-idps-entra-foundry" >}}
+    # ============================================================================
+    # Doc test coverage for "Azure AI Foundry with Entra ID" (not rendered)
+    # ============================================================================
+    # WHAT THIS TEST VALIDATES:
+    #   * Step 4: the client secret, the entra-login backend, the foundry AI backend
+    #     and its route, the JWT authentication policy, and the OBO policy are
+    #     accepted. The OBO policy is attached with no PartiallyValid reason.
+    #   * The JWT authentication policy rejects a request with no token with a 401
+    #     response and the body `authentication failed` (step 5.5).
+    #   * Cleanup runs.
+    # WHAT THIS TEST DOES NOT VALIDATE (and why):
+    #   * Steps 1, 2, 3, and 5.1 to 5.4: the Entra app registration, consent, the
+    #     Azure role, the Foundry network setup, the MSAL sign-in, and the Claude
+    #     request need an Entra tenant, an Azure subscription with a Foundry
+    #     resource and a Claude deployment, and a signed-in user. So the OBO
+    #     exchange with Entra and the Foundry response are not checked.
+    #   * The `Valid` reason of the JWT policy in step 4.6: with a placeholder
+    #     tenant, the policy cannot load the signing keys of the tenant, so the
+    #     policy reports PartiallyValid. The OBO preset rejects the `common` alias,
+    #     so the test cannot use the shared `common` keys either.
+    #   * The port-forward: CI reaches the gateway through its LoadBalancer.
+    # The tenant and client IDs are placeholder GUIDs and the client secret is a
+    # dummy. The model name starts with `claude`, as the page requires.
+    export ENTRA_TENANT_ID="${ENTRA_TENANT_ID:-00000000-0000-4000-8000-000000000000}"
+    export ENTRA_CLIENT_ID="${ENTRA_CLIENT_ID:-aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee}"
+    export ENTRA_CLIENT_SECRET="doc-test-placeholder-secret"
+    export FOUNDRY_RESOURCE="doc-test-foundry"
+    export FOUNDRY_PROJECT="doc-test-project"
+    export FOUNDRY_MODEL="claude-doc-test"
+    {{< /doc-test >}}
+- after:
+    block: 12
+    fingerprint: a2ae73466daf5d81
+    lang: ''
+    lines: a2e0fc6a fc144dfc
+    preview: 'foundry-jwt: Valid'
+  content: |2-
+       {{< doc-test paths="te-idps-entra-foundry" >}}
+       # The OBO policy must be fully valid: the secret exists and the preset
+       # translates. A PartiallyValid reason also has Accepted=True, so check the
+       # reason. The JWT policy only needs Accepted=True (see the header comment).
+       for i in $(seq 1 30); do
+         OBO_REASON=$(kubectl get enterpriseagentgatewaypolicy foundry-obo -n {{< reuse "/agw-docs/snippets/namespace.md" >}} -o jsonpath='{.status.ancestors[0].conditions[?(@.type=="Accepted")].reason}')
+         [ "$OBO_REASON" = "Valid" ] && break
+         [ "$i" = 30 ] && { echo "foundry-obo reason is '$OBO_REASON', want Valid"; exit 1; }
+         sleep 2
+       done
+       kubectl get enterpriseagentgatewaypolicy foundry-obo -n {{< reuse "/agw-docs/snippets/namespace.md" >}} -o jsonpath='{.status.ancestors[0].conditions[?(@.type=="Attached")].status}' | grep -qx True \
+         || { echo "foundry-obo is not Attached"; exit 1; }
+       kubectl get enterpriseagentgatewaypolicy foundry-jwt -n {{< reuse "/agw-docs/snippets/namespace.md" >}} -o jsonpath='{.status.ancestors[0].conditions[?(@.type=="Accepted")].status}' | grep -qx True \
+         || { echo "foundry-jwt is not Accepted"; exit 1; }
+       for b in entra-login foundry; do
+         kubectl get agentgatewaybackend "$b" -n {{< reuse "/agw-docs/snippets/namespace.md" >}} -o jsonpath='{.status.conditions[?(@.type=="Accepted")].status}' | grep -qx True \
+           || { echo "backend $b is not Accepted"; exit 1; }
+       done
+       {{< /doc-test >}}
+- after:
+    section: 'Step 5: Send a request as a user'
+    line: a02718d540e9ef97
+    occurrence: 0
+    words: ef2d127d 27ce1d1b b9776d7d 1f58b914 1216b2a8 b9776d7d cbb82ebe 1e0584a2 a12dd3a7 8e7fc023 b9776d7d 4ea5ee68 153b2a38 ca978112 dcaadad1 a9f4b3d2 0695b563 b9776d7d 230d8358 b9d90628 5d28a90f
+    block_before:
+      block: 15
+      fingerprint: ef26daafbadcfb6c
+      lang: sh
+      lines: b0eb6bd0 c225f7f4 67c5a3ac a53d05b9
+      preview: curl -s "localhost:8080/foundry/v1/messages" \
+  content: |2-
+       {{< doc-test paths="te-idps-entra-foundry" >}}
+       for i in $(seq 1 30); do
+         BODY=$(curl -s -o /tmp/foundry-noauth.txt -w '%{http_code}' "http://${INGRESS_GW_ADDRESS}:80/foundry/v1/messages" \
+           -H "Content-Type: application/json" \
+           -d '{"model":"'"${FOUNDRY_MODEL}"'","max_tokens":16,"messages":[{"role":"user","content":"Hello"}]}')
+         [ "$BODY" = "401" ] && grep -q "authentication failed" /tmp/foundry-noauth.txt && break
+         [ "$i" = 30 ] && { echo "want 401 authentication failed, got $BODY: $(cat /tmp/foundry-noauth.txt)"; exit 1; }
+         sleep 2
+       done
+       {{< /doc-test >}}
