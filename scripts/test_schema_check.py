@@ -496,6 +496,22 @@ class MakeStrictTests(unittest.TestCase):
         errors = [e.message for e in v.iter_errors({"type": "IPAddress", "bogus": "x"})]
         self.assertTrue(any("bogus" in m for m in errors), errors)
 
+    def test_posix_class_in_pattern_reads_like_re2(self):
+        # kagent's Harness image pattern. Python's `re` has no [:space:], so
+        # before the rewrite any value with s, p, a, c, or e failed.
+        schema = {"type": "string", "pattern": "^[^[:space:]@]+@sha256:[a-f0-9]{64}$"}
+        v = self.validator(schema)
+        good = "ghcr.io/kagent-dev/kagent/golang-adk@sha256:" + "a" * 64
+        self.assertEqual([e.message for e in v.iter_errors(good)], [])
+        self.assertTrue(list(v.iter_errors("has space@sha256:" + "a" * 64)))
+        self.assertTrue(list(v.iter_errors("ghcr.io/x:latest")))
+
+    def test_field_named_pattern_is_not_rewritten(self):
+        schema = {"type": "object", "properties": {"pattern": {"type": "string", "pattern": "^[[:digit:]]+$"}}}
+        v = self.validator(schema)
+        self.assertEqual([e.message for e in v.iter_errors({"pattern": "123"})], [])
+        self.assertTrue(list(v.iter_errors({"pattern": "abc"})))
+
     def test_field_named_like_a_keyword_is_still_tightened(self):
         schema = {"type": "object", "properties": {"not": {"type": "object", "properties": {"a": {"type": "string"}}}}}
         v = self.validator(schema)

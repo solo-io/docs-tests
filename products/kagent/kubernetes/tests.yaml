@@ -1,0 +1,264 @@
+# Doc-test scenario definitions for kagent open source (kagent-dev/website),
+# kubernetes mode.
+#
+# Every page in the latest and main trees is either skipped (indexes, concept
+# and reference pages, stubs), checked with a `schema` scenario (the kagent,
+# Agent Substrate, agentgateway, and Gateway API resources on the page, no
+# cluster), or still on the functional backlog. Functional scenarios are added
+# in batches by section, and they call a real model provider with a key from a
+# CI secret.
+#
+# A `schema` scenario needs no annotation markup: doc_test_schema_check.py
+# checks every visible block on the scenario's own page. Its `path` names the
+# tag a later functional scenario on the same page would use.
+#
+# Same shape as ../../kgateway/envoy/tests.yaml. What differs:
+#
+#   repo root: kagent-dev/website is a mixed repo. The Hugo site is under
+#            docs-site/, so every script runs with --repo-root docs-site and
+#            --docs-glob 'content/kagent/**/*.md'. The hugo.yaml that maps
+#            latest and main to their releases (1.0.x and 1.1.x) is there too.
+#   content_root: the trees are content/kagent/<version>/, with no mode
+#            folder, so the version goes into content_root as {version}. The
+#            mode folder name here, `kubernetes`, names nothing on disk.
+#   source:  shared page bodies live in assets/kagent-docs/, so a source here
+#            starts `kagent-docs/`.
+#
+# The 0.x tree is frozen and is not tested. The kmcp section
+# (content/kmcp/) is out of scope for now.
+version: 1
+mode: kubernetes
+content_root: content/kagent/{version}
+prerequisites: {}
+scenarios:
+  a2a-byo-schema:
+    type: schema
+    page: examples/a2a-byo.md
+    path: all
+    scaffolded: "2026-12-02"
+  about-model-providers-schema:
+    type: schema
+    page: setup/model-providers/about-model-providers.md
+    path: all
+    scaffolded: "2026-12-02"
+  about-tools-schema:
+    type: schema
+    page: skills-and-mcp/about-tools.md
+    path: all
+    scaffolded: "2026-12-02"
+  agent-delegation-schema:
+    type: schema
+    page: examples/agent-delegation.md
+    path: all
+    scaffolded: "2026-12-02"
+  agent-harness-schema:
+    type: schema
+    page: agents/agent-harness.md
+    path: all
+    scaffolded: "2026-12-02"
+  agent-memory-schema:
+    type: schema
+    page: agents/agent-memory.md
+    path: all
+    scaffolded: "2026-12-02"
+  agent-sandbox-tools-schema:
+    type: schema
+    page: sandboxes/agent-sandbox-tools.md
+    path: all
+    scaffolded: "2026-12-02"
+  agentgateway-schema:
+    type: schema
+    page: examples/agentgateway.md
+    path: all
+    scaffolded: "2026-12-02"
+  amazon-bedrock-schema:
+    type: schema
+    page: setup/model-providers/amazon-bedrock.md
+    path: all
+    scaffolded: "2026-12-02"
+  anthropic-schema:
+    type: schema
+    page: setup/model-providers/anthropic.md
+    path: all
+    scaffolded: "2026-12-02"
+  azure-ai-foundry-schema:
+    type: schema
+    page: setup/model-providers/azure-ai-foundry.md
+    path: all
+    scaffolded: "2026-12-02"
+  azure-openai-schema:
+    type: schema
+    page: setup/model-providers/azure-openai.md
+    path: all
+    scaffolded: "2026-12-02"
+  bring-your-own-agent-schema:
+    type: schema
+    page: agents/bring-your-own-agent.md
+    path: all
+    scaffolded: "2026-12-02"
+  byo-agentgateway-schema:
+    type: schema
+    page: setup/model-providers/byo-agentgateway.md
+    path: all
+    scaffolded: "2026-12-02"
+  byo-openai-schema:
+    type: schema
+    page: setup/model-providers/byo-openai.md
+    path: all
+    scaffolded: "2026-12-02"
+  claude-managed-agents-schema:
+    type: schema
+    page: sandboxes/claude-managed-agents.md
+    path: all
+    scaffolded: "2026-12-02"
+  context-management-schema:
+    type: schema
+    page: agents/context-management.md
+    path: all
+    scaffolded: "2026-12-02"
+  core-concepts-schema:
+    type: schema
+    page: about/core-concepts.md
+    path: all
+    scaffolded: "2026-12-02"
+  debug-schema:
+    type: schema
+    page: operations/debug.md
+    path: all
+    scaffolded: "2026-12-02"
+  declarative-agents-schema:
+    type: schema
+    page: agents/declarative-agents.md
+    path: all
+    scaffolded: "2026-12-02"
+  documentation-agent-schema:
+    type: schema
+    page: examples/documentation-agent.md
+    path: all
+    scaffolded: "2026-12-02"
+  egress-policies-schema:
+    type: schema
+    page: agents/egress-policies.md
+    path: all
+    scaffolded: "2026-12-02"
+  gemini-schema:
+    type: schema
+    page: setup/model-providers/gemini.md
+    path: all
+    scaffolded: "2026-12-02"
+  human-in-the-loop-schema:
+    type: schema
+    page: agents/human-in-the-loop.md
+    path: all
+    scaffolded: "2026-12-02"
+  mistral-schema:
+    type: schema
+    page: setup/model-providers/mistral.md
+    path: all
+    scaffolded: "2026-12-02"
+  multiple-namespaces-schema:
+    type: schema
+    page: operations/multiple-namespaces.md
+    path: all
+    scaffolded: "2026-12-02"
+  ollama-schema:
+    type: schema
+    page: setup/model-providers/ollama.md
+    path: all
+    scaffolded: "2026-12-02"
+  openai-schema:
+    type: schema
+    page: setup/model-providers/openai.md
+    path: all
+    scaffolded: "2026-12-02"
+  otel-stack-schema:
+    type: schema
+    page: observability/otel-stack.md
+    path: all
+    scaffolded: "2026-12-02"
+  plugins-schema:
+    type: schema
+    page: skills-and-mcp/plugins.md
+    path: all
+    scaffolded: "2026-12-02"
+  sandboxing-schema:
+    type: schema
+    page: about/substrate-runtime/sandboxing.md
+    path: all
+    scaffolded: "2026-12-02"
+  skills-and-mcp-skills-schema:
+    type: schema
+    page: skills-and-mcp/skills.md
+    path: all
+    scaffolded: "2026-12-02"
+  skills-schema:
+    type: schema
+    page: examples/skills.md
+    path: all
+    scaffolded: "2026-12-02"
+  structured-output-schema:
+    type: schema
+    page: agents/structured-output.md
+    path: all
+    scaffolded: "2026-12-02"
+  system-prompts-schema:
+    type: schema
+    page: agents/system-prompts.md
+    path: all
+    scaffolded: "2026-12-02"
+  templates-schema:
+    type: schema
+    page: sandboxes/templates.md
+    path: all
+    scaffolded: "2026-12-02"
+  tune-agent-substrate-schema:
+    type: schema
+    page: operations/tune-agent-substrate.md
+    path: all
+    scaffolded: "2026-12-02"
+  xai-schema:
+    type: schema
+    page: setup/model-providers/xai.md
+    path: all
+    scaffolded: "2026-12-02"
+  your-first-agent-schema:
+    type: schema
+    page: get-started/your-first-agent.md
+    path: all
+    scaffolded: "2026-12-02"
+  your-first-mcp-tool-schema:
+    type: schema
+    page: get-started/your-first-mcp-tool.md
+    path: all
+    scaffolded: "2026-12-02"
+skip:
+# Section and tree indexes: cards and links only.
+- page: _index.md
+- page: about/_index.md
+- page: about/architecture/_index.md
+- page: about/substrate-runtime/_index.md
+- page: agents/_index.md
+- page: examples/_index.md
+- page: get-started/_index.md
+- page: observability/_index.md
+- page: operations/_index.md
+- page: sandboxes/_index.md
+- page: setup/_index.md
+- page: setup/model-providers/_index.md
+- page: skills-and-mcp/_index.md
+- page: ui/_index.md
+# Generated or reference pages (CLI, API, Helm, release notes, glossary,
+# FAQ). New CLI pages appear here without a manifest edit.
+- dir: reference/
+# Concept pages and "not supported" pages: no commands, nothing to apply.
+# agents/share-a-session.md shows one Helm value; a Helm chart check could
+# cover it later.
+- page: about/architecture/agent-substrate.md
+- page: about/architecture/kagent.md
+- page: about/substrate-runtime/suspend-and-resume.md
+- page: about/what-is-kagent.md
+- page: agents/share-a-session.md
+- page: not-in-version.md
+- page: sandboxes/about.md
+- page: setup/model-providers/google-vertexai.md
+- page: setup/model-providers/sap-ai-core.md
