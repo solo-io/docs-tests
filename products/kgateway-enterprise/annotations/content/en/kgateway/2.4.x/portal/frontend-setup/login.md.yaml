@@ -370,9 +370,12 @@ hidden:
     EOF
     # The master realm can answer before the admin user can log in, and then the
     # page's token command returns an empty token. Wait until a token is issued.
+    # `|| true`: the script runs with `set -euo pipefail`, so a failed curl or a
+    # non-JSON reply during Keycloak startup would end the script on the first
+    # try instead of retrying. The check after the loop still fails the test.
     for i in $(seq 1 60); do
       kc_token=$(curl -s -d "client_id=admin-cli" -d "username=admin" -d "password=admin" -d "grant_type=password" \
-        "${KEYCLOAK_URL}/realms/master/protocol/openid-connect/token" | jq -r '.access_token // empty' 2>/dev/null)
+        "${KEYCLOAK_URL}/realms/master/protocol/openid-connect/token" | jq -r '.access_token // empty' 2>/dev/null) || true
       [ -n "$kc_token" ] && break
       echo "waiting for the Keycloak admin user to log in ($i/60)"; sleep 2
     done

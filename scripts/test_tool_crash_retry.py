@@ -116,6 +116,43 @@ class TransientDownloadRetryTests(unittest.TestCase):
         self.run_with(runs)
         self.assertEqual(runs.calls, 2)
 
+    def test_helm_chart_618_is_retried(self):
+        runs = FakeRuns(
+            {"status": "failed", "error": "Error: failed to fetch https://github.com/grafana/helm-charts/"
+             "releases/download/tempo-1.24.4/tempo-1.24.4.tgz : 618 jwt:expired"},
+            {"status": "passed", "checks": []},
+        )
+        self.run_with(runs)
+        self.assertEqual(runs.calls, 2)
+
+    def test_registry_connection_reset_is_retried(self):
+        runs = FakeRuns(
+            {"status": "failed", "error": 'Error: failed to perform "FetchReference" on source: Get '
+             '"https://cr.kgateway.dev/v2/kgateway-dev/charts/kgateway/manifests/v2.6.0-main": read tcp '
+             "10.1.1.16:47170->172.67.165.197:443: read: connection reset by peer"},
+            {"status": "passed", "checks": []},
+        )
+        self.run_with(runs)
+        self.assertEqual(runs.calls, 2)
+
+    def test_timeout_to_a_named_host_is_retried(self):
+        runs = FakeRuns(
+            {"status": "failed", "error": 'error: Get "https://github.com/kubernetes-sigs/gateway-api/releases/'
+             'download/v1.7.0/standard-install.yaml": net/http: TLS handshake timeout'},
+            {"status": "passed", "checks": []},
+        )
+        self.run_with(runs)
+        self.assertEqual(runs.calls, 2)
+
+    def test_connection_reset_by_the_gateway_is_not_retried(self):
+        """The tests' own requests go to an IP address; a reset there is a real failure."""
+        runs = FakeRuns(
+            {"status": "failed", "error": 'Get "https://172.18.0.3:8443/headers": read tcp '
+             "172.18.0.1:5000->172.18.0.3:8443: read: connection reset by peer"},
+        )
+        self.run_with(runs)
+        self.assertEqual(runs.calls, 1)
+
     def test_a_404_is_not_retried(self):
         """A wrong URL on the page is a real failure."""
         runs = FakeRuns({"status": "failed", "error": GITHUB_618.replace("618", "404")})

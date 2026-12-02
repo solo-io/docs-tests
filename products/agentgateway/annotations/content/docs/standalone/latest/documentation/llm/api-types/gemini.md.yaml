@@ -25,10 +25,9 @@ hidden:
     #     map, and `provider: gemini` accepts the simplified form.
     #   * With the simplified config loaded, agentgateway serves the wildcard model
     #     and resolves it to the `gemini` provider.
-    #   * "Streaming": a `:streamGenerateContent` request without `alt=sse` is
-    #     rejected with the documented status (400) and the documented
-    #     INVALID_ARGUMENT body. This check needs no provider, because agentgateway
-    #     answers it before any upstream call.
+    #   * "Streaming": a `:streamGenerateContent` request without `alt=sse` is not
+    #     rejected locally (version 1.8 and later). The provider answers it, with
+    #     an auth error because the key is a placeholder.
     #
     # WHAT THIS TEST DOES NOT VALIDATE (and why):
     #   * The example requests in "Using the API" and their responses - external
@@ -38,9 +37,8 @@ hidden:
     #     exercising it needs a real tuned model on a real project.
     {{< reuse "agw-docs/snippets/install-agentgateway-binary.md" >}}
 
-    # The example configs read the API key from the environment. --validate-only and
-    # the alt=sse rejection both resolve before any upstream call, so a placeholder
-    # is enough here.
+    # The example configs read the API key from the environment. No check needs a
+    # successful provider call, so a placeholder is enough here.
     export GEMINI_API_KEY="${GEMINI_API_KEY:-test}"
     {{< /doc-test >}}
 - after:
@@ -98,15 +96,16 @@ hidden:
     agentgateway -f config-explicit.yaml --validate-only
     {{< /doc-test >}}
 - after:
-    fingerprint: a3ff429f2696db6e
-    lang: json
-    lines: 021fb596 68729831 d29505f6 4cac7446 24a8d674 d10b36aa d10b36aa
-    preview: '{'
+    block: 4
+    fingerprint: 9de40d7682a97d43
+    lang: shell
+    lines: 4c9222f0 506a4604 b0cead6d e1fd683d 021fb596 09d1b3dd 1437735e d10b36aa cfae0d42 fc075a9d
+    preview: curl -N 'http://localhost:4000/v1beta/models/gemini-2.5-flash:streamGenerateCont
   content: |-
     {{< doc-test paths="gemini-inbound-standalone" >}}
     # Confirm the config serves the wildcard model and resolves it to the gemini
-    # provider, then confirm the documented alt=sse rejection. The rejection is
-    # generated locally, so it holds without a real API key.
+    # provider, then confirm that a request without alt=sse is not rejected
+    # locally. This holds without a real API key.
     agentgateway -f config.yaml &
     AGW_PID=$!
     trap 'kill $AGW_PID 2>/dev/null' EXIT
@@ -130,21 +129,17 @@ hidden:
       exit 1
     fi
 
-    STATUS=$(curl -s --max-time 10 -o /tmp/agw-stream-noalt.json -w '%{http_code}' \
+    # In 1.8 and later a request without alt=sse is forwarded instead of rejected.
+    # The key is a placeholder, so the provider answers with an auth error; the
+    # check is only that the local alt=sse rejection is gone.
+    STATUS=$(curl -s --max-time 30 -o /tmp/agw-stream-noalt.json -w '%{http_code}' \
       -X POST 'http://localhost:4000/v1beta/models/gemini-2.5-flash:streamGenerateContent' \
       -H 'Content-Type: application/json' \
       -d '{"contents":[{"role":"user","parts":[{"text":"Count to five"}]}]}')
-    if [ "$STATUS" != "400" ]; then
-      echo "FAIL: expected 400 for streamGenerateContent without alt=sse, got $STATUS"
+    if grep -q "requires alt=sse" /tmp/agw-stream-noalt.json; then
+      echo "FAIL: streamGenerateContent without alt=sse was still rejected locally (status $STATUS)"
       cat /tmp/agw-stream-noalt.json
       exit 1
     fi
-    if ! jq -e '.error.status == "INVALID_ARGUMENT" and (.error.message | contains("requires alt=sse"))' \
-         /tmp/agw-stream-noalt.json >/dev/null; then
-      echo "FAIL: the alt=sse rejection body does not match the documented error"
-      cat /tmp/agw-stream-noalt.json
-      exit 1
-    fi
-    echo "✓ The wildcard model resolves to the gemini provider and alt=sse is enforced"
+    echo "✓ The wildcard model resolves to the gemini provider and a request without alt=sse is forwarded (status $STATUS)"
     {{< /doc-test >}}
-  status: needs-update

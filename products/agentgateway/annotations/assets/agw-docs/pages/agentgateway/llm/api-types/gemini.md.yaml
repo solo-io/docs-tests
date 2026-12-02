@@ -7,7 +7,6 @@ blocks:
 - dc0f982340cf6cb3 sh
 - 986c1c2eacd67d35 sh
 - 688e639e1c70cbbd sh
-- a3ff429f2696db6e json
 - 24d876500180658d sh
 tags:
 - paths: gemini-inbound
@@ -31,7 +30,7 @@ tags:
     only: true
     lead: ' '
 - paths: gemini-inbound
-  block: 7
+  block: 6
   fingerprint: 24d876500180658d
   lang: sh
   lines: 3dbd2eda 604eb35b
@@ -150,11 +149,16 @@ hidden:
     done
     {{< /doc-test >}}
 - after:
-    block: 6
-    fingerprint: a3ff429f2696db6e
-    lang: json
-    lines: 021fb596 68729831 d29505f6 4cac7446 24a8d674 d10b36aa d10b36aa
-    preview: '{'
+    section: 'Step 4: Stream a response'
+    line: 573b68978b2e9bb8
+    occurrence: 0
+    words: d9c0d341 ea62dcb6 21a355f1 54fcf63a
+    block_before:
+      block: 5
+      fingerprint: 688e639e1c70cbbd
+      lang: sh
+      lines: 321f4129 f5a3cbbd b0cead6d 98be479d fc075a9d
+      preview: curl -N "localhost:8080/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt
   content: |-
     {{< doc-test paths="gemini-inbound" >}}
     {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}
@@ -201,7 +205,7 @@ hidden:
     {{< /version >}}
     {{< /doc-test >}}
 - after:
-    block: 7
+    block: 6
     fingerprint: 24d876500180658d
     lang: sh
     lines: 3dbd2eda 604eb35b
