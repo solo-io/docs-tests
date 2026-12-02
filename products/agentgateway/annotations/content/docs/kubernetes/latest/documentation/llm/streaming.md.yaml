@@ -1,16 +1,16 @@
 format: 1
 source: content/docs/kubernetes/latest/documentation/llm/streaming.md
 blocks:
-- c210c4e2396901b5 json
-- d23430ee2ea957dc sh
-- f11edf63e7278a25 sh
-- c01622f46540af28 console
+- 7afa7e9a6c4c683a json
+- 8a442d7310e10351 sh
+- 59d7a92c470d7a11 sh
+- a5da553296c51527 console
 tags:
 - paths: streaming-openai
   block: 1
-  fingerprint: d23430ee2ea957dc
+  fingerprint: 8a442d7310e10351
   lang: sh
-  lines: 69f18966 9c421564 a90f7a89 4b3b16d3 021fb596 23c01049 61170050 e52a1813 021fb596 09d1b3dd a6b91359 d10b36aa cfae0d42 fc075a9d
+  lines: 69f18966 9c421564 2665f611 4b3b16d3 021fb596 23c01049 61170050 e52a1813 021fb596 09d1b3dd a6b91359 d10b36aa cfae0d42 fc075a9d
   preview: 'curl "http://${INGRESS_GW_ADDRESS}/openai" -H content-type:application/json  -d '
   form:
     attr: paths="streaming-openai"
@@ -23,7 +23,6 @@ hidden:
     occurrence: 0
     words: 935f6831 bb0347a4 473287f8 0c24734d b9776d7d ed7002b4 903998a1 bb0347a4 2998b323 b9776d7d eebbf645 a9f4b3d2 b9776d7d a4c3ed04 ab530a13 b4a4d446 8e7fc023 b9776d7d b304adc3 19ed40bf fa51fd49 eebbf645
     block_before:
-      block: 3
       fingerprint: c01622f46540af28
       lang: console
       lines: 7843e4cd b20efd48 bc040162 f81e1134 ab5df625 14d33e8e ddda061d
@@ -50,3 +49,4 @@ hidden:
     echo "$STREAM_RESPONSE" | grep -q '\[DONE\]' || { echo "FAIL: Response does not end with [DONE]"; exit 1; }
     echo "PASS: Stream terminates with [DONE]"
     {{< /doc-test >}}
+  status: needs-update
