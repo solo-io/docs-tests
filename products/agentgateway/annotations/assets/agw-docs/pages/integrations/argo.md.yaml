@@ -34,6 +34,16 @@ blocks:
 - e1bac99ed98baacd sh
 tags:
 - paths: argo-rollouts
+  block: 0
+  fingerprint: eef48cec9c0fcf22
+  lang: sh
+  lines: fc48ddf9 c80f199f
+  preview: kubectl create namespace argo-rollouts
+  form:
+    attr: paths="argo-rollouts"
+    only: true
+    lead: ' '
+- paths: argo-rollouts
   block: 1
   fingerprint: 6c7f1015e0f6781e
   lang: yaml
@@ -204,26 +214,28 @@ tags:
     only: true
     lead: ' '
 - paths: argo-rollouts
-  fingerprint: 5add2e1541c32d54
+  block: 30
+  fingerprint: e1bac99ed98baacd
   lang: sh
-  lines: fc48ddf9 f7e1c552
-  preview: kubectl create namespace argo-rollouts
-  form:
-    attr: paths="argo-rollouts"
-    only: true
-    lead: ' '
-  status: needs-update
-- paths: argo-rollouts
-  fingerprint: 74ee73b7d4d92b8c
-  lang: sh
-  lines: faf74ee6 49546603
+  lines: 8b52afea 49546603
   preview: kubectl delete -n argo-rollouts -f https://github.com/argoproj/argo-rollouts/rel
   form:
     attr: paths="argo-rollouts"
     only: true
     lead: ' '
-  status: needs-update
 hidden:
+- after:
+    block: 0
+    fingerprint: eef48cec9c0fcf22
+    lang: sh
+    lines: fc48ddf9 c80f199f
+    preview: kubectl create namespace argo-rollouts
+  content: |2-
+       {{< doc-test paths="argo-rollouts" >}}
+       # Wait for the Argo Rollouts CRDs and controller before configuring the plugin.
+       kubectl wait --for=condition=Established crd/rollouts.argoproj.io --timeout=120s
+       kubectl rollout status deployment/argo-rollouts -n argo-rollouts --timeout=300s
+       {{< /doc-test >}}
 - after:
     block: 1
     fingerprint: 6c7f1015e0f6781e
@@ -504,15 +516,3 @@ hidden:
                comparator: exists
        EOF
        {{< /doc-test >}}
-- after:
-    fingerprint: 5add2e1541c32d54
-    lang: sh
-    lines: fc48ddf9 f7e1c552
-    preview: kubectl create namespace argo-rollouts
-  content: |2-
-       {{< doc-test paths="argo-rollouts" >}}
-       # Wait for the Argo Rollouts CRDs and controller before configuring the plugin.
-       kubectl wait --for=condition=Established crd/rollouts.argoproj.io --timeout=120s
-       kubectl rollout status deployment/argo-rollouts -n argo-rollouts --timeout=300s
-       {{< /doc-test >}}
-  status: needs-update
