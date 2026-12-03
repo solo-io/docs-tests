@@ -843,7 +843,7 @@ nothing else notices. `scripts/doc_test_type_check.py` compares each scenario's
 | `functional-empty`: `functional`, but the page has no visible yaml or shell block left | Error | Drops `functional`, keeping or adding `schema` if the page shows resources |
 | `skip-checkable`: under `skip:`, but the page shows resources | Error | Adds a `<page>-schema` scenario and removes the `skip:` entry |
 | `schema-unreadable`: `schema`, but no resource on the page parses as YAML, often `\$` in a heredoc | Warning | Nothing |
-| `could-be-functional`: `schema` only or `skip:`, but the page has commands to run | Warning | Nothing. A functional test needs prerequisites and assertions, so a person writes it. |
+| `could-be-functional`: `schema` only or `skip:`, but the page has commands to run. Not reported for a `skip:` entry with a `reason:`. | Warning | Nothing. The fixer job drafts a functional test for a skipped page or a scaffolded one (see [Drafting a functional test](#drafting-a-functional-test-for-a-new-or-skipped-page)). |
 
 A finding only counts if it holds in every version root the page is in, so a
 main-only rewrite waits for the release. Run the check after `annotations.py attach`:
@@ -970,7 +970,7 @@ a cluster. It fails when any of the following is true:
   `content/docs/` and `assets/` upstream, `assets/<product>-docs/` in a consumer, and
   annotation files here. `tests.yaml` is not among them; only
   `candidate_manifest.py` changes it, for a new page's row (see
-  [Drafting a functional test for a new page](#drafting-a-functional-test-for-a-new-page)).
+  [Drafting a functional test for a new or skipped page](#drafting-a-functional-test-for-a-new-or-skipped-page)).
 - A new page's row is not `drafted` or `declined`, a failure's row is, or a
   drafted test has no `assert:` and no `{{< doc-test >}}` check.
 - An annotation changed for a failure belongs to a page that the failure's scenario
@@ -1010,15 +1010,19 @@ once more, for that failure only:
 The second attempt is re-run the same way, and a fix that still fails is not
 published.
 
-### Drafting a functional test for a new page
+### Drafting a functional test for a new or skipped page
 
 A new page gets a `schema` test from `scripts/scaffold_schema_tests.py`, marked with a
 `scaffolded:` date. When the page also has steps to run, the daily fixer job drafts a
 functional test for it. A person can follow the same steps.
 
-1. **List the work.** `scripts/list_functional_candidates.py` lists the scaffolded
-   pages that have commands to run and no decision yet: no `functional:` reason and no
-   functional test. Each row has the shape of a failure (`key`, `page`, `test`,
+A page under `skip:` gets the same treatment when it has steps to run and its entry has
+no `reason:`. Pages are often skipped while they have nothing to test, such as a
+concept page, and steps added later would otherwise never be tested.
+
+1. **List the work.** `scripts/list_functional_candidates.py` lists the pages that have
+   commands to run and no decision yet: scaffolded pages with no `functional:` reason
+   and no functional test, and skipped pages with no `reason:`. Skipped pages come first. Each row has the shape of a failure (`key`, `page`, `test`,
    `upstream_page` for a rebase shell), plus `candidate`: the manifest and scenario.
    The fixer adds the rows to its failure list, so every rule of
    [Fixing a failing doc test](#fixing-a-failing-doc-test) applies to them too.
@@ -1075,8 +1079,23 @@ functional test for it. A person can follow the same steps.
    and gets `functional: "<public_reason>"` in the manifest, so it is not a candidate
    again. To queue it again, delete that line.
 
+   For a skipped page, the candidate's `scenario` is the name a drafted test gets,
+   `<page>-functional`. The drafted test replaces the `skip:` entry, with
+   `type: functional`. A declined page stays skipped, and its entry gets
+   `reason: "<public_reason>"`. A drafted test that does not pass goes back to `skip:`
+   with a reason too.
+
 `functional: "<reason>"` is also how a person records why any page stays schema
-only. A schema-only page without it, and without a `scaffolded:` date, is never
+only, and `reason:` under a `skip:` entry why a page with steps stays skipped:
+
+```yaml
+skip:
+- page: documentation/install/gke.md
+  reason: "Needs a GKE cluster."
+```
+
+Leave `reason:` off a page with nothing to run, such as a concept page, so that
+steps added to it later are noticed. A schema-only page without it, and without a `scaffolded:` date, is never
 listed: it may be schema only by a decision nobody wrote down.
 
 ---
