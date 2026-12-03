@@ -129,6 +129,19 @@ hidden:
       exit 1
     fi
 
+    {{< version include-if="2026.11.1" >}}
+    STATUS=$(curl -s --max-time 30 -o /tmp/agw-stream-noalt.json -w '%{http_code}' \
+      -X POST 'http://localhost:4000/v1beta/models/gemini-2.5-flash:streamGenerateContent' \
+      -H 'Content-Type: application/json' \
+      -d '{"contents":[{"role":"user","parts":[{"text":"Count to five"}]}]}')
+    if ! grep -q "requires alt=sse" /tmp/agw-stream-noalt.json; then
+      echo "FAIL: streamGenerateContent without alt=sse was not rejected locally (status $STATUS)"
+      cat /tmp/agw-stream-noalt.json
+      exit 1
+    fi
+    echo "✓ The wildcard model resolves to the gemini provider and a request without alt=sse is rejected locally"
+    {{< /version >}}
+    {{< version exclude-if="2026.11.1" >}}
     # In 1.8 and later a request without alt=sse is forwarded instead of rejected.
     # The key is a placeholder, so the provider answers with an auth error; the
     # check is only that the local alt=sse rejection is gone.
@@ -142,4 +155,5 @@ hidden:
       exit 1
     fi
     echo "✓ The wildcard model resolves to the gemini provider and a request without alt=sse is forwarded (status $STATUS)"
+    {{< /version >}}
     {{< /doc-test >}}
