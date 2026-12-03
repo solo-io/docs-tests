@@ -364,6 +364,45 @@ def version_root(content_root: str, mode: str, version: str) -> str:
     return f"{content_root}/{mode}/{version}"
 
 
+def manifest_version_roots(
+    repo_root: Path,
+    docs_tests_root: Optional[Path],
+    versions: Optional[Sequence[str]] = None,
+) -> Dict[str, str]:
+    """{version root: coverage label} for every manifest version tree this repo has.
+
+    The coverage count has to use the same trees the manifests run in. Counting
+    only content/docs/<mode>/{latest,main}/ left the docs hub with no pages at
+    all (its trees are content/en/kgateway/2.4.x/ and
+    content/en/agentgateway/<mode>/latest/), so its Slack post had no coverage
+    line. The label drops `content/` and the next folder (`docs`, or a language
+    such as `en`): kubernetes/latest, kgateway/2.4.x,
+    agentgateway/kubernetes/latest.
+    """
+    roots: Dict[str, str] = {}
+    try:
+        manifests = load_test_manifests(docs_tests_root)
+    except RuntimeError:
+        return roots
+    for _mpath, mode, data in manifests:
+        content_root = str(data.get("content_root") or "content/docs").strip("/")
+        for version in tested_versions(data, repo_root, override=versions):
+            root = version_root(content_root, mode, version)
+            if (repo_root / root).is_dir():
+                parts = root.split("/")
+                roots[root] = "/".join(parts[2:]) if parts[0] == "content" and len(parts) > 2 else root
+    return roots
+
+
+def version_label(doc_path: str, roots: Dict[str, str]) -> str:
+    """The coverage label of the deepest version root holding doc_path, or ""."""
+    best = ""
+    for root in roots:
+        if doc_path.startswith(root + "/") and len(root) > len(best):
+            best = root
+    return roots[best] if best else ""
+
+
 def _mode_segment(doc_path: str) -> str:
     """Extract the deployment mode ('kubernetes', 'standalone') from a doc path.
 
@@ -657,11 +696,14 @@ def build_test_cases(
     test_cases.extend(c for c in manifest_cases if c.document.relative_to(repo_root).as_posix() in in_glob)
     tested_documents.extend(d for d in manifest_docs if d in in_glob)
 
+    roots = manifest_version_roots(repo_root, docs_tests_root, versions)
     for md_file in sorted(repo_root.glob(docs_glob)):
         rel = md_file.relative_to(repo_root).as_posix()
-        if _version_segment(rel) not in (tuple(versions) if versions else TESTED_VERSIONS):
-            continue
-        vk = _version_key(rel)
+        vk = version_label(rel, roots)
+        if not vk:
+            if _version_segment(rel) not in (tuple(versions) if versions else TESTED_VERSIONS):
+                continue
+            vk = _version_key(rel)
         total_by_version[vk] = total_by_version.get(vk, 0) + 1
         total_documents += 1
         cases, docs = build_test_cases_from_file(repo_root, md_file, generated_dir)
@@ -1500,6 +1542,7 @@ def write_report(
     total_documents: int = 0,
     total_by_version: Optional[Dict[str, int]] = None,
     skipped: Optional[Dict[str, Dict[str, Any]]] = None,
+    version_roots: Optional[Dict[str, str]] = None,
 ) -> None:
     if yaml is None:
         raise RuntimeError("PyYAML is required. Install it with: pip install pyyaml")
@@ -1510,6 +1553,10 @@ def write_report(
         "total_documents_by_version": total_by_version or {},
         "tests": test_results,
     }
+    # report_summary.py groups tested_documents by these labels, so its
+    # per-version rows match total_documents_by_version.
+    if version_roots:
+        report["version_roots"] = version_roots
     # Kept out of `tests`: everything that reads `tests` counts any status
     # other than passed as a failure, and a skip here is a warning.
     if skipped:
@@ -1711,6 +1758,7 @@ def main() -> int:
         tested_documents = sorted(set(tested_docs) | set(all_tested_documents))
     else:
         test_cases, tested_documents, total_by_version, total_documents = build_test_cases(repo_root, args.docs_glob, generated_dir, docs_tests_root=docs_tests_root)
+    version_roots = manifest_version_roots(repo_root, docs_tests_root)
 
     # "schema" (config-vs-schema, no execution) has no cluster-based run path in this
     # script at all -- it has no prereq chain (nothing installs its CRDs) and no
@@ -1762,7 +1810,7 @@ def main() -> int:
 
     if not test_cases:
         logger.info("No docs with test metadata found.")
-        write_report(report_path, tested_documents, {}, total_documents, total_by_version)
+        write_report(report_path, tested_documents, {}, total_documents, total_by_version, version_roots=version_roots)
         return 0
 
     unattached = load_annotation_reports(args.annotation_report)
@@ -1814,7 +1862,7 @@ def main() -> int:
     write_job_summary(skipped)
 
     if args.generate_only:
-        write_report(report_path, tested_documents, {}, total_documents, total_by_version, skipped)
+        write_report(report_path, tested_documents, {}, total_documents, total_by_version, skipped, version_roots=version_roots)
         logger.info("Generated %d scripts from metadata", len(test_cases))
         logger.info("Wrote report scaffold: %s", report_path.relative_to(repo_root))
         return 0
@@ -1855,7 +1903,7 @@ def main() -> int:
         kept_path.write_text("\n".join(kept_clusters) + "\n", encoding="utf-8")
         logger.info("Wrote kept cluster name(s) to %s", kept_path)
 
-    write_report(report_path, tested_documents, test_results, total_documents, total_by_version, skipped)
+    write_report(report_path, tested_documents, test_results, total_documents, total_by_version, skipped, version_roots=version_roots)
     logger.info("================= Test Results =================")
     logger.info("Wrote report: %s", report_path.relative_to(repo_root))
     passed_count = sum(1 for r in test_results.values() if r['status'] == 'passed')

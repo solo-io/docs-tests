@@ -43,11 +43,26 @@ def _format_checks_count(n: int) -> str:
     return f"{n} check{'s' if n != 1 else ''} passed"
 
 
-def _coverage_rows(tested_documents: list, total_by_version: dict, total_documents: int) -> list[tuple[str, int, int]]:
-    """Return sorted rows of (version, tested_count, total_count) for coverage table."""
+def _label_for(doc_path: str, version_roots: dict | None) -> str:
+    """The label of the deepest version root holding doc_path, or ""."""
+    best = ""
+    for root in version_roots or {}:
+        if doc_path.startswith(root + "/") and len(root) > len(best):
+            best = root
+    return version_roots[best] if best else ""
+
+
+def _coverage_rows(tested_documents: list, total_by_version: dict, total_documents: int,
+                   version_roots: dict | None = None) -> list[tuple[str, int, int]]:
+    """Return sorted rows of (version, tested_count, total_count) for coverage table.
+
+    `version_roots` ({version root: label}, from the report) labels pages the
+    same way the runner labelled the totals; without it, the content/docs
+    layout is assumed.
+    """
     tested_by_version: dict[str, int] = {}
     for doc in tested_documents:
-        vk = _extract_version(doc)
+        vk = _label_for(doc, version_roots) or _extract_version(doc)
         tested_by_version[vk] = tested_by_version.get(vk, 0) + 1
 
     versions = sorted(set(list(total_by_version.keys()) + list(tested_by_version.keys())))
@@ -58,12 +73,13 @@ def _coverage_rows(tested_documents: list, total_by_version: dict, total_documen
     return rows
 
 
-def _coverage_section_md(tested_documents: list, total_by_version: dict, total_documents: int) -> list[str]:
+def _coverage_section_md(tested_documents: list, total_by_version: dict, total_documents: int,
+                         version_roots: dict | None = None) -> list[str]:
     """Build Markdown lines for a coverage section."""
     if total_documents == 0:
         return []
     lines: list[str] = []
-    rows = _coverage_rows(tested_documents, total_by_version, total_documents)
+    rows = _coverage_rows(tested_documents, total_by_version, total_documents, version_roots)
     adjusted_total = sum(total for _, _, total in rows)
     adjusted_tested = sum(tested for _, tested, _ in rows)
     pct = int(adjusted_tested / adjusted_total * 100) if adjusted_total else 0
@@ -114,7 +130,8 @@ def generate_summary(report: dict) -> str:
     lines.append("")
 
     # Coverage section
-    lines.extend(_coverage_section_md(tested_documents, total_by_version, total_documents))
+    lines.extend(_coverage_section_md(tested_documents, total_by_version, total_documents,
+                                      report.get("version_roots")))
 
     # Results table — one row per document
     lines.append("| Status | Test | Document | Checks |")
@@ -260,11 +277,12 @@ def _run_url_block(run_url: str) -> dict:
     }
 
 
-def _coverage_slack_text(tested_documents: list, total_by_version: dict, total_documents: int) -> str | None:
+def _coverage_slack_text(tested_documents: list, total_by_version: dict, total_documents: int,
+                         version_roots: dict | None = None) -> str | None:
     """Build a compact Slack mrkdwn string for coverage, or None if no data."""
     if total_documents == 0:
         return None
-    rows = _coverage_rows(tested_documents, total_by_version, total_documents)
+    rows = _coverage_rows(tested_documents, total_by_version, total_documents, version_roots)
     adjusted_total = sum(total for _, _, total in rows)
     adjusted_tested = sum(tested for _, tested, _ in rows)
     pct = int(adjusted_tested / adjusted_total * 100) if adjusted_total else 0
@@ -323,7 +341,8 @@ def generate_slack_blocks(report: dict, run_url: str | None = None) -> tuple[dic
     ]
 
     # --- coverage block ---
-    coverage_text = _coverage_slack_text(tested_documents, total_by_version, total_documents)
+    coverage_text = _coverage_slack_text(tested_documents, total_by_version, total_documents,
+                                         report.get("version_roots"))
     if coverage_text:
         blocks.append({"type": "section", "text": {"type": "mrkdwn", "text": _truncate(coverage_text)}})
 
