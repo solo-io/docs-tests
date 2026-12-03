@@ -135,6 +135,31 @@ class TransientDownloadRetryTests(unittest.TestCase):
         self.run_with(runs)
         self.assertEqual(runs.calls, 2)
 
+    def test_image_pull_5xx_from_the_events_is_retried(self):
+        """The wait times out with no cause in its output; the 522 is in the pod events."""
+        runs = FakeRuns(
+            {"status": "failed",
+             "error": "✗ wait for the kgateway control plane to be ready 186.86s [17 attempts]",
+             "image_pull_errors": 'Failed to pull image "cr.kgateway.dev/kgateway-dev/kgateway:v2.6.0-main": '
+             'failed to pull and unpack image "cr.kgateway.dev/kgateway-dev/kgateway:v2.6.0-main": '
+             'failed to resolve reference "cr.kgateway.dev/kgateway-dev/kgateway:v2.6.0-main": '
+             "unexpected status from HEAD request to "
+             "https://cr.kgateway.dev/v2/kgateway-dev/kgateway/manifests/v2.6.0-main: 522 <none>"},
+            {"status": "passed", "checks": []},
+        )
+        self.run_with(runs)
+        self.assertEqual(runs.calls, 2)
+
+    def test_image_pull_404_is_not_retried(self):
+        """A wrong image tag on the page is a real failure."""
+        runs = FakeRuns(
+            {"status": "failed", "error": "✗ wait for the pod to be ready",
+             "image_pull_errors": 'Failed to pull image "ghcr.io/example/app:nope": '
+             "unexpected status from HEAD request to https://ghcr.io/v2/example/app/manifests/nope: 404 Not Found"},
+        )
+        self.run_with(runs)
+        self.assertEqual(runs.calls, 1)
+
     def test_timeout_to_a_named_host_is_retried(self):
         runs = FakeRuns(
             {"status": "failed", "error": 'error: Get "https://github.com/kubernetes-sigs/gateway-api/releases/'

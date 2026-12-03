@@ -1026,9 +1026,34 @@ _TOOL_CRASH_MARKERS = (
 
 
 def _failure_text(result: Dict[str, Any]) -> str:
-    """The error and the failed step's output, where a failure's cause is written."""
+    """The error, the failed step's output, and any image pull errors from the
+    cluster's events, where a failure's cause is written."""
     fs = result.get("failed_step") or {}
-    return f"{result.get('error') or ''}\n{fs.get('output_tail') or ''}"
+    return (
+        f"{result.get('error') or ''}\n{fs.get('output_tail') or ''}\n"
+        f"{result.get('image_pull_errors') or ''}"
+    )
+
+
+def image_pull_errors(cluster_name: str) -> str:
+    """The cluster's "Failed to pull image" event messages, one per line.
+
+    A registry that fails for a moment leaves the pod in ImagePullBackOff, and
+    the test fails later on a wait that times out, with no sign of the cause in
+    its own output (kgateway.dev run 47053927994: cr.kgateway.dev answered 522
+    for over two minutes). Best effort: any error here returns "".
+    """
+    try:
+        proc = subprocess.run(
+            ["kubectl", "--context", f"kind-{cluster_name}", "get", "events", "-A",
+             "--field-selector", "reason=Failed",
+             "-o", "jsonpath={range .items[*]}{.message}{'\\n'}{end}"],
+            capture_output=True, text=True, timeout=30,
+        )
+    except Exception:
+        return ""
+    lines = [line for line in proc.stdout.splitlines() if line.startswith("Failed to pull image")]
+    return "\n".join(dict.fromkeys(lines))
 
 
 def _is_tool_crash(result: Dict[str, Any]) -> bool:
@@ -1060,7 +1085,15 @@ TRANSIENT_DOWNLOAD_RETRY_DELAY_SECONDS = 30
 # an https URL whose host is a name, not an IP address: the tests' own requests
 # go to the gateway's IP address, and a gateway that resets connections is a
 # real failure.
+#
+# containerd (an image pull, from the cluster's events; see image_pull_errors):
+# `Failed to pull image "cr.kgateway.dev/kgateway-dev/kgateway:v2.6.0-main": ...
+# unexpected status from HEAD request to https://cr.kgateway.dev/v2/...: 522 <none>`
+# (kgateway.dev run 47053927994, per-try-timeout).
 _TRANSIENT_DOWNLOAD_RE = re.compile(
+    r'Failed to pull image "[^"]+":[^\n]*?unexpected status from (?:GET|HEAD) request to '
+    r"https://\S+?: (?:429|5\d\d)\b"
+    r"|"
     r'unable to read URL "https?://[^"]+",.*?status code=(?:429|5\d\d|618)\b'
     r"|curl: \(22\) The requested URL returned error: (?:429|5\d\d|618)\b"
     r"|failed to fetch https?://\S+ : (?:429|5\d\d|618)\b"
@@ -1319,6 +1352,7 @@ def run_test_case(repo_root: Path, test_case: TestCase, cluster_prefix: str, con
     failed_step: Optional[Dict[str, Any]] = None
     cleanup_warning: Optional[str] = None
     collected_context_dir: Optional[Path] = None
+    pull_errors = ""
 
     logger.info('\n')
     logger.info("=== Running test: %s (%s) ===", test_case.name, doc_rel)
@@ -1382,6 +1416,9 @@ def run_test_case(repo_root: Path, test_case: TestCase, cluster_prefix: str, con
             error = output.strip()
             marker = step_file.read_text(encoding="utf-8") if step_file.exists() else ""
             failed_step = failed_step_from(marker, script_content, output)
+            # Read before the cluster is deleted: a registry error shows only
+            # in the pod events, not in the test output.
+            pull_errors = image_pull_errors(cluster_name)
             # Collect cluster diagnostics before the cluster is deleted
             if context_base_dir is not None:
                 collected_context_dir = context_base_dir / context_slug
@@ -1447,6 +1484,8 @@ def run_test_case(repo_root: Path, test_case: TestCase, cluster_prefix: str, con
         result["error"] = error
     if failed_step:
         result["failed_step"] = failed_step
+    if pull_errors:
+        result["image_pull_errors"] = pull_errors
     if cleanup_warning:
         result["cleanup_warning"] = cleanup_warning
     if collected_context_dir is not None:
