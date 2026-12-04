@@ -275,6 +275,18 @@ tags:
     lead: ' '
 hidden:
 - after:
+    section: Create TLS certificates
+    line: 5d5b9de6d9b95f3e
+    occurrence: 0
+    words: ''
+    block_before: null
+  content: |-
+    {{< doc-test paths="mtls,mtls-per-listener" >}}
+    # Scenarios share the runner's working directory, and the next step's
+    # `mkdir example_certs` fails if an earlier scenario left the folder behind.
+    rm -rf example_certs
+    {{< /doc-test >}}
+- after:
     block: 7
     fingerprint: f73de38fc37d278e
     lang: yaml
