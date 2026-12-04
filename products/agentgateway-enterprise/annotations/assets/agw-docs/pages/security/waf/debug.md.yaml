@@ -1,5 +1,6 @@
 format: 1
 source: assets/agw-docs/pages/security/waf/debug.md
+previews: false
 blocks:
 - 9aa2eb1f9f1a59aa bash
 - 2b8581f9e16a8579 bash
@@ -17,7 +18,6 @@ tags:
   fingerprint: 30d4f8746e334edf
   lang: bash
   lines: 30d4f874
-  preview: kubectl logs deploy/waf-server-enterprise-agentgateway -n agentgateway-system
   form:
     attr: paths="waf-debug"
     only: true
@@ -27,7 +27,6 @@ tags:
   fingerprint: b56ec38ccb261f24
   lang: yaml
   lines: 16c71da1 00c69c65 98f7f300 8c8c4228 3adefa17 f497f0e2 36184fa5 356067ee ab89fa94 ff7360cf 9eb3a28d ff7360cf 5ceb8ec3 abc56510
-  preview: kubectl apply -f- <<EOF
   form:
     attr: paths="waf-debug"
     only: true
@@ -37,7 +36,6 @@ tags:
   fingerprint: 8af41ad92b25cdeb
   lang: bash
   lines: 8af41ad9
-  preview: kubectl logs deploy/enterprise-agentgateway -n agentgateway-system
   form:
     attr: paths="waf-debug"
     only: true
@@ -47,7 +45,6 @@ tags:
   fingerprint: 16a5978a50551f83
   lang: yaml
   lines: 16c71da1 00c69c65 98f7f300 8c8c4228 3adefa17 f497f0e2 36184fa5 356067ee ab89fa94 ff7360cf 9eb3a28d ff7360cf 24f7c096 ff7360cf abc56510
-  preview: kubectl apply -f- <<EOF
   form:
     attr: paths="waf-debug"
     only: true
@@ -99,7 +96,6 @@ hidden:
     fingerprint: 9aa2eb1f9f1a59aa
     lang: bash
     lines: 9aa2eb1f
-    preview: kubectl describe wafpolicy <name> -n <namespace>
   content: |-
     {{< doc-test paths="waf-debug" >}}
     for i in $(seq 1 60); do
@@ -114,7 +110,6 @@ hidden:
     fingerprint: 2b8581f9e16a8579
     lang: bash
     lines: 2b8581f9
-    preview: kubectl get enterpriseagentgatewaypolicy <name> -n <namespace> -o yaml
   content: |-
     {{< doc-test paths="waf-debug" >}}
     kubectl get enterpriseagentgatewaypolicy httpbin-waf -n httpbin -o yaml
@@ -124,7 +119,6 @@ hidden:
     fingerprint: 16a5978a50551f83
     lang: yaml
     lines: 16c71da1 00c69c65 98f7f300 8c8c4228 3adefa17 f497f0e2 36184fa5 356067ee ab89fa94 ff7360cf 9eb3a28d ff7360cf 24f7c096 ff7360cf abc56510
-    preview: kubectl apply -f- <<EOF
   content: |2-
        {{< doc-test paths="waf-debug" >}}
        # The controller re-renders the waf-server Deployment a few seconds after the
@@ -163,7 +157,6 @@ hidden:
     fingerprint: 1f33e0295b824e4e
     lang: sh
     lines: 1f33e029
-    preview: go tool pprof
   content: |-
     {{< doc-test paths="waf-debug" >}}
     kubectl delete enterpriseagentgatewaypolicy -n httpbin httpbin-waf --ignore-not-found

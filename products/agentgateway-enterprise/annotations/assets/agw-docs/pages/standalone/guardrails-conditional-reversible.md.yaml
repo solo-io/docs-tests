@@ -3,6 +3,7 @@ source: assets/agw-docs/pages/standalone/guardrails-conditional-reversible.md
 previews: false
 blocks:
 - bd165aaea55865c4 yaml
+- d71b12adfe32be71 yaml
 - 05991aa55ecbe989 sh
 - b6934f81b99b2389 console
 - f6931a7b2e59dbc5 sh
@@ -24,7 +25,7 @@ tags:
     only: true
     lead: ' '
 - paths: conditional-reversible
-  block: 1
+  block: 2
   fingerprint: 05991aa55ecbe989
   lang: sh
   lines: 05991aa5
@@ -33,7 +34,7 @@ tags:
     only: true
     lead: ' '
 - paths: conditional-reversible
-  block: 4
+  block: 5
   fingerprint: e0408129f9f6f748
   lang: sh
   lines: 0bfab602 fc68f389 eb2638bc
@@ -42,7 +43,7 @@ tags:
     only: true
     lead: ' '
 - paths: conditional-reversible
-  block: 6
+  block: 7
   fingerprint: 03efc2c9aaea474e
   lang: sh
   lines: 0bfab602 fc68f389 e3c45d9b eb2638bc
@@ -51,7 +52,7 @@ tags:
     only: true
     lead: ' '
 - paths: conditional-reversible
-  block: 8
+  block: 9
   fingerprint: c1638bf36a29be32
   lang: yaml
   lines: 2a7b4933 91a049e6 3af99526 e01ccf75 e4f1a385 6472803d 009395dd 6d88d930 4208ae28 e8bd2b8e 14ddcd05 f47484a5 eeb7e2a3 90afc833 3de9d845 79720b31 abc56510
@@ -60,7 +61,7 @@ tags:
     only: true
     lead: ' '
 - paths: conditional-reversible
-  block: 10
+  block: 11
   fingerprint: fa3463cbf602846a
   lang: sh
   lines: 5052bef9 fc68f389 8c8fb8e2
@@ -125,7 +126,7 @@ hidden:
     export OPENAI_API_KEY=mock-key
     {{< /doc-test >}}
 - after:
-    block: 3
+    block: 4
     fingerprint: f6931a7b2e59dbc5
     lang: sh
     lines: f6931a7b
@@ -139,7 +140,7 @@ hidden:
     curl -sf -o /dev/null -m 2 http://localhost:15021/healthz/ready || { echo "agentgateway did not become ready within 30 s"; cat agw.log; exit 1; }
     {{< /doc-test >}}
 - after:
-    block: 4
+    block: 5
     fingerprint: e0408129f9f6f748
     lang: sh
     lines: 0bfab602 fc68f389 eb2638bc
@@ -151,7 +152,7 @@ hidden:
     [ "$code" = "200" ] || { echo "without the header: expected 200, got $code"; cat agw.log; exit 1; }
     {{< /doc-test >}}
 - after:
-    block: 6
+    block: 7
     fingerprint: 03efc2c9aaea474e
     lang: sh
     lines: 0bfab602 fc68f389 e3c45d9b eb2638bc
@@ -164,7 +165,7 @@ hidden:
     [ "$code" = "403" ] || { echo "with x-guardrail: strict: expected 403, got $code"; exit 1; }
     {{< /doc-test >}}
 - after:
-    block: 9
+    block: 10
     fingerprint: f6931a7b2e59dbc5
     lang: sh
     lines: f6931a7b
@@ -179,7 +180,7 @@ hidden:
     curl -sf -o /dev/null -m 2 http://localhost:15021/healthz/ready || { echo "agentgateway did not become ready within 30 s"; cat agw.log; exit 1; }
     {{< /doc-test >}}
 - after:
-    block: 10
+    block: 11
     fingerprint: fa3463cbf602846a
     lang: sh
     lines: 5052bef9 fc68f389 8c8fb8e2

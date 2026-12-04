@@ -1,5 +1,6 @@
 format: 1
 source: assets/agw-docs/pages/security/waf/enable.md
+previews: false
 blocks:
 - 0550020ef1aef393 yaml
 - 41aa9949cb89a9c6 yaml
@@ -11,7 +12,6 @@ tags:
   fingerprint: 0550020ef1aef393
   lang: yaml
   lines: 16c71da1 00c69c65 98f7f300 8c8c4228 3adefa17 f497f0e2 36184fa5 356067ee ab89fa94 ff7360cf 9eb3a28d ff7360cf abc56510
-  preview: kubectl apply -f- <<EOF
   form:
     attr: paths="waf-enable"
     only: true
@@ -21,7 +21,6 @@ tags:
   fingerprint: 41aa9949cb89a9c6
   lang: yaml
   lines: 16c71da1 8c67597e 9730d414 8c8c4228 3e078275 36184fa5 173c3dfa 3f04fdd7 b8ac8874 98f7f300 3adefa17 f497f0e2 abc56510
-  preview: kubectl apply -f- <<EOF
   form:
     attr: paths="waf-enable"
     only: true
@@ -31,7 +30,6 @@ tags:
   fingerprint: 4b00929c4c8fb5b8
   lang: bash
   lines: 4b00929c
-  preview: kubectl get deploy waf-server-enterprise-agentgateway -n agentgateway-system
   form:
     attr: paths="waf-enable"
     only: true
@@ -42,7 +40,6 @@ hidden:
     fingerprint: 41aa9949cb89a9c6
     lang: yaml
     lines: 16c71da1 8c67597e 9730d414 8c8c4228 3e078275 36184fa5 173c3dfa 3f04fdd7 b8ac8874 98f7f300 3adefa17 f497f0e2 abc56510
-    preview: kubectl apply -f- <<EOF
   content: |2-
        {{< doc-test paths="waf-enable" >}}
        for i in $(seq 1 60); do

@@ -4,6 +4,7 @@ previews: false
 blocks:
 - a9a28385591f44d0 json
 - 305fac9b81f87db5 json
+- d4a242bec5677d93 json
 - e913fbad89f1bb72 json
 - 84a0461b235118b0 yaml
 - 9941e2ec1df73787 sh
@@ -19,9 +20,14 @@ blocks:
 - 65cc293f697bac7c json
 - 2eef79f2b6e7dbea sh
 - 221bafca101e53bb json
+- 826429037b76ad82 json
+- 0b82f5ece89301cb sh
+- 7d0afb705e9974ed sh
+- 2eef79f2b6e7dbea sh
+- 209d8cf157d0cb6c json
 tags:
 - paths: sts-delegation
-  block: 13
+  block: 14
   fingerprint: 707d7dd35c512e45
   lang: sh
   lines: e02cc0ad e98aebec 1f456632 6d3424ff fc31e6dd df60e4fe 45d715c0 0343c6ba
@@ -36,7 +42,7 @@ hidden:
     occurrence: 0
     words: 4e074085 90d08e58 4d040d3f 0c1eeccc 663ea1bf 7e9e5ac3 ca978112 a60bf7f5 dd1b3c31 663ea1bf 04f8996d c51e455b f4bf9f7f 4249a1a0 58296753 b9776d7d a60bf7f5 dd1b3c31 b567d8e7
     block_before:
-      block: 2
+      block: 3
       fingerprint: e913fbad89f1bb72
       lang: json
       lines: 021fb596 91309804 8f063bdd d10b36aa
@@ -141,7 +147,7 @@ hidden:
     grep -q '"minting_enabled":true' sts.log || { echo "STS log does not report minting_enabled true"; exit 1; }
     {{< /doc-test >}}
 - after:
-    block: 12
+    block: 13
     fingerprint: 52152e8eb0c53b77
     lang: sh
     lines: 561f1bee dbbd6ee4
@@ -153,7 +159,7 @@ hidden:
          || { echo "user token from the stand-in has no may_act claim for the agent"; exit 1; }
        {{< /doc-test >}}
 - after:
-    block: 13
+    block: 14
     fingerprint: 707d7dd35c512e45
     lang: sh
     lines: e02cc0ad e98aebec 1f456632 6d3424ff fc31e6dd df60e4fe 45d715c0 0343c6ba
@@ -168,7 +174,7 @@ hidden:
          || { echo "unexpected delegation response: $DELEGATED"; exit 1; }
        {{< /doc-test >}}
 - after:
-    block: 16
+    block: 17
     fingerprint: 221bafca101e53bb
     lang: json
     lines: 021fb596 295ea2be 0849a390 bf619f17 51b06a59 e52a1813 746faf32 51b06a59 e52a1813 3112e925 1dd9e76b 4929ac3e 17efc7f7 eda7ed3d d10b36aa
