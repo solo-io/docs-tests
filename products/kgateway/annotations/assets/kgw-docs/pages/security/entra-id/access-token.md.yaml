@@ -7,7 +7,7 @@ blocks:
 - 31e5ed974a729adf sh
 - b400881cfa58d562 sh
 - 983e7192e5ed9e8e text
-- 6997ff31e97192e4 sh
+- 1a29252a23b098e9 bash
 - 4244984802a6e1c7 sh
 - a2584ee96dd2bad3 json
 - 8f8f96692a0bbfa7 bash
@@ -156,29 +156,6 @@ hidden:
     EOF
     {{< /doc-test >}}
 - after:
-    block: 6
-    fingerprint: 6997ff31e97192e4
-    lang: sh
-    lines: 6997ff31
-    preview: export TOKEN=<access-token-cookie-value>
-  content: |-
-    {{< doc-test paths="entra-access-token" >}}
-    # Test-only: step 2 copies the AccessToken cookie from a browser login on the
-    # authorization code page. Here the same kind of token comes straight from the
-    # stand-in's token endpoint with the client credentials grant (scope
-    # api://YOUR_CLIENT_ID/.default): a v1.0 access token for the exposed API, with
-    # iss https://sts.windows.net/YOUR_TENANT_ID/ and aud api://YOUR_CLIENT_ID.
-    TOKEN=$(curl -sS --max-time 10 --cacert "$IDP_DIR/ca.crt" --resolve "${IDP_HOST}:443:${IDP_ADDRESS}" "$IDP_TOKEN_URL" \
-      --data-urlencode grant_type=client_credentials --data-urlencode client_id=YOUR_CLIENT_ID \
-      --data-urlencode client_secret=YOUR_CLIENT_SECRET --data-urlencode "scope=api://YOUR_CLIENT_ID/.default" | jq -r .access_token || true)
-    export TOKEN
-    if [ "$(tr -cd '.' <<<"$TOKEN" | wc -c | tr -d ' ')" != 2 ]; then
-      echo "FAIL: the stand-in's token endpoint did not return a JWT access token: '$TOKEN'"
-      kubectl logs -n idp-standin deploy/idp-standin --tail=20 || true
-      exit 1
-    fi
-    {{< /doc-test >}}
-- after:
     block: 8
     fingerprint: a2584ee96dd2bad3
     lang: json
@@ -199,9 +176,9 @@ hidden:
     {{< /doc-test >}}
 - after:
     section: Verify
-    line: be4b410c8116e91b
+    line: 9a39d8e905193bba
     occurrence: 0
-    words: fc93cb07 4183b779 c1481e2e b9776d7d 1a2fc26d 961eb436 254bb97b 4945a70f ca978112 78236fd5 2c70e12b 7175517a b9776d7d 535c6f8e 7175517a adf0e099 961eb436 254bb97b 4945a70f b9776d7d fc93cb07 823412d1 958f7783 8e7fc023 bb0347a4 f8391613 b9776d7d fa8b919c 535c6f8e 6201111b 78236fd5 a46c629d
+    words: fc93cb07 4183b779 c1481e2e b9776d7d 1a2fc26d 961eb436 254bb97b 4945a70f ca978112 2c70e12b 75857a45 b9776d7d 78236fd5 b6bf7bc8 958f7783 8e7fc023 bb0347a4 f8391613 b9776d7d fa8b919c 78236fd5 b6bf7bc8
     block_before:
       block: 11
       fingerprint: 6364ab47a888e2d8
@@ -288,3 +265,26 @@ hidden:
         statusCode: 200
     EOF
     {{< /doc-test >}}
+- after:
+    fingerprint: 6997ff31e97192e4
+    lang: sh
+    lines: 6997ff31
+    preview: export TOKEN=<access-token-cookie-value>
+  content: |-
+    {{< doc-test paths="entra-access-token" >}}
+    # Test-only: step 2 copies the AccessToken cookie from a browser login on the
+    # authorization code page. Here the same kind of token comes straight from the
+    # stand-in's token endpoint with the client credentials grant (scope
+    # api://YOUR_CLIENT_ID/.default): a v1.0 access token for the exposed API, with
+    # iss https://sts.windows.net/YOUR_TENANT_ID/ and aud api://YOUR_CLIENT_ID.
+    TOKEN=$(curl -sS --max-time 10 --cacert "$IDP_DIR/ca.crt" --resolve "${IDP_HOST}:443:${IDP_ADDRESS}" "$IDP_TOKEN_URL" \
+      --data-urlencode grant_type=client_credentials --data-urlencode client_id=YOUR_CLIENT_ID \
+      --data-urlencode client_secret=YOUR_CLIENT_SECRET --data-urlencode "scope=api://YOUR_CLIENT_ID/.default" | jq -r .access_token || true)
+    export TOKEN
+    if [ "$(tr -cd '.' <<<"$TOKEN" | wc -c | tr -d ' ')" != 2 ]; then
+      echo "FAIL: the stand-in's token endpoint did not return a JWT access token: '$TOKEN'"
+      kubectl logs -n idp-standin deploy/idp-standin --tail=20 || true
+      exit 1
+    fi
+    {{< /doc-test >}}
+  status: needs-update
