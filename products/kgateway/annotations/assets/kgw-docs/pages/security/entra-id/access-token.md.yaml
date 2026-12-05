@@ -266,10 +266,11 @@ hidden:
     EOF
     {{< /doc-test >}}
 - after:
-    fingerprint: 6997ff31e97192e4
-    lang: sh
-    lines: 6997ff31
-    preview: export TOKEN=<access-token-cookie-value>
+    block: 6
+    fingerprint: 1a29252a23b098e9
+    lang: bash
+    lines: 6415b4d6 a61d4fd8 e007e721 d683630f c79c9171 11638fb5
+    preview: export TOKEN=$(curl -s -X POST "https://login.microsoftonline.com/YOUR_TENANT_ID
   content: |-
     {{< doc-test paths="entra-access-token" >}}
     # Test-only: step 2 copies the AccessToken cookie from a browser login on the
@@ -287,4 +288,3 @@ hidden:
       exit 1
     fi
     {{< /doc-test >}}
-  status: needs-update
