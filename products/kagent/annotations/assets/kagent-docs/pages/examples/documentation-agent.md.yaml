@@ -235,13 +235,30 @@ hidden:
   blank_before: []
   content: |2-
        {{< doc-test paths="documentation-agent" >}}
-       # The full crawl of kagent.dev/docs/ embeds about 550 pages and takes over
-       # 35 minutes. doc2vec follows only links that start with `url`, so crawl the
-       # Agents section instead. The steps after this one ask about a Harness, which
-       # that section covers. The config is otherwise the page's.
+       # Index this branch's docs, not the published site. Crawling kagent.dev/docs/
+       # reads production, not the pull request, and takes over 35 minutes for about
+       # 550 pages. Swap the website source for a local_directory source over the
+       # Agents section's page bodies in this checkout. The steps after this one ask
+       # about a Harness, which that section covers. product_name, version, and the
+       # embedding and Qdrant settings stay as the page sets them. Scripts run from
+       # the site root.
+       docs_dir="$PWD/assets/kagent-docs/pages/agents"
+       test -f "$docs_dir/agent-harness.md"
+       grep -q "type: website" config.yaml
        grep -q "url: 'https://kagent.dev/docs/'" config.yaml
-       sed -i.bak "s|url: 'https://kagent.dev/docs/'|url: 'https://kagent.dev/docs/kagent/latest/agents/'|" config.yaml && rm -f config.yaml.bak
-       grep -q "url: 'https://kagent.dev/docs/kagent/latest/agents/'" config.yaml
+       awk -v dir="$docs_dir" '
+         /type: website/ { sub(/type: website/, "type: local_directory") }
+         /url: .https:\/\/kagent\.dev\/docs\/./ {
+           ind = $0; sub(/url:.*/, "", ind)
+           print ind "path: \x27" dir "\x27"
+           print ind "include_extensions: [\x27.md\x27]"
+           next
+         }
+         { print }' config.yaml > config.yaml.new && mv config.yaml.new config.yaml
+       cat config.yaml
+       grep -q "type: local_directory" config.yaml
+       grep -qF "path: '$docs_dir'" config.yaml
+       ! grep -q "kagent.dev/docs" config.yaml
        {{< /doc-test >}}
 - after:
     block: 4
