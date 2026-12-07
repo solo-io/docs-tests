@@ -241,10 +241,29 @@ hidden:
   blank_before: []
   content: |2-
        {{< doc-test paths="skills" >}}
-       # CI has no registry account. ttl.sh is an anonymous, public HTTPS registry whose
-       # images expire, so the Worker can pull from it without credentials.
-       export DOCTEST_TTL_PREFIX="ttl.sh/kagent-doctest-$(date +%s)-$RANDOM"
-       export SKILL_REPO="$DOCTEST_TTL_PREFIX/release-notes"
+       # CI has no registry account, and a public anonymous registry (ttl.sh) was
+       # unreachable for hours on 2026-12-07. Use kind's local registry pattern
+       # instead: a registry:2 container on the kind network, published on
+       # localhost:5001 for the pushes from this machine. atelet pulls a localhost
+       # image over plain HTTP, and --localhost-registry-replacement sends that pull
+       # to the container on the kind network. Both pinned Agent Substrate
+       # releases have the flag and the chart's atelet.extraArgs value.
+       docker rm -f doctest-registry >/dev/null 2>&1 || true
+       docker run -d --name doctest-registry --network kind -p 127.0.0.1:5001:5000 registry:2
+       ok=0; for i in $(seq 1 30); do curl -sf http://127.0.0.1:5001/v2/ >/dev/null && { ok=1; break; }; sleep 2; done; [ "$ok" = 1 ]
+       atelet_chart=$(helm get metadata substrate-atelet -n ate-system -o json | jq -r .version)
+       helm upgrade substrate-atelet {{< reuse "kagent-docs/snippets/helm-substrate-path.md" >}}/substrate-atelet \
+         --version "$atelet_chart" --namespace ate-system --reuse-values \
+         --set 'atelet.extraArgs[0]=--localhost-registry-replacement=doctest-registry:5000' \
+         --wait --timeout 10m
+       kubectl rollout status daemonset/atelet -n ate-system --timeout=300s
+       kubectl get daemonset atelet -n ate-system -o jsonpath='{.spec.template.spec.containers[*].args}' \
+         | grep -F -- '--localhost-registry-replacement=doctest-registry:5000' >/dev/null
+       # The page's push and `imagetools inspect` need a builder that reaches this
+       # machine's localhost, which the docker driver does and a container builder
+       # does not. CI's default builder already uses the docker driver.
+       export DOCTEST_REGISTRY_PREFIX="localhost:5001/kagent-doctest"
+       export SKILL_REPO="$DOCTEST_REGISTRY_PREFIX/release-notes"
        docker buildx version
        {{< /doc-test >}}
 - after:
@@ -348,7 +367,7 @@ hidden:
        {{< doc-test paths="skills" >}}
        # The page's build block sets PLUGIN_REPO to a placeholder, so run its commands
        # here with a registry that CI can push to.
-       export PLUGIN_REPO="$DOCTEST_TTL_PREFIX/release-tools"
+       export PLUGIN_REPO="$DOCTEST_REGISTRY_PREFIX/release-tools"
        mv skills/release-notes/Dockerfile .
        docker buildx build --push --platform linux/amd64 -t "$PLUGIN_REPO:1.0.0" .
        export PLUGIN_OCI="$PLUGIN_REPO@$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "$PLUGIN_REPO:1.0.0")"
@@ -395,4 +414,6 @@ hidden:
        {{< doc-test paths="skills" >}}
        kubectl get agent release-writer -n kagent \
          -o jsonpath='{range .status.conditions[?(@.type=="Ready")]}{.status}{end}' | grep -x True >/dev/null
+       # Remove the local registry that the test added.
+       docker rm -f doctest-registry >/dev/null 2>&1 || true
        {{< /doc-test >}}
