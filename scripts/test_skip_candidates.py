@@ -128,6 +128,24 @@ class ManifestEditTests(Fixture):
         self.assertIn({"page": "gained-steps.md", "reason": "Needs a live LLM provider."}, self.data()["skip"])
         self.assertNotIn("gained-steps-functional", self.data()["scenarios"])
 
+    def test_a_second_attempt_starts_from_the_skip_entry_again(self):
+        """The second attempt runs on the first attempt's manifest, where the
+        draft took the `skip:` entry: `skip entry ... not found` failed the job."""
+        drafted = {"key": self.KEY, "kind": "drafted", "fix": True,
+                   "scenario": {"needs": ["gateway"], "path": "gained-steps", "assert": ["agctl config dump"]}}
+        M.apply_rows(self.dt, self.CANDIDATES, [drafted])
+        again = dict(drafted, scenario={"needs": ["gateway"], "path": "gained-steps", "assert": ["true"]})
+        M.apply_rows(self.dt, self.CANDIDATES, [again])
+        data = self.data()
+        self.assertEqual(data["scenarios"]["gained-steps-functional"]["assert"], ["true"])
+        self.assertNotIn({"page": "gained-steps.md"}, data["skip"])
+        M.apply_rows(self.dt, self.CANDIDATES, [{"key": self.KEY, "kind": "declined", "fix": False,
+                                                 "public_reason": "Needs a live LLM provider."}])
+        data = self.data()
+        self.assertNotIn("gained-steps-functional", data["scenarios"])
+        self.assertIn({"page": "gained-steps.md", "reason": "Needs a live LLM provider."}, data["skip"])
+        self.assertEqual([e["page"] for e in data["skip"]].count("gained-steps.md"), 1)
+
     def test_a_draft_that_did_not_pass_goes_back_to_skip_with_a_reason(self):
         row = {"key": self.KEY, "kind": "drafted", "fix": True,
                "scenario": {"needs": ["gateway"], "path": "gained-steps", "assert": ["agctl config dump"]}}

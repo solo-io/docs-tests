@@ -21,7 +21,8 @@ names an unknown prerequisite, an unknown field, or a scenario that is not a
 candidate stops the run. The entry is rebuilt each time from the copy in the
 candidate row (`candidate.entry`), the entry before any attempt, so a second
 attempt that declines a page the first attempt drafted leaves no trace of the
-draft. Every manifest it changed is written to --edits-out, so
+draft. A skipped page gets the same: an earlier attempt's draft is taken back
+before the row is applied. Every manifest it changed is written to --edits-out, so
 failure_fix_check.py can tell these edits from the agent's.
 
 revert_entry() is for the publish job: a drafted test that did not pass goes
@@ -204,6 +205,16 @@ def apply_rows(docs_tests_root: Path, candidates: List[dict], rows: List[dict]) 
         if skip_ref:
             # A skipped page: a draft replaces its `skip:` entry with a new
             # scenario, and a decline gives the entry a `reason:`.
+            #
+            # A second attempt starts from the first attempt's manifest, where
+            # the draft already took the `skip:` entry. Put the entry back
+            # first, so this attempt's row is applied to the manifest as it
+            # was before any attempt. A scenario with this name next to a
+            # `skip:` entry is not a draft, and is still refused below.
+            if not any(isinstance(e, dict) and {k: str(v) for k, v in e.items() if k in skip_ref} == skip_ref
+                       for e in data.get("skip") or []):
+                lines = revert_skip_draft("\n".join(lines), key, skip_ref).split("\n")
+                data = yaml.safe_load("\n".join(lines)) or {}
             if kind == "declined":
                 reason = (row.get("public_reason") or "").strip()
                 if not reason or "\n" in reason:
