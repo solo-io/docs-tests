@@ -77,15 +77,15 @@ tags:
     only: true
     lead: ' '
 - paths: serve-model-cleanup
-  fingerprint: df1e178cf660cb6d
+  block: 23
+  fingerprint: 78f111da7d19d1c8
   lang: sh
-  lines: 4dfacb31 bee798d4
-  preview: kubectl delete agentgatewaymodel gpt-4 openai-models gpt-5-mini -n {{< reuse "ag
+  lines: 02dfabf9 bee798d4
+  preview: kubectl delete {{< reuse "agw-docs/snippets/agentgatewaymodel.md" >}} gpt-4 open
   form:
     attr: paths="serve-model-cleanup"
     only: true
     lead: ' '
-  status: needs-update
 hidden:
 - after:
     block: 8
@@ -244,16 +244,3 @@ hidden:
             value: gpt-5-mini
     EOF
     {{< /doc-test >}}
-- after:
-    fingerprint: 2b48bb938cfd5a8c
-    lang: json
-    lines: 2b48bb93
-    preview: '[{"group":"gateway.networking.k8s.io","kind":"HTTPRoute"},{"group":"agentgateway'
-  content: |2-
-       {{< doc-test paths="serve-model" >}}
-       # NOTE: status.listeners[].supportedKinds does not currently advertise
-       # AgentgatewayModel even when the API is enabled and the kind is in
-       # allowedRoutes, so we do not gate on it here. The model-serving checks below
-       # (with their own warmup loops) verify the listener actually serves models.
-       {{< /doc-test >}}
-  status: needs-update

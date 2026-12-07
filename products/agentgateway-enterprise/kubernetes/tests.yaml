@@ -74,6 +74,7 @@ skip:
 - page: documentation/about/architecture/network.md
 - page: documentation/about/architecture/rate-limiting.md
 - page: documentation/about/architecture/token-exchange.md
+  reason: "The runnable setup requires a user-provided PostgreSQL connection string and a Helm upgrade, so there is no self-contained kind-cluster proof to automate from the page."
 - page: documentation/about/architecture/waf.md
 - page: documentation/about/overview.md
 - page: documentation/about/policies/_index.md
@@ -85,6 +86,7 @@ skip:
 - page: documentation/install/_index.md
 - page: documentation/install/argocd.md
 - page: documentation/install/tls.md
+  reason: "The page includes manual values-file editing and port-forwarded probes against an existing Helm release. It does not provide a noninteractive end-to-end assertion that can be safely drafted without guessing."
 - page: documentation/install/ui/_index.md
 - page: documentation/install/ui/access-control/_index.md
 - page: documentation/install/ui/explore.md
@@ -93,6 +95,7 @@ skip:
 - page: documentation/llm/batch/_index.md
 - page: documentation/llm/cost-controls/_index.md
 - page: documentation/llm/cost-controls/budget-limits/troubleshoot.md
+  reason: "The page is diagnostic and uses example resources or placeholders for failed states. Without a preceding scenario that creates those exact states, the commands would inspect arbitrary cluster state rather than prove the feature works."
 - page: documentation/llm/guardrails/_index.md
 - page: documentation/llm/guardrails/webhook/_index.md
 - page: documentation/llm/guardrails/webhook/openapi-spec.md

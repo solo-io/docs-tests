@@ -155,14 +155,15 @@ hidden:
     {{< /doc-test >}}
 - after:
     section: Verify MCP auth
-    line: 139d08b64663b3c1
+    line: 571afe31785a8cd1
     occurrence: 0
-    words: 227907a1 a9c0ad21 b29814cf b48165c6
+    words: 227907a1 a9c0ad21 b29814cf fe44ad3c
     block_before:
-      fingerprint: e9a032ddd341c001
+      block: 4
+      fingerprint: 29eb8dd4e4732e93
       lang: sh
-      lines: e9a032dd
-      preview: npx @modelcontextprotocol/inspector@{{% reuse "agw-docs/versions/mcp-inspector.m
+      lines: 29eb8dd4
+      preview: npx @modelcontextprotocol/inspector@{{% reuse "agw-docs/versions/mcp-inspector-o
   content: |-
     {{< doc-test paths="mcp-auth-setup" >}}
     # Automated equivalent of the MCP inspector walkthrough above. An MCP client
@@ -239,4 +240,3 @@ hidden:
     if [ "$code" != "200" ]; then echo "expected 200 from /mcp with a DCR user token, got $code"; exit 1; fi
     echo "DCR, authorization code with PKCE, and MCP access all succeeded"
     {{< /doc-test >}}
-  status: needs-update
