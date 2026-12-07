@@ -388,7 +388,7 @@ hidden:
           command kubectl get pods -A -l ate.dev/worker-pool -o jsonpath='{range .items[*]}{.metadata.namespace}{" "}{.metadata.name}{"\n"}{end}' \
             | while read -r pns pod; do
                 command kubectl logs -n "$pns" "$pod" --tail=2000 2>/dev/null \
-                  | grep -F "\"ate.template.name\":\"$name-" | grep -i -E 'fail|error|unknown|panic' | tail -5 | cut -c1-600
+                  | grep -F "\"ate.template.name\":\"$name-" | grep -i -E 'fail|error|unknown|panic' | tail -5 | cut -c1-600 || true
               done
           return 1
         fi
@@ -438,6 +438,31 @@ hidden:
       else
         command kubectl "$@"
       fi
+    }
+    # Two test-only allowances for the kagent CLI:
+    # - `agent invoke` gets a 10-minute timeout instead of the 5-minute default, so
+    #   one slow model provider response (CI has seen 270s) does not fail the page.
+    # - `agent session delete` right after a turn can fail with FailedPrecondition
+    #   while the Session's runtime settles ("not yet settled" or "has not
+    #   settled"). Retry that error for up to two minutes; fail on anything else.
+    kagent() {
+      local a out rc i
+      if [ "${1:-}" = agent ] && [ "${2:-}" = invoke ]; then
+        for a in "$@"; do case "$a" in --timeout|--timeout=*) command kagent "$@"; return ;; esac; done
+        command kagent "$@" --timeout 10m; return
+      fi
+      if [ "${1:-}" = agent ] && [ "${2:-}" = session ] && [ "${3:-}" = delete ]; then
+        for i in $(seq 1 24); do
+          out=$(command kagent "$@" 2>&1) && rc=0 || rc=$?
+          if [ "$rc" = 0 ] || ! grep -q -E 'not yet settled|has not settled' <<<"$out"; then
+            printf '%s\n' "$out"; return "$rc"
+          fi
+          echo "Session runtime not settled yet; retrying the delete ($i/24)" >&2
+          sleep 5
+        done
+        printf '%s\n' "$out"; return "$rc"
+      fi
+      command kagent "$@"
     }
     {{< /doc-test >}}
 - after:
