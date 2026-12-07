@@ -1,0 +1,587 @@
+format: 1
+source: assets/kagent-docs/pages/operations/operational-considerations.md
+blocks:
+- 7c17b0d99171ee07 yaml
+- 6c0094f4669ab2a8 bash
+- a894d7dc4a0129eb bash
+- c79a1c87de7b1d53 bash
+- a097a2df10293296 yaml
+- ac4d37ea7e943754 yaml
+- c80c6bb747192c71 yaml
+- cf90798e690a3117 bash
+- 09bedb7b82bb269f bash
+- fa573ce7dae35ea8 bash
+- 8e5bea985c72cf9e yaml
+- 664b538c961defac yaml
+- 9f530e0bb4036b03 bash
+- 41907ac44239bc2c yaml
+- 23fa16f11498c7ca yaml
+- 6402a6a59eb5d2ca bash
+- 8d72681505bfec35 bash
+- 39f9cd1bd2b6eff7 yaml
+- f8b80ca617f65f5a yaml
+- 8c43c1dbd094c3da bash
+- 73edfa98ca8bab6e bash
+- c156d9ec9fe4a2ac bash
+- e95bff7b1012e3b2 yaml
+- 8c43c1dbd094c3da bash
+- 403c65560cb7ff86 yaml
+- f0f4b4ba1cf84d38 yaml
+- 169d276d9ae926fb yaml
+- 2894f6ff0d433012 yaml
+- 7bbca6fc59a2691d bash
+- ca57ecb0c05d6b6f yaml
+- a6dbdaa5f73219c3 yaml
+- 4aa9aa0ef994f014 bash
+- 4d05637910ac82ed console
+- ce15751d753e5c89 console
+- 4fbb9e9062915199 bash
+- 3726b72fa2f0642d bash
+- 250a2833f6961caf console
+- 02568f26efcbdc7a bash
+- 51ff57f431d6b092 bash
+- cd5f43d666055363 yaml
+tags:
+- paths: operational-considerations
+  block: 1
+  fingerprint: 6c0094f4669ab2a8
+  lang: bash
+  lines: 07591632 da8301de 736eb2b9 5c05082b 766fbf9c 972b9764 1ae01b31
+  preview: helm template kagent \
+  form:
+    attr: paths="operational-considerations"
+    only: true
+    lead: ' '
+- paths: operational-considerations
+  block: 2
+  fingerprint: a894d7dc4a0129eb
+  lang: bash
+  lines: a894d7dc
+  preview: kagent config validate --component controller --config controller.yaml
+  form:
+    attr: paths="operational-considerations"
+    only: true
+    lead: ' '
+- paths: operational-considerations
+  block: 3
+  fingerprint: c79a1c87de7b1d53
+  lang: bash
+  lines: c79a1c87
+  preview: kubectl logs -n kagent deployment/kagent-controller
+  form:
+    attr: paths="operational-considerations"
+    only: true
+    lead: ' '
+- paths: operational-considerations
+  block: 7
+  fingerprint: cf90798e690a3117
+  lang: bash
+  lines: cf90798e
+  preview: curl -sSLo setup.sql https://raw.githubusercontent.com/kagent-dev/kagent/refs/ta
+  form:
+    attr: paths="operational-considerations"
+    only: true
+    lead: ' '
+- paths: operational-considerations
+  block: 12
+  fingerprint: 9f530e0bb4036b03
+  lang: bash
+  lines: 5dcf60a1 da8301de 736eb2b9 5c05082b 96064311 97a95c11
+  preview: helm upgrade --install kagent \
+  form:
+    attr: paths="operational-considerations"
+    only: true
+    lead: ' '
+- paths: operational-considerations
+  block: 15
+  fingerprint: 6402a6a59eb5d2ca
+  lang: bash
+  lines: 6402a6a5
+  preview: openssl genpkey -algorithm ED25519 -out private-key.pem
+  form:
+    attr: paths="operational-considerations"
+    only: true
+    lead: ' '
+- paths: operational-considerations
+  block: 16
+  fingerprint: 8d72681505bfec35
+  lang: bash
+  lines: e0a6c2ab fa6310cf
+  preview: kubectl create secret generic kagent-push-signing -n kagent \
+  form:
+    attr: paths="operational-considerations"
+    only: true
+    lead: ' '
+- paths: operational-considerations
+  block: 19
+  fingerprint: 8c43c1dbd094c3da
+  lang: bash
+  lines: 70f0b2d5 da8301de 736eb2b9 5c05082b 96064311 97a95c11
+  preview: helm upgrade kagent \
+  form:
+    attr: paths="operational-considerations"
+    only: true
+    lead: ' '
+- paths: operational-considerations
+  block: 37
+  fingerprint: 02568f26efcbdc7a
+  lang: bash
+  lines: 70f0b2d5 da8301de 736eb2b9 5c05082b 96064311 5f617e54
+  preview: helm upgrade kagent \
+  form:
+    attr: paths="operational-considerations"
+    only: true
+    lead: ' '
+- paths: operational-considerations
+  block: 38
+  fingerprint: 51ff57f431d6b092
+  lang: bash
+  lines: 51ff57f4
+  preview: kubectl rollout restart deployment/atenet-egress -n ate-system
+  form:
+    attr: paths="operational-considerations"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 0
+    fingerprint: 7c17b0d99171ee07
+    lang: yaml
+    lines: 2180b199 da3b967e dad9e804 9a061c62 a6be061e 146e11c6 aaaee52d 042aa905 b75e2bef ee8f3b73 da3b967e dad9e804
+    preview: 'config:'
+  blank_before: []
+  content: |-
+    {{< doc-test paths="operational-considerations" >}}
+    cat > kagent.yaml <<EOF
+    config:
+      logging:
+        level: info
+      server:
+        grpcReflection: false
+        auth:
+          mode: insecure
+      sessions:
+        idleTtl: 604800s
+      runtimeDefaults:
+        logging:
+          level: info
+    EOF
+    {{< /doc-test >}}
+- after:
+    block: 2
+    fingerprint: a894d7dc4a0129eb
+    lang: bash
+    lines: a894d7dc
+    preview: kagent config validate --component controller --config controller.yaml
+  blank_before: []
+  content: |-
+    {{< doc-test paths="operational-considerations" >}}
+    grep "idleTtl" controller.yaml >/dev/null
+    kagent config validate --component controller --config controller.yaml | grep -x "Configuration is valid" >/dev/null
+    {{< /doc-test >}}
+- after:
+    block: 3
+    fingerprint: c79a1c87de7b1d53
+    lang: bash
+    lines: c79a1c87
+    preview: kubectl logs -n kagent deployment/kagent-controller
+  blank_before: []
+  content: |-
+    {{< doc-test paths="operational-considerations" >}}
+    test "$(kubectl logs -n kagent deployment/kagent-controller | wc -l)" -gt 0
+    {{< /doc-test >}}
+- after:
+    block: 7
+    fingerprint: cf90798e690a3117
+    lang: bash
+    lines: cf90798e
+    preview: curl -sSLo setup.sql https://raw.githubusercontent.com/kagent-dev/kagent/refs/ta
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="operational-considerations" >}}
+       grep "kagent_owner_role" setup.sql >/dev/null
+       {{< /doc-test >}}
+- after:
+    block: 8
+    fingerprint: 09bedb7b82bb269f
+    lang: bash
+    lines: 738ec78b 58ca167e 2b23c640 c669d18f ec8e9bf5 db92f6f7 0dbc971b 79439585 a8925db9 d1e63c3a
+    preview: export KAGENT_OWNER_PASSWORD=<owner-password> KAGENT_READWRITE_PASSWORD=<readwri
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="operational-considerations" >}}
+       kubectl apply -n kagent -f - <<EOF
+       apiVersion: apps/v1
+       kind: Deployment
+       metadata:
+         name: ext-postgres
+       spec:
+         selector:
+           matchLabels:
+             app: ext-postgres
+         template:
+           metadata:
+             labels:
+               app: ext-postgres
+           spec:
+             containers:
+             - name: postgres
+               image: pgvector/pgvector:pg17
+               env:
+               - name: POSTGRES_PASSWORD
+                 value: admin-password
+               - name: POSTGRES_DB
+                 value: kagent
+               ports:
+               - containerPort: 5432
+               readinessProbe:
+                 exec:
+                   command: ["pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "kagent"]
+                 periodSeconds: 2
+       ---
+       apiVersion: v1
+       kind: Service
+       metadata:
+         name: ext-postgres
+       spec:
+         selector:
+           app: ext-postgres
+         ports:
+         - port: 5432
+       EOF
+       kubectl rollout status deployment/ext-postgres -n kagent --timeout=300s
+       for i in $(seq 1 30); do kubectl exec -n kagent deploy/ext-postgres -- psql -h 127.0.0.1 -U postgres -d kagent -tAc 'select 1' >/dev/null && break; sleep 5; done
+       kubectl exec -n kagent deploy/ext-postgres -- psql -h 127.0.0.1 -U postgres -d kagent -tAc 'select 1'
+       # Same flags as the page, run with the psql in the database pod.
+       kubectl exec -i -n kagent deploy/ext-postgres -- env KAGENT_OWNER_PASSWORD=owner-password KAGENT_READWRITE_PASSWORD=readwrite-password \
+         psql -h 127.0.0.1 -U postgres -d kagent --no-psqlrc --set=ON_ERROR_STOP=1 --single-transaction \
+         --set=kagent_schema=kagent \
+         --set=kagent_owner_role=kagent_owner \
+         --set=kagent_owner_user=kagent_owner_user \
+         --set=kagent_readwrite_role=kagent_readwrite \
+         --set=kagent_readwrite_user=kagent_readwrite_user \
+         --command='\getenv kagent_owner_password KAGENT_OWNER_PASSWORD' \
+         --command='\getenv kagent_readwrite_password KAGENT_READWRITE_PASSWORD' \
+         --file=- < setup.sql
+       # vectorEnabled: true needs pgvector in config.database.vectorSchema (default extensions).
+       kubectl exec -n kagent deploy/ext-postgres -- psql -h 127.0.0.1 -U postgres -d kagent --set=ON_ERROR_STOP=1 \
+         -c 'CREATE SCHEMA IF NOT EXISTS extensions' \
+         -c 'CREATE EXTENSION IF NOT EXISTS vector SCHEMA extensions' \
+         -c 'GRANT USAGE ON SCHEMA extensions TO kagent_owner, kagent_readwrite'
+       {{< /doc-test >}}
+- after:
+    block: 9
+    fingerprint: fa573ce7dae35ea8
+    lang: bash
+    lines: 059e4506 5c05082b c4f649d6 3c03283c 5c05082b 84883104
+    preview: kubectl create secret generic my-postgres-owner \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="operational-considerations" >}}
+       kubectl create secret generic my-postgres-owner \
+         --namespace kagent \
+         --from-literal=ownerConnectionString="postgresql://kagent_owner_user:owner-password@ext-postgres.kagent.svc.cluster.local:5432/kagent?sslmode=disable"
+       kubectl create secret generic my-postgres-readwrite \
+         --namespace kagent \
+         --from-literal=readWriteConnectionString="postgresql://kagent_readwrite_user:readwrite-password@ext-postgres.kagent.svc.cluster.local:5432/kagent?sslmode=disable"
+       {{< /doc-test >}}
+- after:
+    block: 10
+    fingerprint: 8e5bea985c72cf9e
+    lang: yaml
+    lines: 19bcae4b c62b8fcf a7ef1060 fff3f15e 3696710a 5c48cb76 d2572a43 1c7b1ddf dee3fefe e4bc2178 2180b199 19bcae4b a9d028eb 4c798fbe 31e7a163 c5c78ca2 bbf0a566 e774658a daee39c6 59b2e2b1 9e9c6028 a2ef0da2 adc43cf7 776530bb
+    preview: 'database:'
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="operational-considerations" >}}
+       {{< version include-if="1.0.x" >}}
+       cat > kagent.yaml <<EOF
+       database:
+         postgres:
+           ownerConnectionStringSecretRef:
+             name: my-postgres-owner
+             key: ownerConnectionString
+           readWriteConnectionStringSecretRef:
+             name: my-postgres-readwrite
+             key: readWriteConnectionString
+           clientCertificate:
+             enabled: false
+       config:
+         database:
+           owner:
+             role: kagent_owner
+           readWrite:
+             role: kagent_readwrite
+           schema: kagent
+           vectorEnabled: true
+           skipMigrations: false
+           pool:
+             maxConns: 20
+             minConns: 2
+       controller:
+         replicas: 3
+       EOF
+       {{< /version >}}
+       {{< /doc-test >}}
+- after:
+    block: 12
+    fingerprint: 9f530e0bb4036b03
+    lang: bash
+    lines: 5dcf60a1 da8301de 736eb2b9 5c05082b 96064311 97a95c11
+    preview: helm upgrade --install kagent \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="operational-considerations" >}}
+       kubectl rollout status deployment/kagent-controller -n kagent --timeout=600s
+       test "$(kubectl get deployment kagent-controller -n kagent -o jsonpath='{.status.readyReplicas}')" = 3
+       kubectl get deployment kagent-controller -n kagent -o yaml | grep "my-postgres-readwrite" >/dev/null
+       tables=$(kubectl exec -n kagent deploy/ext-postgres -- psql -h 127.0.0.1 -U postgres -d kagent -tAc "select count(*) from information_schema.tables where table_schema = 'kagent'")
+       echo "kagent tables in the external database: $tables"
+       test "$tables" -gt 0
+       {{< /doc-test >}}
+- after:
+    block: 14
+    fingerprint: 23fa16f11498c7ca
+    lang: yaml
+    lines: adc43cf7 776530bb c2269d16 ff7360cf 6bf65340 5f88f7d0
+    preview: 'controller:'
+  blank_before: []
+  content: |-
+    {{< doc-test paths="operational-considerations" >}}
+    cat > kagent-pdb.yaml <<EOF
+    controller:
+      replicas: 3
+      pdb:
+        enabled: true
+        minAvailable: 2
+        maxUnavailable: null
+    EOF
+    helm upgrade kagent \
+      {{< reuse "kagent-docs/snippets/helm-path.md" >}}/{{< reuse "kagent-docs/snippets/helm-kagent.md" >}} \
+      --version {{< reuse "kagent-docs/versions/kagent.md" >}} \
+      --namespace kagent \
+      --reuse-values \
+      --values kagent-pdb.yaml
+    kubectl get pdb -n kagent -o jsonpath='{.items[*].spec.minAvailable}' | grep -w 2 >/dev/null
+    kubectl rollout status deployment/kagent-controller -n kagent --timeout=600s
+    {{< /doc-test >}}
+- after:
+    block: 17
+    fingerprint: 39f9cd1bd2b6eff7
+    lang: yaml
+    lines: adc43cf7 307f1413 1e286c40 ffd9ab59 2180b199 307f1413 34abef35
+    preview: 'controller:'
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="operational-considerations" >}}
+       {{< version include-if="1.0.x" >}}
+       cat > kagent.yaml <<EOF
+       controller:
+         push:
+           signing:
+             secretName: kagent-push-signing
+       config:
+         push:
+           issuer: https://kagent.example.com
+       EOF
+       {{< /version >}}
+       {{< /doc-test >}}
+- after:
+    block: 24
+    fingerprint: 403c65560cb7ff86
+    lang: yaml
+    lines: 2180b199 307f1413 22dce9d1 75f36eaf bab2f7b6
+    preview: 'config:'
+  blank_before: []
+  content: |-
+    {{< doc-test paths="operational-considerations" >}}
+    cat > kagent-push-delivery.yaml <<EOF
+    config:
+      push:
+        maxConcurrency: 25
+        sendTimeout: 3s
+        recoveryInterval: 60s
+    EOF
+    helm upgrade kagent \
+      {{< reuse "kagent-docs/snippets/helm-path.md" >}}/{{< reuse "kagent-docs/snippets/helm-kagent.md" >}} \
+      --version {{< reuse "kagent-docs/versions/kagent.md" >}} \
+      --namespace kagent \
+      --reuse-values \
+      --values kagent-push-delivery.yaml
+    kubectl rollout status deployment/kagent-controller -n kagent --timeout=600s
+    {{< /doc-test >}}
+- after:
+    block: 25
+    fingerprint: f0f4b4ba1cf84d38
+    lang: yaml
+    lines: 6cda733c b51694ad 69d7f213 2dc34b06 f3e81d6c dc5786b3 79bb435b 236b2717 82f2bc7e 69d7f213 2dc34b06 f3e81d6c 58bc5a5b
+    preview: 'ui:'
+  blank_before: []
+  content: |-
+    {{< doc-test paths="operational-considerations" >}}
+    cat > kagent-ui-probes.yaml <<EOF
+    ui:
+      startupProbe:
+        httpGet:
+          path: /health
+          port: http
+        initialDelaySeconds: 1
+        periodSeconds: 5
+        failureThreshold: 20
+      readinessProbe:
+        httpGet:
+          path: /health
+          port: http
+        periodSeconds: 30
+    EOF
+    helm upgrade kagent \
+      {{< reuse "kagent-docs/snippets/helm-path.md" >}}/{{< reuse "kagent-docs/snippets/helm-kagent.md" >}} \
+      --version {{< reuse "kagent-docs/versions/kagent.md" >}} \
+      --namespace kagent \
+      --reuse-values \
+      --values kagent-ui-probes.yaml
+    kubectl rollout status deployment/kagent-ui -n kagent --timeout=600s
+    kubectl get deployment kagent-ui -n kagent -o jsonpath='{.spec.template.spec.containers[*].startupProbe.failureThreshold}' | grep -w 20 >/dev/null
+    {{< /doc-test >}}
+- after:
+    block: 30
+    fingerprint: a6dbdaa5f73219c3
+    lang: yaml
+    lines: 2180b199 042aa905 556d9d0c
+    preview: 'config:'
+  blank_before: []
+  content: |-
+    {{< doc-test paths="operational-considerations" >}}
+    cat > kagent-sessions.yaml <<EOF
+    config:
+      sessions:
+        idleTtl: 2592000s
+        shareMaxTtl: 86400s
+    EOF
+    helm upgrade kagent \
+      {{< reuse "kagent-docs/snippets/helm-path.md" >}}/{{< reuse "kagent-docs/snippets/helm-kagent.md" >}} \
+      --version {{< reuse "kagent-docs/versions/kagent.md" >}} \
+      --namespace kagent \
+      --reuse-values \
+      --values kagent-sessions.yaml
+    kubectl rollout status deployment/kagent-controller -n kagent --timeout=600s
+    {{< /doc-test >}}
+- after:
+    block: 31
+    fingerprint: 4aa9aa0ef994f014
+    lang: bash
+    lines: 4aa9aa0e
+    preview: kagent agent session delete <session-id>
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="operational-considerations" >}}
+       kubectl wait agent/my-first-agent -n kagent --for=condition=Ready --timeout=900s
+       SESSION_ID=$(kagent agent session create --agent my-first-agent -n kagent -o json | jq -r '.session.id')
+       test -n "$SESSION_ID"
+       out=$(kagent agent session delete "$SESSION_ID")
+       echo "$out"
+       grep "kagent/my-first-agent" <<<"$out" | grep "DELETED" >/dev/null
+       {{< /doc-test >}}
+- after:
+    block: 35
+    fingerprint: 3726b72fa2f0642d
+    lang: bash
+    lines: 3726b72f
+    preview: kagent agent session get <session-id>
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="operational-considerations" >}}
+       if out=$(kagent agent session get "$SESSION_ID" 2>&1); then echo "$out"; exit 1; fi
+       echo "$out"
+       grep "NotFound" <<<"$out" >/dev/null
+       # CI provides the key; the rotation below writes the same key back.
+       export NEW_OPENAI_API_KEY="$OPENAI_API_KEY"
+       {{< /doc-test >}}
+- after:
+    block: 38
+    fingerprint: 51ff57f431d6b092
+    lang: bash
+    lines: 51ff57f4
+    preview: kubectl rollout restart deployment/atenet-egress -n ate-system
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="operational-considerations" >}}
+       kubectl rollout status deployment/atenet-egress -n ate-system --timeout=300s
+       {{< /doc-test >}}
+- after:
+    block: 11
+    fingerprint: 664b538c961defac
+    lang: yaml
+    lines: 19bcae4b c62b8fcf a7ef1060 fff3f15e 3696710a 5c48cb76 d2572a43 1c7b1ddf dee3fefe e4bc2178 2180b199 19bcae4b a9d028eb 4c798fbe 31e7a163 c5c78ca2 bbf0a566 e774658a daee39c6 59b2e2b1 9e9c6028 a2ef0da2 bbb1dba8 adc43cf7 776530bb
+    preview: 'database:'
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="operational-considerations" >}}
+       {{< version include-if="1.1.x" >}}
+       cat > kagent.yaml <<EOF
+       database:
+         postgres:
+           ownerConnectionStringSecretRef:
+             name: my-postgres-owner
+             key: ownerConnectionString
+           readWriteConnectionStringSecretRef:
+             name: my-postgres-readwrite
+             key: readWriteConnectionString
+           clientCertificate:
+             enabled: false
+       config:
+         database:
+           owner:
+             role: kagent_owner
+           readWrite:
+             role: kagent_readwrite
+           schema: kagent
+           vectorEnabled: true
+           skipMigrations: false
+           pool:
+             maxConns: 20
+             minConns: 2
+       controller:
+         replicas: 3
+       EOF
+       {{< /version >}}
+       {{< /doc-test >}}
+- after:
+    block: 18
+    fingerprint: f8b80ca617f65f5a
+    lang: yaml
+    lines: adc43cf7 307f1413 1e286c40 ffd9ab59 2180b199 307f1413 34abef35 97fb9d90
+    preview: 'controller:'
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="operational-considerations" >}}
+       {{< version include-if="1.1.x" >}}
+       cat > kagent.yaml <<EOF
+       controller:
+         push:
+           signing:
+             secretName: kagent-push-signing
+       config:
+         push:
+           issuer: https://kagent.example.com
+       EOF
+       {{< /version >}}
+       {{< /doc-test >}}
+- after:
+    block: 19
+    fingerprint: 8c43c1dbd094c3da
+    lang: bash
+    lines: 70f0b2d5 da8301de 736eb2b9 5c05082b 96064311 97a95c11
+    preview: helm upgrade kagent \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="operational-considerations" >}}
+       kubectl rollout status deployment/kagent-controller -n kagent --timeout=600s
+       for i in $(seq 1 30); do
+         jwks=$(kubectl get --raw "/api/v1/namespaces/kagent/services/http:kagent-controller:8083/proxy/.well-known/jwks.json" 2>/dev/null || kubectl get --raw "/api/v1/namespaces/kagent/services/https:kagent-controller:8083/proxy/.well-known/jwks.json" 2>/dev/null || echo "")
+         grep -E '"kty": ?"OKP"' <<<"$jwks" >/dev/null && break
+         sleep 10
+       done
+       echo "$jwks"
+       grep -E '"kty": ?"OKP"' <<<"$jwks" >/dev/null
+       {{< /doc-test >}}

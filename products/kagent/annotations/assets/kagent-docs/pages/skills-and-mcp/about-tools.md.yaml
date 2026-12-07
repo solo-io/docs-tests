@@ -1,0 +1,208 @@
+format: 1
+source: assets/kagent-docs/pages/skills-and-mcp/about-tools.md
+blocks:
+- 7cadd06d0d35576b yaml
+- f788a2a470b66053 sh
+- fb3ecb106f7b830f yaml
+- 09ed2019e89bffcb yaml
+- fa6fc445b8f57e3b yaml
+- 28aa2729652c9ae4 yaml
+- f8c97eab3971d6b5 yaml
+- 1950fba787fc4cb6 sh
+hidden:
+- after:
+    block: 2
+    fingerprint: fb3ecb106f7b830f
+    lang: yaml
+    lines: 3920e732 bec95105 8c8c4228 21a50d4d 221dc5be fa1e8330 172ec4c5 36184fa5 f670e3bc 7ec5f69c 65a5b241 4e90b449
+    preview: 'apiVersion: api.kagent.dev/v1alpha3'
+  blank_before: []
+  content: |-
+    {{< doc-test paths="about-tools" >}}
+    # Apply the example as written. The API server must admit it.
+    kubectl apply -f - <<EOF
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: RemoteMCPServer
+    metadata:
+      name: user-mcp-server
+      namespace: kagent
+      labels:
+        kagent.dev/discovery: disabled
+    spec:
+      description: An MCP server that authenticates each caller.
+      url: https://mcp.example.com/mcp
+      protocol: STREAMABLE_HTTP
+      tokenPassthrough: true
+    EOF
+    [ "$(kubectl get remotemcpserver user-mcp-server -n kagent -o jsonpath='{.spec.tokenPassthrough}')" = true ]
+    {{< /doc-test >}}
+- after:
+    block: 3
+    fingerprint: 09ed2019e89bffcb
+    lang: yaml
+    lines: 3920e732 bec95105 8c8c4228 2cbffda1 221dc5be 36184fa5 d9074f26 7ec5f69c 65a5b241 4fff01da 687e3b27 d5f98b71
+    preview: 'apiVersion: api.kagent.dev/v1alpha3'
+  blank_before: []
+  content: |-
+    {{< doc-test paths="about-tools" >}}
+    kubectl apply -f - <<EOF
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: RemoteMCPServer
+    metadata:
+      name: agent-mcp-server
+      namespace: kagent
+    spec:
+      description: An MCP server that authenticates each Actor.
+      url: https://mcp.example.com/mcp
+      protocol: STREAMABLE_HTTP
+      actorJwt:
+        audiences: [agent-mcp]
+        expirationSeconds: 900
+    EOF
+    # kagent-runtime is a reserved audience, so the API server rejects it.
+    if kubectl apply --dry-run=server -f - <<EOF
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: RemoteMCPServer
+    metadata:
+      name: reserved-audience
+      namespace: kagent
+    spec:
+      description: Uses a reserved audience.
+      url: https://mcp.example.com/mcp
+      protocol: STREAMABLE_HTTP
+      actorJwt:
+        audiences: [kagent-runtime]
+    EOF
+    then echo "kagent-runtime audience was admitted"; exit 1; fi
+    {{< /doc-test >}}
+- after:
+    block: 6
+    fingerprint: f8c97eab3971d6b5
+    lang: yaml
+    lines: bad1e2fc 05c11a1a 82d5d3fe 3afb19d6 1b8a9798 c9fc476a
+    preview: 'tools:'
+  blank_before: []
+  content: |-
+    {{< doc-test paths="about-tools" >}}
+    # A complete version of the fragment: a parent AgentTemplate that binds
+    # log-search-agent, paired with the Harness from Your first agent.
+    kubectl apply -f - <<EOF
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: AgentTemplate
+    metadata:
+      name: log-search-agent
+      namespace: kagent
+    spec:
+      modelConfig:
+        name: default-model-config
+      systemPrompt: You search application logs.
+    ---
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: AgentTemplate
+    metadata:
+      name: incident-parent
+      namespace: kagent
+    spec:
+      modelConfig:
+        name: default-model-config
+      systemPrompt: You coordinate incident work.
+      tools:
+        - subAgent:
+            name: log-searcher
+            description: Search application logs for a time range and a query string.
+            templateRef:
+              name: log-search-agent
+    ---
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: Agent
+    metadata:
+      name: incident-parent
+      namespace: kagent
+    spec:
+      template:
+        ref:
+          name: incident-parent
+      harnessRef:
+        name: my-first-harness
+    EOF
+    kubectl wait agent/incident-parent -n kagent --for=condition=Ready --timeout=900s
+    {{< /doc-test >}}
+- after:
+    block: 7
+    fingerprint: 1950fba787fc4cb6
+    lang: sh
+    lines: f29fd2b0 bfcc8ee8
+    preview: kubectl get agent <name> -n <namespace> \
+  blank_before: []
+  content: |-
+    {{< doc-test paths="about-tools" >}}
+    # A template that binds itself breaks the no-cycles rule, and a binding to a
+    # missing template fails reference resolution.
+    kubectl apply -f - <<EOF
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: AgentTemplate
+    metadata:
+      name: self-binding
+      namespace: kagent
+    spec:
+      modelConfig:
+        name: default-model-config
+      systemPrompt: You delegate to yourself.
+      tools:
+        - subAgent:
+            name: myself
+            description: The same agent again.
+            templateRef:
+              name: self-binding
+    ---
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: Agent
+    metadata:
+      name: self-binding
+      namespace: kagent
+    spec:
+      template:
+        ref:
+          name: self-binding
+      harnessRef:
+        name: my-first-harness
+    ---
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: AgentTemplate
+    metadata:
+      name: missing-binding
+      namespace: kagent
+    spec:
+      modelConfig:
+        name: default-model-config
+      systemPrompt: You delegate to an agent that does not exist.
+      tools:
+        - subAgent:
+            name: ghost
+            description: An agent that does not exist.
+            templateRef:
+              name: does-not-exist
+    ---
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: Agent
+    metadata:
+      name: missing-binding
+      namespace: kagent
+    spec:
+      template:
+        ref:
+          name: missing-binding
+      harnessRef:
+        name: my-first-harness
+    EOF
+    kubectl wait agent/self-binding -n kagent --for=condition=Compatible=False --timeout=300s
+    conds=$(kubectl get agent self-binding -n kagent \
+      -o jsonpath='{range .status.conditions[*]}{.type}{"="}{.status}{" "}{.reason}{": "}{.message}{"\n"}{end}')
+    echo "$conds"
+    grep -q '^Compatible=False UnsupportedConfiguration' <<<"$conds"
+    kubectl wait agent/missing-binding -n kagent --for=condition=ResolvedRefs=False --timeout=300s
+    conds=$(kubectl get agent missing-binding -n kagent \
+      -o jsonpath='{range .status.conditions[*]}{.type}{"="}{.status}{" "}{.reason}{": "}{.message}{"\n"}{end}')
+    echo "$conds"
+    grep -q '^ResolvedRefs=False ReferenceResolutionFailed' <<<"$conds"
+    {{< /doc-test >}}

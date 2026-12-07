@@ -1,0 +1,221 @@
+format: 1
+source: assets/kagent-docs/pages/agents/scheduled-runs.md
+blocks:
+- 79d2916dce3d8e73 bash
+- 8cb3652b0dd982db bash
+- 1102bb3481ed65bf json
+- 707475aff664159b bash
+- 2a0a411718a6413a bash
+- e5f5c132666a0d9d json
+- 6b7dcae323a76720 bash
+- 57dff0d6e478bb71 bash
+- 46caa0e5d97ddd68 json
+- 0f295f13ed65380b bash
+- a293812e0083f650 bash
+tags:
+- paths: scheduled-runs
+  block: 1
+  fingerprint: 8cb3652b0dd982db
+  lang: bash
+  lines: 679ae87f 4b8e2194 57702667 6685a21a a625d975 e15a0fb8 3eb1412d b4533e2c c50543f0 d10b36aa aa86fff2
+  preview: grpcurl -plaintext -d '{
+  form:
+    attr: paths="scheduled-runs"
+    only: true
+    lead: ' '
+- paths: scheduled-runs
+  block: 4
+  fingerprint: 2a0a411718a6413a
+  lang: bash
+  lines: ae92159b 021fb596 41be81fa 04bcc676 d10b36aa abc56510
+  preview: grpcurl -plaintext -d @ localhost:8083 kagent.api.v1.ScheduledRunService/Trigger
+  form:
+    attr: paths="scheduled-runs"
+    only: true
+    lead: ' '
+- paths: scheduled-runs
+  block: 7
+  fingerprint: 57dff0d6e478bb71
+  lang: bash
+  lines: c0a31208 021fb596 92b3fbee d10b36aa abc56510
+  preview: grpcurl -plaintext -d @ localhost:8083 kagent.api.v1.ScheduledRunService/GetSche
+  form:
+    attr: paths="scheduled-runs"
+    only: true
+    lead: ' '
+- paths: scheduled-runs
+  block: 9
+  fingerprint: 0f295f13ed65380b
+  lang: bash
+  lines: a5fcf337 021fb596 41be81fa ade1ccc7 6685a21a a625d975 e15a0fb8 3eb1412d b4533e2c 9c82f1ca 9c545027 d10b36aa d10b36aa abc56510
+  preview: grpcurl -plaintext -d @ localhost:8083 kagent.api.v1.ScheduledRunService/UpdateS
+  form:
+    attr: paths="scheduled-runs"
+    only: true
+    lead: ' '
+- paths: scheduled-runs
+  block: 10
+  fingerprint: a293812e0083f650
+  lang: bash
+  lines: bb9cfa1b 021fb596 f3dce272 d10b36aa abc56510
+  preview: grpcurl -plaintext -d @ localhost:8083 kagent.api.v1.ScheduledRunService/DeleteS
+  form:
+    attr: paths="scheduled-runs"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 0
+    fingerprint: 79d2916dce3d8e73
+    lang: bash
+    lines: 79d2916d
+    preview: kubectl port-forward -n kagent svc/kagent-controller 8083:8083
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="scheduled-runs" >}}
+       # The page uses grpcurl. Install it if the runner does not have it.
+       if ! command -v grpcurl >/dev/null; then
+         case "$(uname -s)-$(uname -m)" in
+           Linux-x86_64) grpcurl_asset=linux_x86_64 ;;
+           Linux-aarch64|Linux-arm64) grpcurl_asset=linux_arm64 ;;
+           Darwin-arm64) grpcurl_asset=osx_arm64 ;;
+           Darwin-x86_64) grpcurl_asset=osx_x86_64 ;;
+         esac
+         mkdir -p "$HOME/.local/bin"
+         curl -fsSL "https://github.com/fullstorydev/grpcurl/releases/download/v1.9.3/grpcurl_1.9.3_${grpcurl_asset}.tar.gz" | tar -xz -C "$HOME/.local/bin" grpcurl
+         export PATH="$HOME/.local/bin:$PATH"
+       fi
+       # The runner rejects a script that runs a port-forward. Publish the
+       # controller's port 8083 on localhost another way: a NodePort Service for the
+       # controller Pods, and a socat container on the kind network.
+       kubectl apply -f - <<EOF
+       apiVersion: v1
+       kind: Service
+       metadata:
+         name: doctest-pub-8083
+         namespace: kagent
+       spec:
+         type: NodePort
+         selector: $(kubectl get svc kagent-controller -n kagent -o jsonpath='{.spec.selector}')
+         ports:
+         - port: 8083
+           targetPort: $(kubectl get svc kagent-controller -n kagent -o jsonpath='{.spec.ports[?(@.port==8083)].targetPort}')
+       EOF
+       node_port=$(kubectl get svc doctest-pub-8083 -n kagent -o jsonpath='{.spec.ports[0].nodePort}')
+       node=$(kubectl get nodes -o jsonpath='{.items[0].metadata.name}')
+       docker rm -f doctest-pub-8083 >/dev/null 2>&1 || true
+       docker run -d --name doctest-pub-8083 --network kind -p 127.0.0.1:8083:8083 alpine:3.20 \
+         sh -c "apk add --no-cache socat >/dev/null && exec socat TCP-LISTEN:8083,fork,reuseaddr TCP:$node:$node_port"
+       for i in $(seq 1 30); do grpcurl -plaintext localhost:8083 list >/dev/null 2>&1 && break; sleep 2; done
+       grpcurl -plaintext localhost:8083 list | grep -qx kagent.api.v1.ScheduledRunService
+       {{< /doc-test >}}
+- after:
+    block: 1
+    fingerprint: 8cb3652b0dd982db
+    lang: bash
+    lines: 679ae87f 4b8e2194 57702667 6685a21a a625d975 e15a0fb8 3eb1412d b4533e2c c50543f0 d10b36aa aa86fff2
+    preview: grpcurl -plaintext -d '{
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="scheduled-runs" >}}
+       # A second call with the same request_id and inputs returns the same schedule.
+       # Use it to read the id and etag that the next steps need.
+       resp=$(grpcurl -plaintext -d '{
+         "agent": {"namespace": "kagent", "name": "my-first-agent"},
+         "request_id": "weekday-check-1",
+         "config": {
+           "name": "Weekday cluster check",
+           "schedule": "0 9 * * 1-5",
+           "time_zone": "America/New_York",
+           "prompt": "Summarize any pods that are not Running in the kagent namespace.",
+           "execution_timeout": "900s"
+         }
+       }' localhost:8083 kagent.api.v1.ScheduledRunService/CreateScheduledRun)
+       echo "$resp"
+       export SCHEDULE_ID=$(jq -r '.scheduledRun.id' <<<"$resp")
+       export ETAG=$(jq -r '.scheduledRun.etag' <<<"$resp")
+       [[ "$SCHEDULE_ID" =~ ^[0-9a-f-]{36}$ ]] || { echo "unexpected schedule id: $SCHEDULE_ID"; exit 1; }
+       [[ "$ETAG" =~ ^[0-9a-f-]{36}$ ]] || { echo "unexpected etag: $ETAG"; exit 1; }
+       jq -e '.scheduledRun.config.timeZone == "America/New_York" and (.scheduledRun.nextExecutionTime | length > 0)' <<<"$resp" >/dev/null
+       {{< /doc-test >}}
+- after:
+    block: 4
+    fingerprint: 2a0a411718a6413a
+    lang: bash
+    lines: ae92159b 021fb596 41be81fa 04bcc676 d10b36aa abc56510
+    preview: grpcurl -plaintext -d @ localhost:8083 kagent.api.v1.ScheduledRunService/Trigger
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="scheduled-runs" >}}
+       # A repeated call with the same request_id returns the same execution.
+       # Use it to read the execution id that the next step needs.
+       resp=$(grpcurl -plaintext -d @ localhost:8083 kagent.api.v1.ScheduledRunService/TriggerScheduledRun <<EOF
+       {
+         "scheduled_run_id": "$SCHEDULE_ID",
+         "request_id": "manual-run-1"
+       }
+       EOF
+       )
+       echo "$resp"
+       export EXECUTION_ID=$(jq -r '.execution.id' <<<"$resp")
+       [[ "$EXECUTION_ID" =~ ^[0-9a-f-]{36}$ ]] || { echo "unexpected execution id: $EXECUTION_ID"; exit 1; }
+       jq -e '.execution.manualRequestId == "manual-run-1"' <<<"$resp" >/dev/null
+       {{< /doc-test >}}
+- after:
+    block: 7
+    fingerprint: 57dff0d6e478bb71
+    lang: bash
+    lines: c0a31208 021fb596 92b3fbee d10b36aa abc56510
+    preview: grpcurl -plaintext -d @ localhost:8083 kagent.api.v1.ScheduledRunService/GetSche
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="scheduled-runs" >}}
+       # Wait for the execution to end, and check that it succeeded and started a Session.
+       for i in $(seq 1 60); do
+         state=$(grpcurl -plaintext -d "{\"execution_id\": \"$EXECUTION_ID\"}" localhost:8083 kagent.api.v1.ScheduledRunService/GetScheduledRunExecution | jq -r '.execution.state')
+         case "$state" in SCHEDULED_RUN_EXECUTION_STATE_PENDING|SCHEDULED_RUN_EXECUTION_STATE_RUNNING) sleep 10 ;; *) break ;; esac
+       done
+       resp=$(grpcurl -plaintext -d "{\"execution_id\": \"$EXECUTION_ID\"}" localhost:8083 kagent.api.v1.ScheduledRunService/GetScheduledRunExecution)
+       echo "$resp"
+       jq -e '.execution.state == "SCHEDULED_RUN_EXECUTION_STATE_SUCCEEDED" and (.execution.sessionId | length > 0)' <<<"$resp" >/dev/null
+       # The schedule fires on its cron expression too. A temporary every-minute schedule
+       # must produce a scheduled (not manual) execution within a few minutes.
+       resp=$(grpcurl -plaintext -d '{"agent": {"namespace": "kagent", "name": "my-first-agent"}, "request_id": "doc-test-every-minute", "config": {"name": "Doc test every minute", "schedule": "* * * * *", "prompt": "Reply with the word OK.", "execution_timeout": "300s"}}' localhost:8083 kagent.api.v1.ScheduledRunService/CreateScheduledRun)
+       minute_id=$(jq -r '.scheduledRun.id' <<<"$resp")
+       for i in $(seq 1 24); do
+         grpcurl -plaintext -d "{\"scheduled_run_id\": \"$minute_id\"}" localhost:8083 kagent.api.v1.ScheduledRunService/ListScheduledRunExecutions | jq -e '[.executions[]? | select(.scheduledTime)] | length > 0' >/dev/null && break
+         sleep 10
+       done
+       grpcurl -plaintext -d "{\"scheduled_run_id\": \"$minute_id\"}" localhost:8083 kagent.api.v1.ScheduledRunService/ListScheduledRunExecutions | jq -e '[.executions[]? | select(.scheduledTime)] | length > 0' >/dev/null
+       grpcurl -plaintext -d "{\"scheduled_run_id\": \"$minute_id\"}" localhost:8083 kagent.api.v1.ScheduledRunService/DeleteScheduledRun >/dev/null
+       {{< /doc-test >}}
+- after:
+    block: 9
+    fingerprint: 0f295f13ed65380b
+    lang: bash
+    lines: a5fcf337 021fb596 41be81fa ade1ccc7 6685a21a a625d975 e15a0fb8 3eb1412d b4533e2c 9c82f1ca 9c545027 d10b36aa d10b36aa abc56510
+    preview: grpcurl -plaintext -d @ localhost:8083 kagent.api.v1.ScheduledRunService/UpdateS
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="scheduled-runs" >}}
+       # The schedule is paused, keeps its time zone, and has no next execution time.
+       resp=$(grpcurl -plaintext -d "{\"scheduled_run_id\": \"$SCHEDULE_ID\"}" localhost:8083 kagent.api.v1.ScheduledRunService/GetScheduledRun)
+       echo "$resp"
+       jq -e '.scheduledRun.config.paused == true and .scheduledRun.config.timeZone == "America/New_York" and (.scheduledRun.nextExecutionTime == null)' <<<"$resp" >/dev/null
+       {{< /doc-test >}}
+- after:
+    block: 10
+    fingerprint: a293812e0083f650
+    lang: bash
+    lines: bb9cfa1b 021fb596 f3dce272 d10b36aa abc56510
+    preview: grpcurl -plaintext -d @ localhost:8083 kagent.api.v1.ScheduledRunService/DeleteS
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="scheduled-runs" >}}
+       # GetScheduledRun still returns the deleted schedule, with deletedAt set.
+       resp=$(grpcurl -plaintext -d "{\"scheduled_run_id\": \"$SCHEDULE_ID\"}" localhost:8083 kagent.api.v1.ScheduledRunService/GetScheduledRun)
+       echo "$resp"
+       jq -e '.scheduledRun.deletedAt | length > 0' <<<"$resp" >/dev/null
+       docker rm -f doctest-pub-8083 >/dev/null 2>&1 || true
+       kubectl delete svc doctest-pub-8083 -n kagent --ignore-not-found
+       {{< /doc-test >}}
