@@ -328,12 +328,13 @@ hidden:
     # Later pages pin the release chart versions, such as `helm upgrade ...
     # --version 1.0.1`, which would downgrade this nightly installation. For the
     # rest of the test, a kagent or Agent Substrate chart gets the version that
-    # is installed instead.
+    # is installed instead. A command with no `--version` would pull the newest
+    # release chart, so it gets the installed version too.
     nightly_kagent_chart=$(helm get metadata kagent -n kagent -o json | jq -r .version)
     nightly_substrate_chart=$(helm get metadata substrate -n ate-system -o json | jq -r .version)
     echo "kagent chart $nightly_kagent_chart, Agent Substrate chart $nightly_substrate_chart"
     helm() {
-      local args=("$@") a i ver=""
+      local args=("$@") a i ver="" has_version=0
       for a in "$@"; do
         case "$a" in
           oci://ghcr.io/kagent-dev/kagent/helm/*) ver=$nightly_kagent_chart ;;
@@ -343,12 +344,45 @@ hidden:
       if [ -n "$ver" ]; then
         for i in "${!args[@]}"; do
           case "${args[$i]}" in
-            --version) args[$((i + 1))]=$ver ;;
-            --version=*) args[$i]="--version=$ver" ;;
+            --version) args[$((i + 1))]=$ver; has_version=1 ;;
+            --version=*) args[$i]="--version=$ver"; has_version=1 ;;
           esac
         done
+        case "${args[0]}" in
+          install|upgrade|template) [ "$has_version" = 1 ] || args+=(--version "$ver") ;;
+        esac
       fi
       command helm "${args[@]}"
+    }
+    # Pages also pin the release agent runtime image by digest. The nightly
+    # controller writes agent configs that the release runtime cannot parse, so
+    # manifests that a test applies get the nightly runtime image instead. A
+    # Harness image needs a digest, so look up the digest of the nightly tag.
+    release_runtime_image='{{< reuse "kagent-docs/versions/runtime-image.md" >}}'
+    rt_token=$(command curl -fsSL "https://ghcr.io/token?scope=repository:kagent-dev/kagent/golang-adk:pull" | jq -r .token)
+    rt_digest=$(command curl -fsSI -H "Authorization: Bearer $rt_token" \
+      -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json' \
+      "https://ghcr.io/v2/kagent-dev/kagent/golang-adk/manifests/$nightly_kagent_chart" \
+      | tr -d '\r' | awk -F': ' 'tolower($1)=="docker-content-digest" {print $2}')
+    case "$rt_digest" in sha256:*) ;; *) echo "No digest for golang-adk:$nightly_kagent_chart" >&2; false ;; esac
+    export nightly_runtime_image="ghcr.io/kagent-dev/kagent/golang-adk@$rt_digest"
+    echo "Agent runtime image $nightly_runtime_image"
+    kubectl() {
+      local args=("$@") i f tmp
+      for i in "${!args[@]}"; do
+        case "${args[$i]}" in -f|--filename) f=$((i + 1)) ;; esac
+      done
+      if [ -z "${f:-}" ] || { [ "${args[0]}" != apply ] && [ "${args[0]}" != create ]; }; then
+        command kubectl "$@"; return
+      fi
+      if [ "${args[$f]}" = - ]; then
+        sed "s|$release_runtime_image|$nightly_runtime_image|g" | command kubectl "${args[@]}"
+      elif [ -f "${args[$f]}" ] && grep -qF "$release_runtime_image" "${args[$f]}"; then
+        tmp=$(mktemp); sed "s|$release_runtime_image|$nightly_runtime_image|g" "${args[$f]}" > "$tmp"
+        args[$f]=$tmp; command kubectl "${args[@]}"; i=$?; rm -f "$tmp"; return $i
+      else
+        command kubectl "$@"
+      fi
     }
     {{< /version >}}
     {{< /doc-test >}}

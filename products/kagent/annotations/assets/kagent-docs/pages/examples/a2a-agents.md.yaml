@@ -251,7 +251,7 @@ hidden:
     # `kagent install` turns reflection on, so grpcurl can list the A2A service.
     ok=0
     for i in $(seq 1 60); do
-      grpcurl -plaintext localhost:8083 list 2>/dev/null | grep -qx lf.a2a.v1.A2AService && { ok=1; break; }
+      grpcurl -plaintext -max-time 10 localhost:8083 list 2>/dev/null | grep -qx lf.a2a.v1.A2AService && { ok=1; break; }
       sleep 3
     done
     [ "$ok" = 1 ]
@@ -453,7 +453,7 @@ hidden:
        kubectl rollout status deployment/kagent-controller -n kagent --timeout=600s
        ok=0
        for i in $(seq 1 60); do
-         grpcurl -plaintext localhost:8083 list 2>/dev/null | grep -qx lf.a2a.v1.A2AService && { ok=1; break; }
+         grpcurl -plaintext -max-time 10 localhost:8083 list 2>/dev/null | grep -qx lf.a2a.v1.A2AService && { ok=1; break; }
          sleep 3
        done
        [ "$ok" = 1 ]
@@ -488,7 +488,7 @@ hidden:
        # Ask for the pause explicitly, check it, and keep the IDs that the page saves.
        URI=https://kagent.dev/extensions/hitl/v1
        paused=$(grpcurl -plaintext -H 'A2A-Version: 1.0' -H "A2A-Extensions: $URI" \
-         -d "$(jq -nc --arg a "$AGENT" --arg id "$(uuidgen)" --arg u "$URI" '{tenant: $a, message: {messageId: $id, role: "ROLE_USER", extensions: [$u], parts: [{text: "Before you answer, use the ask_user tool to ask me exactly one question: which environment I mean, with the choices development, staging, and production. Should I increase the replica count?"}]}}')" \
+         -d "$(jq -nc --arg a "$AGENT" --arg id "$(uuidgen)" --arg u "$URI" '{tenant: $a, message: {messageId: $id, role: "ROLE_USER", extensions: [$u], parts: [{text: "Before you answer, use the ask_user tool to ask me exactly one question: which environment I mean, with the choices development, staging, and production. After I answer, do not ask anything else. Reply with one sentence that names the environment I chose."}]}}')" \
          localhost:8083 lf.a2a.v1.A2AService/SendMessage)
        echo "$paused"
        jq -e '.task.status.state == "TASK_STATE_INPUT_REQUIRED"' <<<"$paused"

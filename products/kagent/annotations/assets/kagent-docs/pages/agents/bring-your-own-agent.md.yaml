@@ -44,7 +44,8 @@ hidden:
     # No BYO image is published. Use the digest-pinned built-in runtime image so that
     # the Harness passes admission. The image has no /my-agent entrypoint, so the
     # checks stop at Compatible and do not wait for Ready.
-    export AGENT_IMAGE={{< reuse "kagent-docs/versions/runtime-image.md" >}}
+    # On a nightly installation, the install test sets nightly_runtime_image.
+    export AGENT_IMAGE=${nightly_runtime_image:-{{< reuse "kagent-docs/versions/runtime-image.md" >}}}
     {{< /doc-test >}}
 - after:
     block: 2

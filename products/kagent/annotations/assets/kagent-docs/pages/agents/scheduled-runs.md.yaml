@@ -106,8 +106,8 @@ hidden:
        docker rm -f doctest-pub-8083 >/dev/null 2>&1 || true
        docker run -d --name doctest-pub-8083 --network kind -p 127.0.0.1:8083:8083 alpine:3.20 \
          sh -c "apk add --no-cache socat >/dev/null && exec socat TCP-LISTEN:8083,fork,reuseaddr TCP:$node:$node_port"
-       for i in $(seq 1 30); do grpcurl -plaintext localhost:8083 list >/dev/null 2>&1 && break; sleep 2; done
-       grpcurl -plaintext localhost:8083 list | grep -qx kagent.api.v1.ScheduledRunService
+       for i in $(seq 1 30); do grpcurl -plaintext -max-time 10 localhost:8083 list >/dev/null 2>&1 && break; sleep 2; done
+       grpcurl -plaintext -max-time 10 localhost:8083 list | grep -qx kagent.api.v1.ScheduledRunService
        {{< /doc-test >}}
 - after:
     block: 1

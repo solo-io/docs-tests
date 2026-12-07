@@ -214,7 +214,7 @@ hidden:
            sh -c "apk add --no-cache socat >/dev/null && exec socat TCP-LISTEN:$lport,fork,reuseaddr TCP:$node:$node_port"
        }
        doctest_publish kagent kagent-controller 8083 8083
-       ok=0; for i in $(seq 1 30); do grpcurl -plaintext localhost:8083 list 2>/dev/null | grep -x kagent.api.v1.CheckpointService >/dev/null && { ok=1; break; }; sleep 2; done; [ "$ok" = 1 ]
+       ok=0; for i in $(seq 1 30); do grpcurl -plaintext -max-time 10 localhost:8083 list 2>/dev/null | grep -x kagent.api.v1.CheckpointService >/dev/null && { ok=1; break; }; sleep 2; done; [ "$ok" = 1 ]
        {{< /doc-test >}}
 - after:
     block: 1
@@ -356,6 +356,9 @@ hidden:
        reply=$(kagent agent invoke --session $FORK_SESSION_ID --task "If I asked you to remember a number, reply with only that number. Otherwise reply with only NONE.")
        echo "$reply"
        if grep -qw 7 <<<"$reply"; then echo "the fork knows a number sent only to the source Session"; exit 1; fi
+       # Deleting a Session fails while its Actor is still suspending after a turn
+       # ("runtime suspension has not settled"), so wait for the fork's Actor to suspend.
+       ok=0; for i in $(seq 1 30); do kubectl ate get actors --atespace kagent | grep "session-$FORK_SESSION_ID" | grep ACTOR_STATE_SUSPENDED >/dev/null && { ok=1; break; }; sleep 10; done; [ "$ok" = 1 ]
        {{< /doc-test >}}
 - after:
     block: 21
