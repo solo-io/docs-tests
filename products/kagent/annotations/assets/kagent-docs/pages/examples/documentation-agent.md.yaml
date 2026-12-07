@@ -227,6 +227,23 @@ hidden:
        [ "$(node -p 'process.versions.node.split(".")[0]')" -ge 22 ]
        {{< /doc-test >}}
 - after:
+    block: 3
+    fingerprint: e34440ff8c3ef507
+    lang: bash
+    lines: 82def27f 475e7bf2 6ee607d3 07d70ce5 da4aa5f1 a0c71141 72aa5ead d0c23ac8 934ce5ed d1080a59 b4c88300 1736ac0c 86b3d5f7 1739ad66 009395dd e7945074 114090a6 abc56510
+    preview: cat > config.yaml <<'EOF'
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="documentation-agent" >}}
+       # The full crawl of kagent.dev/docs/ embeds about 550 pages and takes over
+       # 35 minutes. doc2vec follows only links that start with `url`, so crawl the
+       # Agents section instead. The steps after this one ask about a Harness, which
+       # that section covers. The config is otherwise the page's.
+       grep -q "url: 'https://kagent.dev/docs/'" config.yaml
+       sed -i.bak "s|url: 'https://kagent.dev/docs/'|url: 'https://kagent.dev/docs/kagent/latest/agents/'|" config.yaml && rm -f config.yaml.bak
+       grep -q "url: 'https://kagent.dev/docs/kagent/latest/agents/'" config.yaml
+       {{< /doc-test >}}
+- after:
     block: 4
     fingerprint: feca195142e961f2
     lang: bash
