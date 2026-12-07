@@ -1,0 +1,183 @@
+format: 1
+source: content/kagent/latest/setup/model-providers/byo-agentgateway.md
+blocks:
+- d7e5b1abdedc0ffb yaml
+- ee0541b1a7c9343a bash
+- d330df69115cadc0 yaml
+- 53e119fc5e2b0d8e bash
+- 69aa601923ccd648 yaml
+- 1b6c8afd474d7438 bash
+- d00ffe469e2945a6 yaml
+- e71f5fa71886fa74 yaml
+tags:
+- paths: byo-agentgateway
+  block: 0
+  fingerprint: d7e5b1abdedc0ffb
+  lang: yaml
+  lines: abbd1bdc 8c67597e cd44d8cd 8c8c4228 89b06424 f497f0e2 36184fa5 549957da c10d7538 82601aaa 069de162 da480536 5f37c61e c3201545 e83d405d d94df5c7 b5a028c9 56bf9360 e9a46ca1 a1cdd8d9 abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="byo-agentgateway"
+    only: true
+    lead: ' '
+- paths: byo-agentgateway
+  block: 2
+  fingerprint: d330df69115cadc0
+  lang: yaml
+  lines: abbd1bdc 263e4531 a1cdd8d9 8c8c4228 313bac0c f497f0e2 36184fa5 d3d416e7 b5a028c9 cd44d8cd 89b06424 e4741808 0323852a c8f3f59a 146e11c6 9ebc4789 244b7f3f abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="byo-agentgateway"
+    only: true
+    lead: ' '
+- paths: byo-agentgateway
+  block: 3
+  fingerprint: 53e119fc5e2b0d8e
+  lang: bash
+  lines: 53e119fc
+  preview: export AGENTGATEWAY_URL=http://agentgateway-proxy.agentgateway-system.svc.cluste
+  form:
+    attr: paths="byo-agentgateway"
+    only: true
+    lead: ' '
+- paths: byo-agentgateway
+  block: 4
+  fingerprint: 69aa601923ccd648
+  lang: yaml
+  lines: abbd1bdc 3920e732 ffd3aa49 8c8c4228 e2c2a141 221dc5be 36184fa5 6d88d930 0323852a 6ea70ff2 3bc91490 abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="byo-agentgateway"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    section: Set up agentgateway model routing
+    line: f798b34781b6fe28
+    occurrence: 0
+    words: 6b86b273 1e142e62 56e57ada 58296753 4d040d3f 164cf1ca 0c235578 6ee0eb49 ad954cb8 b5bea41b 663ea1bf b9776d7d ab14d3fa 5d347fd9 10c22bcf b9776d7d 0fcd568a fad90028 10c22bcf 187897ce dea7111a aa9e9b5c b9776d7d 56e57ada caf9f906 3e194352 8098f357 46b42b42 94abcb2d 5e1e2bca caf9f906 8fb6d5f3
+    block_before: null
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="byo-agentgateway" >}}
+       # Install agentgateway as its own docs do: standard Gateway API CRDs, the CRD chart, then the control plane.
+       kubectl apply --server-side --force-conflicts -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.0/standard-install.yaml
+       helm upgrade -i --create-namespace --namespace agentgateway-system \
+         --version v1.8.1 agentgateway-crds oci://cr.agentgateway.dev/charts/agentgateway-crds
+       helm upgrade -i -n agentgateway-system agentgateway oci://cr.agentgateway.dev/charts/agentgateway \
+         --version v1.8.1 \
+         --set agentgatewayModels.enabled=true \
+         --wait --timeout 10m
+       kubectl get crd agentgatewaymodels.agentgateway.dev
+       ok=0; for i in $(seq 1 30); do kubectl get gatewayclass agentgateway >/dev/null 2>&1 && { ok=1; break; }; sleep 10; done; [ "$ok" = 1 ]
+       {{< /doc-test >}}
+- after:
+    block: 0
+    fingerprint: d7e5b1abdedc0ffb
+    lang: yaml
+    lines: abbd1bdc 8c67597e cd44d8cd 8c8c4228 89b06424 f497f0e2 36184fa5 549957da c10d7538 82601aaa 069de162 da480536 5f37c61e c3201545 e83d405d d94df5c7 b5a028c9 56bf9360 e9a46ca1 a1cdd8d9 abc56510
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="byo-agentgateway" >}}
+       kubectl wait gateway/agentgateway-proxy -n agentgateway-system --for=condition=Accepted --timeout=300s
+       ok=0; for i in $(seq 1 30); do kubectl get deployment agentgateway-proxy -n agentgateway-system >/dev/null 2>&1 && { ok=1; break; }; sleep 10; done; [ "$ok" = 1 ]
+       kubectl rollout status deployment/agentgateway-proxy -n agentgateway-system --timeout=600s
+       {{< /doc-test >}}
+- after:
+    block: 1
+    fingerprint: ee0541b1a7c9343a
+    lang: bash
+    lines: 7a2e958c 8a36969d
+    preview: kubectl create secret generic openai-key -n agentgateway-system \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="byo-agentgateway" >}}
+       # The page's command takes a file path placeholder. Write the CI key to a file and run it.
+       printf '%s' "$OPENAI_API_KEY" > doctest-openai-key.txt
+       kubectl create secret generic openai-key -n agentgateway-system \
+         --from-file=Authorization=doctest-openai-key.txt
+       rm -f doctest-openai-key.txt
+       {{< /doc-test >}}
+- after:
+    block: 2
+    fingerprint: d330df69115cadc0
+    lang: yaml
+    lines: abbd1bdc 263e4531 a1cdd8d9 8c8c4228 313bac0c f497f0e2 36184fa5 d3d416e7 b5a028c9 cd44d8cd 89b06424 e4741808 0323852a c8f3f59a 146e11c6 9ebc4789 244b7f3f abc56510
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="byo-agentgateway" >}}
+       # The model attaches to the Gateway listener.
+       ok=0; for i in $(seq 1 30); do kubectl get agentgatewaymodel gpt-4o-mini -n agentgateway-system -o jsonpath='{.status.parents[*].conditions[?(@.type=="Accepted")].status}' | grep -q True && { ok=1; break; }; sleep 10; done
+       kubectl get agentgatewaymodel gpt-4o-mini -n agentgateway-system -o yaml
+       [ "$ok" = 1 ]
+       {{< /doc-test >}}
+- after:
+    block: 3
+    fingerprint: 53e119fc5e2b0d8e
+    lang: bash
+    lines: 53e119fc
+    preview: export AGENTGATEWAY_URL=http://agentgateway-proxy.agentgateway-system.svc.cluste
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="byo-agentgateway" >}}
+       # Call the gateway from inside the cluster, before kagent does, so a routing failure is reported here.
+       dtcurl() { kubectl get pod doctest-curl -n agentgateway-system >/dev/null 2>&1 || { kubectl run doctest-curl -n agentgateway-system --image=curlimages/curl:8.11.1 --restart=Never --command -- sleep 86400 >/dev/null && kubectl wait pod/doctest-curl -n agentgateway-system --for=condition=Ready --timeout=180s >/dev/null; }; kubectl exec -n agentgateway-system doctest-curl -- curl "$@"; }
+       ok=0; for i in $(seq 1 30); do code=$(dtcurl -s -o /dev/null -w '%{http_code}' -X POST "$AGENTGATEWAY_URL/chat/completions" -H 'Content-Type: application/json' -d '{"model":"gpt-4o-mini","messages":[{"role":"user","content":"What is 2+2? Answer with the number only."}]}'); echo "HTTP $code"; [ "$code" = 200 ] && { ok=1; break; }; sleep 10; done; [ "$ok" = 1 ]
+       dtcurl -s -X POST "$AGENTGATEWAY_URL/chat/completions" -H 'Content-Type: application/json' -d '{"model":"gpt-4o-mini","messages":[{"role":"user","content":"What is 2+2? Answer with the number only."}]}' | grep -q '"choices"'
+       {{< /doc-test >}}
+- after:
+    block: 4
+    fingerprint: 69aa601923ccd648
+    lang: yaml
+    lines: abbd1bdc 3920e732 ffd3aa49 8c8c4228 e2c2a141 221dc5be 36184fa5 6d88d930 0323852a 6ea70ff2 3bc91490 abc56510
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |-
+    {{< doc-test paths="byo-agentgateway" >}}
+    kubectl wait modelconfig/agentgateway-model-config -n kagent --for=condition=Accepted --timeout=120s
+    [[ "$(kubectl get modelconfig agentgateway-model-config -n kagent -o jsonpath='{.spec.openAI.baseUrl}')" == "http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1" ]]
+    {{< /doc-test >}}
+- after:
+    block: 7
+    fingerprint: e71f5fa71886fa74
+    lang: yaml
+    lines: 36184fa5 4d716a65 e2c2a141
+    preview: 'spec:'
+  blank_before: []
+  content: |-
+    {{< doc-test paths="byo-agentgateway" >}}
+    # Run one turn through agentgateway-model-config, which proves the whole path:
+    # agent, egress, agentgateway, and OpenAI.
+    kubectl apply -f - <<EOF
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: AgentTemplate
+    metadata:
+      name: agentgateway-template
+      namespace: kagent
+    spec:
+      description: Uses agentgateway-model-config
+      modelConfig:
+        name: agentgateway-model-config
+      systemPrompt: You are a concise, helpful assistant.
+    ---
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: Agent
+    metadata:
+      name: agentgateway-agent
+      namespace: kagent
+    spec:
+      harnessRef:
+        name: my-first-harness
+      template:
+        ref:
+          name: agentgateway-template
+    EOF
+    kubectl wait agent/agentgateway-agent -n kagent --for=condition=Ready --timeout=900s
+    SESSION_ID=$(kagent agent session create --agent agentgateway-agent -o json | jq -r '.session.id')
+    [[ "$SESSION_ID" =~ ^[0-9a-f-]{36}$ ]] || { echo "unexpected session id: $SESSION_ID"; exit 1; }
+    reply=$(kagent agent invoke --session $SESSION_ID --task "What is 2+2? Answer with the number only.")
+    echo "$reply"
+    grep -q 4 <<<"$reply"
+    {{< /doc-test >}}

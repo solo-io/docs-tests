@@ -1,0 +1,91 @@
+format: 1
+source: content/kagent/latest/operations/export-to-helm.md
+blocks:
+- 4372d2eb57d32177 bash
+- df37c62fceeb142d bash
+- a147a626557b2e48 text
+- 5f8e00908d99075f bash
+- ee2b6fb7b81910c5 bash
+- 4fa88efb61c6d14a bash
+- 9265104fd9af2aa1 bash
+tags:
+- paths: export-to-helm
+  block: 0
+  fingerprint: 4372d2eb57d32177
+  lang: bash
+  lines: 4372d2eb
+  preview: kagent --config kagent-config.yaml install --namespace kagent --dry-run --output
+  form:
+    attr: paths="export-to-helm"
+    only: true
+    lead: ' '
+- paths: export-to-helm
+  block: 1
+  fingerprint: df37c62fceeb142d
+  lang: bash
+  lines: df37c62f
+  preview: ls -R ./kagent-install
+  form:
+    attr: paths="export-to-helm"
+    only: true
+    lead: ' '
+- paths: export-to-helm
+  block: 3
+  fingerprint: 5f8e00908d99075f
+  lang: bash
+  lines: 5f8e0090
+  preview: kubectl config current-context
+  form:
+    attr: paths="export-to-helm"
+    only: true
+    lead: ' '
+- paths: export-to-helm
+  block: 5
+  fingerprint: 4fa88efb61c6d14a
+  lang: bash
+  lines: 4fa88efb
+  preview: sh ./kagent-install/install.sh
+  form:
+    attr: paths="export-to-helm"
+    only: true
+    lead: ' '
+- paths: export-to-helm
+  block: 6
+  fingerprint: 9265104fd9af2aa1
+  lang: bash
+  lines: 9265104f
+  preview: helm list -A --filter 'kagent|substrate'
+  form:
+    attr: paths="export-to-helm"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 1
+    fingerprint: df37c62fceeb142d
+    lang: bash
+    lines: df37c62f
+    preview: ls -R ./kagent-install
+  content: |2-
+       {{< doc-test paths="export-to-helm" >}}
+       test -f ./kagent-install/install.sh
+       test -f ./kagent-install/README.md
+       for r in kagent-crds substrate-crds substrate-podcert substrate-atelet substrate kagent; do test -f ./kagent-install/values/$r.yaml; done
+       # The API key is exported as a reference to the environment variable.
+       grep -F '${OPENAI_API_KEY}' ./kagent-install/values/kagent.yaml >/dev/null
+       {{< /doc-test >}}
+- after:
+    block: 6
+    fingerprint: 9265104fd9af2aa1
+    lang: bash
+    lines: 9265104f
+    preview: helm list -A --filter 'kagent|substrate'
+  content: |2-
+       {{< doc-test paths="export-to-helm" >}}
+       helm list -A --filter 'kagent|substrate' -o json | jq -e 'length == 6 and all(.status == "deployed")'
+       # The script upgraded the existing kagent release in place.
+       helm list -n kagent -o json | jq -e '.[] | select(.name == "kagent") | .revision | tonumber > 1'
+       # No Secret holds the literal placeholder in place of the API key.
+       kubectl get secrets -n kagent -o json | jq -e '[.items[] | (.data // {}) | .[] | @base64d] | any(. == "${OPENAI_API_KEY}") | not'
+       kubectl rollout status deployment/kagent-controller -n kagent --timeout=300s
+       {{< /doc-test >}}

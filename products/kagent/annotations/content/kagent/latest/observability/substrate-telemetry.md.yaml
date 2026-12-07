@@ -1,0 +1,176 @@
+format: 1
+source: content/kagent/latest/observability/substrate-telemetry.md
+blocks:
+- 9526ff187ce93051 bash
+- 113eec49d1a37f1a bash
+- ebadc6b1b8536d55 console
+- ff2631011b7fe5b8 bash
+- 8f72c1513b6a0d6f console
+- 0d95a240e1590b5f bash
+- bb6f0dba5534e6a5 console
+- 585ffc818c7c8fe4 bash
+- b135d2f7c7e643b7 console
+- ea619f970c915a5b bash
+- 5035ecd2e5dd4555 console
+- 57c9bde3fe67562d bash
+- f8ac97d1bb1f2874 console
+tags:
+- paths: substrate-telemetry
+  block: 0
+  fingerprint: 9526ff187ce93051
+  lang: bash
+  lines: 03c91671 4d0e5721
+  preview: export SESSION_ID=$(kagent agent session create --agent my-first-agent -o json |
+  form:
+    attr: paths="substrate-telemetry"
+    only: true
+    lead: ' '
+- paths: substrate-telemetry
+  block: 1
+  fingerprint: 113eec49d1a37f1a
+  lang: bash
+  lines: 113eec49
+  preview: kubectl ate get actors session-$SESSION_ID --atespace kagent
+  form:
+    attr: paths="substrate-telemetry"
+    only: true
+    lead: ' '
+- paths: substrate-telemetry
+  block: 3
+  fingerprint: ff2631011b7fe5b8
+  lang: bash
+  lines: 49e6eea7 429283c9 b45ad22e
+  preview: export WORKER_POOL=$(kubectl get harness my-first-harness -n kagent \
+  form:
+    attr: paths="substrate-telemetry"
+    only: true
+    lead: ' '
+- paths: substrate-telemetry
+  block: 5
+  fingerprint: 0d95a240e1590b5f
+  lang: bash
+  lines: 814e16e0 1d60e925 061c6b7a
+  preview: kubectl logs -n kagent -l ate.dev/worker-pool=$WORKER_POOL --tail=-1 \
+  form:
+    attr: paths="substrate-telemetry"
+    only: true
+    lead: ' '
+- paths: substrate-telemetry
+  block: 9
+  fingerprint: ea619f970c915a5b
+  lang: bash
+  lines: 814e16e0 1d60e925 d9740508
+  preview: kubectl logs -n kagent -l ate.dev/worker-pool=$WORKER_POOL --tail=-1 \
+  form:
+    attr: paths="substrate-telemetry"
+    only: true
+    lead: ' '
+- paths: substrate-telemetry
+  block: 11
+  fingerprint: 57c9bde3fe67562d
+  lang: bash
+  lines: 0d45a2a8 1ac80ca8 0591e6f3
+  preview: for pod in $(kubectl get pods -n ate-system -o name | grep ate-api-server); do
+  form:
+    attr: paths="substrate-telemetry"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 0
+    fingerprint: 9526ff187ce93051
+    lang: bash
+    lines: 03c91671 4d0e5721
+    preview: export SESSION_ID=$(kagent agent session create --agent my-first-agent -o json |
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="substrate-telemetry" >}}
+       [ -n "$SESSION_ID" ]
+       [ "$SESSION_ID" != "null" ]
+       # Before you begin: the kubectl-ate plugin from the installation guide, which the
+       # install prerequisite does not add. Install it on PATH for this script only.
+       ATE_BIN_DIR=$(mktemp -d)
+       curl -fsSL -o "$ATE_BIN_DIR/kubectl-ate" \
+         "https://github.com/kagent-dev/substrate/releases/download/v{{< reuse "kagent-docs/versions/agent-substrate.md" >}}/kubectl-ate-$(uname -s | tr '[:upper:]' '[:lower:]')-$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')"
+       chmod +x "$ATE_BIN_DIR/kubectl-ate"
+       export PATH="$ATE_BIN_DIR:$PATH"
+       kubectl ate --help >/dev/null
+       # Before you begin: the Session has had at least one turn, so its Actor has logs.
+       kagent agent invoke --session $SESSION_ID --task "What is 2+2?"
+       {{< /doc-test >}}
+- after:
+    block: 1
+    fingerprint: 113eec49d1a37f1a
+    lang: bash
+    lines: 113eec49
+    preview: kubectl ate get actors session-$SESSION_ID --atespace kagent
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="substrate-telemetry" >}}
+       # After the turn, the Actor settles in the suspended state with no Worker pod.
+       for i in $(seq 1 30); do
+         ACTOR=$(kubectl ate get actors session-$SESSION_ID --atespace kagent) || true
+         grep -q ACTOR_STATE_SUSPENDED <<<"$ACTOR" && break
+         sleep 10
+       done
+       grep -q "session-$SESSION_ID .*ACTOR_STATE_SUSPENDED" <<<"$ACTOR"
+       {{< /doc-test >}}
+- after:
+    block: 3
+    fingerprint: ff2631011b7fe5b8
+    lang: bash
+    lines: 49e6eea7 429283c9 b45ad22e
+    preview: export WORKER_POOL=$(kubectl get harness my-first-harness -n kagent \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="substrate-telemetry" >}}
+       [ -n "$WORKER_POOL" ]
+       kubectl get workerpool "$WORKER_POOL" -n kagent
+       {{< /doc-test >}}
+- after:
+    block: 5
+    fingerprint: 0d95a240e1590b5f
+    lang: bash
+    lines: 814e16e0 1d60e925 061c6b7a
+    preview: kubectl logs -n kagent -l ate.dev/worker-pool=$WORKER_POOL --tail=-1 \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="substrate-telemetry" >}}
+       LINES=$(kubectl logs -n kagent -l ate.dev/worker-pool=$WORKER_POOL --tail=-1 \
+         | jq -cR --arg actor "session-$SESSION_ID" \
+           'fromjson? | objects | select(.labels["ate.actor.name"] == $actor)')
+       grep -q '"ate.template.name":"my-first-agent-' <<<"$LINES"
+       {{< /doc-test >}}
+- after:
+    block: 9
+    fingerprint: ea619f970c915a5b
+    lang: bash
+    lines: 814e16e0 1d60e925 d9740508
+    preview: kubectl logs -n kagent -l ate.dev/worker-pool=$WORKER_POOL --tail=-1 \
+  blank_before: []
+  content: |-
+    {{< doc-test paths="substrate-telemetry" >}}
+    # One turn writes the four suspend and resume records.
+    RECORDS=$(kubectl logs -n kagent -l ate.dev/worker-pool=$WORKER_POOL --tail=-1 \
+      | jq -cR --arg actor "session-$SESSION_ID" \
+        'fromjson? | objects | select(.labels["ate.actor.name"] == $actor and .labels["ate.actor.container.name"] == null) | {time, message}')
+    for m in "Actor restoring" "Actor restored" "Actor checkpointing" "Actor checkpointed"; do
+      grep -q "\"message\":\"$m\"" <<<"$RECORDS"
+    done
+    {{< /doc-test >}}
+- after:
+    block: 11
+    fingerprint: 57c9bde3fe67562d
+    lang: bash
+    lines: 0d45a2a8 1ac80ca8 0591e6f3
+    preview: for pod in $(kubectl get pods -n ate-system -o name | grep ate-api-server); do
+  blank_before: []
+  content: |-
+    {{< doc-test paths="substrate-telemetry" >}}
+    # Without an OTLP endpoint, ateapi writes the state changes to stdout, through suspended.
+    STATES=$(for pod in $(kubectl get pods -n ate-system -o name | grep ate-api-server); do
+      kubectl logs -n ate-system "$pod"
+    done | grep '"msg":"Actor state changed"' | grep "session-${SESSION_ID}")
+    grep -q '"ate.actor.state":"running"' <<<"$STATES"
+    grep -q '"ate.actor.state":"suspended"' <<<"$STATES"
+    {{< /doc-test >}}

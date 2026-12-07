@@ -1,0 +1,263 @@
+format: 1
+source: content/kagent/main/agents/egress-policies.md
+blocks:
+- aa38f6fc4b3cf14b bash
+- 6973dddd3ef9cb6a console
+- 8f283214d4d8f58a bash
+- 6bb1cb124dc74b9b console
+- e997936b24637446 yaml
+- 12638ec804ae2bf8 bash
+- 27c4df9aa2ec6fa7 bash
+- 6102077c3a45611c bash
+- 0bbb2df635eec2e4 bash
+- 334869d1a5b450b3 console
+- 46e188041f40890d bash
+- 6ef788f215cfb10b console
+- 68657d9b04cf9fa6 bash
+- a6b46edf8a802fee console
+- 32f107ade2329822 bash
+- bdff47253649176b yaml
+- 6b2d5a33433ed742 bash
+- a120f69a922f1a43 bash
+- 95618f511565546a bash
+- 47af5384eef2f67e yaml
+- 6b2d5a33433ed742 bash
+- a120f69a922f1a43 bash
+- 95618f511565546a bash
+- e204794e06e52bae bash
+- 23536fa86c2f9bbe bash
+- 88192e8b0c28e3da bash
+tags:
+- paths: egress-policies
+  block: 0
+  fingerprint: aa38f6fc4b3cf14b
+  lang: bash
+  lines: 03c91671 400ddaae 38109711
+  preview: export SESSION_ID=$(kagent agent session create --agent my-first-agent -o json |
+  form:
+    attr: paths="egress-policies"
+    only: true
+    lead: ' '
+- paths: egress-policies
+  block: 4
+  fingerprint: e997936b24637446
+  lang: yaml
+  lines: abbd1bdc 3920e732 06fd0e34 8c8c4228 239fc9b5 221dc5be 36184fa5 80607fe1 89ccd5f3 b5550f23 abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="egress-policies"
+    only: true
+    lead: ' '
+- paths: egress-policies
+  block: 5
+  fingerprint: 12638ec804ae2bf8
+  lang: bash
+  lines: c9d3a1ff 2e890c91
+  preview: kubectl patch agent my-first-agent -n kagent --type merge \
+  form:
+    attr: paths="egress-policies"
+    only: true
+    lead: ' '
+- paths: egress-policies
+  block: 7
+  fingerprint: 6102077c3a45611c
+  lang: bash
+  lines: 36b58a52 dec2fafa
+  preview: kubectl get agent my-first-agent -n kagent \
+  form:
+    attr: paths="egress-policies"
+    only: true
+    lead: ' '
+- paths: egress-policies
+  block: 10
+  fingerprint: 46e188041f40890d
+  lang: bash
+  lines: 400ddaae 38109711
+  preview: kagent agent invoke --session $SESSION_ID \
+  form:
+    attr: paths="egress-policies"
+    only: true
+    lead: ' '
+- paths: egress-policies
+  block: 15
+  fingerprint: bdff47253649176b
+  lang: yaml
+  lines: abbd1bdc 3920e732 06fd0e34 8c8c4228 95e08c71 221dc5be 36184fa5 80607fe1 4906022b 85380355 4e25f622 702e22fb 98a7707f 8ae555be 10721e3f abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="egress-policies"
+    only: true
+    lead: ' '
+- paths: egress-policies
+  block: 16
+  fingerprint: 6b2d5a33433ed742
+  lang: bash
+  lines: c9d3a1ff e1f85ff6
+  preview: kubectl patch agent my-first-agent -n kagent --type merge \
+  form:
+    attr: paths="egress-policies"
+    only: true
+    lead: ' '
+- paths: egress-policies
+  block: 19
+  fingerprint: 47af5384eef2f67e
+  lang: yaml
+  lines: abbd1bdc 3920e732 06fd0e34 8c8c4228 95e08c71 221dc5be 36184fa5 80607fe1 4906022b 85380355 4e25f622 702e22fb 4fff01da a0bce646 d5f98b71 abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="egress-policies"
+    only: true
+    lead: ' '
+- paths: egress-policies
+  block: 20
+  fingerprint: 6b2d5a33433ed742
+  lang: bash
+  lines: c9d3a1ff e1f85ff6
+  preview: kubectl patch agent my-first-agent -n kagent --type merge \
+  form:
+    attr: paths="egress-policies"
+    only: true
+    lead: ' '
+- paths: egress-policies
+  block: 23
+  fingerprint: e204794e06e52bae
+  lang: bash
+  lines: 87d26b30 6dc05f7d
+  preview: kubectl patch agent my-first-agent -n kagent --type json \
+  form:
+    attr: paths="egress-policies"
+    only: true
+    lead: ' '
+- paths: egress-policies
+  block: 25
+  fingerprint: 88192e8b0c28e3da
+  lang: bash
+  lines: f71622ae 071987de
+  preview: kubectl delete egresspolicy node-dependencies ticket-api -n kagent
+  form:
+    attr: paths="egress-policies"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 0
+    fingerprint: aa38f6fc4b3cf14b
+    lang: bash
+    lines: 03c91671 400ddaae 38109711
+    preview: export SESSION_ID=$(kagent agent session create --agent my-first-agent -o json |
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="egress-policies" >}}
+       # The Session ID is a UUID.
+       [[ "$SESSION_ID" =~ ^[0-9a-f-]{36}$ ]] || { echo "unexpected session id: $SESSION_ID"; exit 1; }
+       # Before the grant, the command that the agent runs prints "blocked".
+       reply=$(kagent agent invoke --session $SESSION_ID --task "Use your bash tool to run exactly this command, then reply with only its output: bash -c 'exec 3<>/dev/tcp/registry.npmjs.org/443 && echo reachable || echo blocked'")
+       echo "$reply"
+       grep -qw blocked <<<"$reply"
+       {{< /doc-test >}}
+- after:
+    block: 5
+    fingerprint: 12638ec804ae2bf8
+    lang: bash
+    lines: c9d3a1ff 2e890c91
+    preview: kubectl patch agent my-first-agent -n kagent --type merge \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="egress-policies" >}}
+       # Wait until kagent admits the grant for the patched generation.
+       gen=$(kubectl get agent my-first-agent -n kagent -o jsonpath='{.metadata.generation}')
+       for i in $(seq 1 30); do
+         [ "$(kubectl get agent my-first-agent -n kagent -o jsonpath='{range .status.conditions[?(@.type=="EgressPoliciesApplied")]}{.observedGeneration} {.status} {.reason}{end}')" = "$gen True Applied" ] && break
+         sleep 10
+       done
+       kubectl get agent my-first-agent -n kagent -o jsonpath='{range .status.conditions[?(@.type=="EgressPoliciesApplied")]}{.observedGeneration} {.status} {.reason}{end}' | grep -qx "$gen True Applied"
+       {{< /doc-test >}}
+- after:
+    block: 10
+    fingerprint: 46e188041f40890d
+    lang: bash
+    lines: 400ddaae 38109711
+    preview: kagent agent invoke --session $SESSION_ID \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="egress-policies" >}}
+       # The update is asynchronous, so retry until the command that the agent runs prints "reachable".
+       for i in $(seq 1 6); do
+         reply=$(kagent agent invoke --session $SESSION_ID --task "Use your bash tool to run exactly this command, then reply with only its output: bash -c 'exec 3<>/dev/tcp/registry.npmjs.org/443 && echo reachable || echo blocked'") && grep -qw reachable <<<"$reply" && break
+         sleep 10
+       done
+       reply=$(kagent agent invoke --session $SESSION_ID --task "Use your bash tool to run exactly this command, then reply with only its output: bash -c 'exec 3<>/dev/tcp/registry.npmjs.org/443 && echo reachable || echo blocked'")
+       echo "$reply"
+       grep -qw reachable <<<"$reply"
+       {{< /doc-test >}}
+- after:
+    block: 14
+    fingerprint: 32f107ade2329822
+    lang: bash
+    lines: 28f83e65 003cb7d5
+    preview: kubectl create secret generic ticket-auth -n kagent \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="egress-policies" >}}
+       # The page's command has a placeholder token, so create the Secret with a test value.
+       kubectl create secret generic ticket-auth -n kagent --from-literal=token=doc-test-token
+       {{< /doc-test >}}
+- after:
+    block: 16
+    fingerprint: 6b2d5a33433ed742
+    lang: bash
+    lines: c9d3a1ff e1f85ff6
+    preview: kubectl patch agent my-first-agent -n kagent --type merge \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="egress-policies" >}}
+       # Both policies are admitted, including the Secret reference.
+       gen=$(kubectl get agent my-first-agent -n kagent -o jsonpath='{.metadata.generation}')
+       for i in $(seq 1 30); do
+         [ "$(kubectl get agent my-first-agent -n kagent -o jsonpath='{range .status.conditions[?(@.type=="EgressPoliciesApplied")]}{.observedGeneration} {.status} {.reason}{end}')" = "$gen True Applied" ] && break
+         sleep 10
+       done
+       kubectl get agent my-first-agent -n kagent -o jsonpath='{range .status.conditions[?(@.type=="EgressPoliciesApplied")]}{.observedGeneration} {.status} {.reason}{end}' | grep -qx "$gen True Applied"
+       {{< /doc-test >}}
+- after:
+    block: 19
+    fingerprint: 47af5384eef2f67e
+    lang: yaml
+    lines: abbd1bdc 3920e732 06fd0e34 8c8c4228 95e08c71 221dc5be 36184fa5 80607fe1 4906022b 85380355 4e25f622 702e22fb 4fff01da a0bce646 d5f98b71 abc56510
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="egress-policies" >}}
+       # The policy now injects an Actor token instead of the Secret value.
+       kubectl get egresspolicy ticket-api -n kagent -o jsonpath='{.spec.destinations[0].authentication.actorJwt.audiences[0]}' | grep -qx ticket-api
+       {{< /doc-test >}}
+- after:
+    block: 20
+    fingerprint: 6b2d5a33433ed742
+    lang: bash
+    lines: c9d3a1ff e1f85ff6
+    preview: kubectl patch agent my-first-agent -n kagent --type merge \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="egress-policies" >}}
+       # The patch matches the previous list, so wait for the condition to stay True after the policy change.
+       sleep 10
+       gen=$(kubectl get agent my-first-agent -n kagent -o jsonpath='{.metadata.generation}')
+       for i in $(seq 1 30); do
+         [ "$(kubectl get agent my-first-agent -n kagent -o jsonpath='{range .status.conditions[?(@.type=="EgressPoliciesApplied")]}{.observedGeneration} {.status} {.reason}{end}')" = "$gen True Applied" ] && break
+         sleep 10
+       done
+       kubectl get agent my-first-agent -n kagent -o jsonpath='{range .status.conditions[?(@.type=="EgressPoliciesApplied")]}{.observedGeneration} {.status} {.reason}{end}' | grep -qx "$gen True Applied"
+       {{< /doc-test >}}
+- after:
+    block: 23
+    fingerprint: e204794e06e52bae
+    lang: bash
+    lines: 87d26b30 6dc05f7d
+    preview: kubectl patch agent my-first-agent -n kagent --type json \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="egress-policies" >}}
+       # The Agent no longer selects any policy.
+       [ -z "$(kubectl get agent my-first-agent -n kagent -o jsonpath='{.spec.egressPolicyRefs}')" ]
+       {{< /doc-test >}}

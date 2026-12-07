@@ -1,0 +1,416 @@
+format: 1
+source: content/kagent/latest/examples/a2a-byo.md
+blocks:
+- d9c123c4793457fd bash
+- bb59fd9bec517bc6 bash
+- bc8ba6bd98ef74e1 console
+- 01ae5437a71f7a7d bash
+- 4e9cd32af012108a bash
+- 02a992409aa1652b bash
+- 81deb0103c261f8a console
+- 20ba4188000a41cd yaml
+- d351205a4c4a38b5 yaml
+- 478d2965a3f2ec9f bash
+- e738c67ae2f5a5a1 console
+- e23197347dfd50fe bash
+- 81c12bfeb1e4172c console
+- 86d440ef600d10d1 bash
+- 0f188a76eb7c16e8 bash
+- e64ef2143d7d2e74 console
+- dbc0bda1e15a0969 bash
+- 9985fbb33b14f37d go
+- 05abb984227daa4d go
+- b8c7762e1ba1453e bash
+- 3ea12442acb1303a bash
+- 77dc1876b44f6934 bash
+- e23197347dfd50fe bash
+- 1b645bdf3731ea9a bash
+- 3dad41569869a4f3 bash
+tags:
+- paths: a2a-byo
+  block: 0
+  fingerprint: d9c123c4793457fd
+  lang: bash
+  lines: d9c123c4
+  preview: export DOCKER_REGISTRY=localhost:5001
+  form:
+    attr: paths="a2a-byo"
+    only: true
+    lead: ' '
+- paths: a2a-byo
+  block: 1
+  fingerprint: bb59fd9bec517bc6
+  lang: bash
+  lines: 64678cf7 16248514
+  preview: kubectl get harness my-first-harness -n kagent \
+  form:
+    attr: paths="a2a-byo"
+    only: true
+    lead: ' '
+- paths: a2a-byo
+  block: 3
+  fingerprint: 01ae5437a71f7a7d
+  lang: bash
+  lines: 9446df3e 2c24347f
+  preview: git clone https://github.com/kagent-dev/kagent.git
+  form:
+    attr: paths="a2a-byo"
+    only: true
+    lead: ' '
+- paths: a2a-byo
+  block: 4
+  fingerprint: 4e9cd32af012108a
+  lang: bash
+  lines: 4e9cd32a
+  preview: make build-byo-a2a DOCKER_REGISTRY=$DOCKER_REGISTRY VERSION=byo-example
+  form:
+    attr: paths="a2a-byo"
+    only: true
+    lead: ' '
+- paths: a2a-byo
+  block: 5
+  fingerprint: 02a992409aa1652b
+  lang: bash
+  lines: 58d95302 8bef5f8b c91654f9 a7563c34
+  preview: export BYO_IMAGE=$DOCKER_REGISTRY/kagent-dev/kagent/byo-a2a@$(docker buildx imag
+  form:
+    attr: paths="a2a-byo"
+    only: true
+    lead: ' '
+- paths: a2a-byo
+  block: 7
+  fingerprint: 20ba4188000a41cd
+  lang: yaml
+  lines: abbd1bdc 3920e732 a155f8c5 8c8c4228 7654f22e 221dc5be 36184fa5 4eeca7e6 b2d2be40 bdefe85f 8e41a874 cf104756 0ef2e8db a6aafb2e 796ba231 69316e5c abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="a2a-byo"
+    only: true
+    lead: ' '
+- paths: a2a-byo
+  block: 8
+  fingerprint: d351205a4c4a38b5
+  lang: yaml
+  lines: abbd1bdc 3920e732 27e84ab6 8c8c4228 a12d5c82 221dc5be 36184fa5 2eda965e cb3f91d5 3920e732 2ea034d4 8c8c4228 05b17fae 221dc5be 36184fa5 a58565b2 1402ac08 a12d5c82 1a2f1157 7654f22e abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="a2a-byo"
+    only: true
+    lead: ' '
+- paths: a2a-byo
+  block: 9
+  fingerprint: 478d2965a3f2ec9f
+  lang: bash
+  lines: 00ca0ac4 51890f10
+  preview: kubectl get agent byo-example-agent -n kagent \
+  form:
+    attr: paths="a2a-byo"
+    only: true
+    lead: ' '
+- paths: a2a-byo
+  block: 11
+  fingerprint: e23197347dfd50fe
+  lang: bash
+  lines: e2319734
+  preview: kagent agent session create --agent byo-example-agent
+  form:
+    attr: paths="a2a-byo"
+    only: true
+    lead: ' '
+- paths: a2a-byo
+  block: 13
+  fingerprint: 86d440ef600d10d1
+  lang: bash
+  lines: 86d440ef
+  preview: export SESSION_ID=$(kagent agent session create --agent byo-example-agent -o jso
+  form:
+    attr: paths="a2a-byo"
+    only: true
+    lead: ' '
+- paths: a2a-byo
+  block: 14
+  fingerprint: 0f188a76eb7c16e8
+  lang: bash
+  lines: 0f188a76
+  preview: kagent agent invoke --session $SESSION_ID --task "hello"
+  form:
+    attr: paths="a2a-byo"
+    only: true
+    lead: ' '
+- paths: a2a-byo
+  block: 16
+  fingerprint: dbc0bda1e15a0969
+  lang: bash
+  lines: dbc0bda1
+  preview: kagent agent invoke --session $SESSION_ID --task "hello again"
+  form:
+    attr: paths="a2a-byo"
+    only: true
+    lead: ' '
+- paths: a2a-byo
+  block: 19
+  fingerprint: b8c7762e1ba1453e
+  lang: bash
+  lines: 2d3e9d5e 761811d9 444aeeaa
+  preview: docker build --build-arg BUILD_PACKAGE=core/test/myagent/main.go \
+  form:
+    attr: paths="a2a-byo"
+    only: true
+    lead: ' '
+- paths: a2a-byo
+  block: 20
+  fingerprint: 3ea12442acb1303a
+  lang: bash
+  lines: 2df8c7d4 50aca08e c91654f9
+  preview: export BYO_IMAGE=$DOCKER_REGISTRY/kagent-dev/kagent/my-agent@$(docker buildx ima
+  form:
+    attr: paths="a2a-byo"
+    only: true
+    lead: ' '
+- paths: a2a-byo
+  block: 21
+  fingerprint: 77dc1876b44f6934
+  lang: bash
+  lines: fa0a5ab8 daedfb81
+  preview: kubectl patch harness byo-example -n kagent --type=merge \
+  form:
+    attr: paths="a2a-byo"
+    only: true
+    lead: ' '
+- paths: a2a-byo
+  block: 22
+  fingerprint: e23197347dfd50fe
+  lang: bash
+  lines: e2319734
+  preview: kagent agent session create --agent byo-example-agent
+  form:
+    attr: paths="a2a-byo"
+    only: true
+    lead: ' '
+- paths: a2a-byo
+  block: 23
+  fingerprint: 1b645bdf3731ea9a
+  lang: bash
+  lines: 1b645bdf
+  preview: kagent agent session delete $SESSION_ID
+  form:
+    attr: paths="a2a-byo"
+    only: true
+    lead: ' '
+- paths: a2a-byo
+  block: 24
+  fingerprint: 3dad41569869a4f3
+  lang: bash
+  lines: 142588b6 4d2af823 5c888dee
+  preview: kubectl delete agent byo-example-agent -n kagent
+  form:
+    attr: paths="a2a-byo"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 0
+    fingerprint: d9c123c4793457fd
+    lang: bash
+    lines: d9c123c4
+    preview: export DOCKER_REGISTRY=localhost:5001
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="a2a-byo" >}}
+       # The test cluster has no registry. Start the kind-registry container that
+       # `make create-kind-cluster` creates, on localhost:5001 and on the kind network,
+       # unless one is already running. Then apply the tip that follows this step, with
+       # the substrate-atelet chart version that is installed.
+       BYO_REGISTRY_CREATED=0
+       if ! docker inspect kind-registry >/dev/null 2>&1; then
+         docker run -d --restart=always -p 127.0.0.1:5001:5000 --name kind-registry registry:2
+         BYO_REGISTRY_CREATED=1
+       fi
+       docker network inspect kind | grep -q '"Name": "kind-registry"' || docker network connect kind kind-registry
+       atelet_chart=$(helm list -n ate-system -o json | jq -r '.[] | select(.name == "substrate-atelet") | .chart')
+       helm upgrade substrate-atelet \
+         oci://ghcr.io/kagent-dev/substrate/helm/substrate-atelet \
+         --version "${atelet_chart#substrate-atelet-}" \
+         --namespace ate-system --reuse-values \
+         --set 'atelet.extraArgs[0]=--localhost-registry-replacement=kind-registry:5000' \
+         --wait
+       {{< /doc-test >}}
+- after:
+    block: 1
+    fingerprint: bb59fd9bec517bc6
+    lang: bash
+    lines: 64678cf7 16248514
+    preview: kubectl get harness my-first-harness -n kagent \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="a2a-byo" >}}
+       # The Harness on this page hardcodes both values, so they must match.
+       cols=$(kubectl get harness my-first-harness -n kagent \
+         -o jsonpath='{.spec.substrate.workerPoolRef.name} {.spec.substrate.snapshotPolicy.location}')
+       echo "$cols"
+       [ "$cols" = "kagent-default s3://ate-snapshots/kagent/" ]
+       {{< /doc-test >}}
+- after:
+    block: 3
+    fingerprint: 01ae5437a71f7a7d
+    lang: bash
+    lines: 9446df3e 2c24347f
+    preview: git clone https://github.com/kagent-dev/kagent.git
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="a2a-byo" >}}
+       BYO_SRC=$PWD
+       test -f "$BYO_SRC/go/core/test/byoa2a/main.go"
+       {{< /doc-test >}}
+- after:
+    block: 5
+    fingerprint: 02a992409aa1652b
+    lang: bash
+    lines: 58d95302 8bef5f8b c91654f9 a7563c34
+    preview: export BYO_IMAGE=$DOCKER_REGISTRY/kagent-dev/kagent/byo-a2a@$(docker buildx imag
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="a2a-byo" >}}
+       grep -Eq '^localhost:5001/kagent-dev/kagent/byo-a2a@sha256:[0-9a-f]{64}$' <<<"$BYO_IMAGE"
+       {{< /doc-test >}}
+- after:
+    block: 8
+    fingerprint: d351205a4c4a38b5
+    lang: yaml
+    lines: abbd1bdc 3920e732 27e84ab6 8c8c4228 a12d5c82 221dc5be 36184fa5 2eda965e cb3f91d5 3920e732 2ea034d4 8c8c4228 05b17fae 221dc5be 36184fa5 a58565b2 1402ac08 a12d5c82 1a2f1157 7654f22e abc56510
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="a2a-byo" >}}
+       kubectl wait agent/byo-example-agent -n kagent --for=condition=Ready --timeout=900s
+       {{< /doc-test >}}
+- after:
+    block: 9
+    fingerprint: 478d2965a3f2ec9f
+    lang: bash
+    lines: 00ca0ac4 51890f10
+    preview: kubectl get agent byo-example-agent -n kagent \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="a2a-byo" >}}
+       for c in Accepted ResolvedRefs Compatible Ready; do
+         kubectl wait agent/byo-example-agent -n kagent --for=condition=$c --timeout=60s
+       done
+       {{< /doc-test >}}
+- after:
+    block: 13
+    fingerprint: 86d440ef600d10d1
+    lang: bash
+    lines: 86d440ef
+    preview: export SESSION_ID=$(kagent agent session create --agent byo-example-agent -o jso
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="a2a-byo" >}}
+       grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' <<<"$SESSION_ID"
+       {{< /doc-test >}}
+- after:
+    block: 14
+    fingerprint: 0f188a76eb7c16e8
+    lang: bash
+    lines: 0f188a76
+    preview: kagent agent invoke --session $SESSION_ID --task "hello"
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="a2a-byo" >}}
+       reply=$(kagent agent invoke --session "$SESSION_ID" --task "hello")
+       echo "$reply"
+       grep -q 'BYO agent response' <<<"$reply"
+       {{< /doc-test >}}
+- after:
+    block: 18
+    fingerprint: 05abb984227daa4d
+    lang: go
+    lines: f0ef81bb 621a72ad 84b6194a 02bb87cb 61b18e6d aeaaa648 ea474686 55c83c25 0c3e674b
+    preview: compiled, err := config.LoadAgentConfig("/config/config.json")
+  blank_before: []
+  content: |-
+    {{< doc-test paths="a2a-byo" >}}
+    # Step 1 of "Build and run your own agent" edits a copy of this file. Make the
+    # copy, with a reply that tells the two images apart.
+    mkdir -p "$BYO_SRC/go/core/test/myagent"
+    sed 's/BYO agent response/My agent response/' "$BYO_SRC/go/core/test/byoa2a/main.go" \
+      > "$BYO_SRC/go/core/test/myagent/main.go"
+    grep -q 'My agent response' "$BYO_SRC/go/core/test/myagent/main.go"
+    {{< /doc-test >}}
+- after:
+    block: 20
+    fingerprint: 3ea12442acb1303a
+    lang: bash
+    lines: 2df8c7d4 50aca08e c91654f9
+    preview: export BYO_IMAGE=$DOCKER_REGISTRY/kagent-dev/kagent/my-agent@$(docker buildx ima
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="a2a-byo" >}}
+       grep -Eq '^localhost:5001/kagent-dev/kagent/my-agent@sha256:[0-9a-f]{64}$' <<<"$BYO_IMAGE"
+       {{< /doc-test >}}
+- after:
+    block: 21
+    fingerprint: 77dc1876b44f6934
+    lang: bash
+    lines: fa0a5ab8 daedfb81
+    preview: kubectl patch harness byo-example -n kagent --type=merge \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="a2a-byo" >}}
+       [ "$(kubectl get harness byo-example -n kagent -o jsonpath='{.spec.workload.image}')" = "$BYO_IMAGE" ]
+       {{< /doc-test >}}
+- after:
+    block: 22
+    fingerprint: e23197347dfd50fe
+    lang: bash
+    lines: e2319734
+    preview: kagent agent session create --agent byo-example-agent
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="a2a-byo" >}}
+       # A new Session reaches the new image once its revision compiles.
+       ok=0
+       for i in $(seq 1 30); do
+         NEW_SESSION=$(kagent agent session create --agent byo-example-agent -o json | jq -r '.session.id')
+         reply=$(kagent agent invoke --session "$NEW_SESSION" --task "hello" || true)
+         echo "$reply"
+         if grep -q 'My agent response' <<<"$reply"; then ok=1; break; fi
+         kagent agent session delete "$NEW_SESSION"
+         sleep 20
+       done
+       [ "$ok" = 1 ]
+       # The Session from earlier keeps the example image.
+       reply=$(kagent agent invoke --session "$SESSION_ID" --task "hello again")
+       echo "$reply"
+       grep -q 'BYO agent response' <<<"$reply"
+       {{< /doc-test >}}
+- after:
+    block: 23
+    fingerprint: 1b645bdf3731ea9a
+    lang: bash
+    lines: 1b645bdf
+    preview: kagent agent session delete $SESSION_ID
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="a2a-byo" >}}
+       # Delete the other Sessions that this test created on the Agent.
+       kagent agent session list -o json \
+         | jq -r '.sessions[] | select(.agent.ref.name == "byo-example-agent") | .id' \
+         | while read -r id; do kagent agent session delete "$id"; done
+       {{< /doc-test >}}
+- after:
+    block: 24
+    fingerprint: 3dad41569869a4f3
+    lang: bash
+    lines: 142588b6 4d2af823 5c888dee
+    preview: kubectl delete agent byo-example-agent -n kagent
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="a2a-byo" >}}
+       kubectl wait --for=delete agent/byo-example-agent agenttemplate/byo-example-template \
+         harness/byo-example -n kagent --timeout=300s
+       # Remove what the hidden steps added outside the cluster.
+       cd "$BYO_SRC/.." && rm -rf "$BYO_SRC"
+       docker image rm localhost:5001/kagent-dev/kagent/my-agent:v1 >/dev/null 2>&1 || true
+       if [ "$BYO_REGISTRY_CREATED" = 1 ]; then docker rm -f kind-registry; fi
+       {{< /doc-test >}}

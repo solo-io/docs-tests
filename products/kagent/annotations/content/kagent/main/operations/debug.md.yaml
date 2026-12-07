@@ -1,0 +1,239 @@
+format: 1
+source: content/kagent/main/operations/debug.md
+blocks:
+- 58acf133be2fd2ae bash
+- 496dcdc8fa68351f console
+- fbc3fa3a7b4e95e1 bash
+- 0138b41324167932 console
+- e54ed6e9b48c1c7b bash
+- 0398de0149a214ec console
+- 0a1362b1a818cdd3 console
+- 703b6327dad19ef7 bash
+- 9b3381fbf5c53055 bash
+- e635d393059255cf console
+- 63016183d40aca29 bash
+- e9303beb6cd16ea4 console
+- 118ee89b80ca2591 yaml
+- 3bd4a619e5d66ede console
+- d56e5768d38f6905 bash
+- 2d818070544ea25d bash
+- c50645e94f3b5220 console
+- a41b9f1426cce960 bash
+- 18ad6d68017e9e42 bash
+- af16d6f234bccded bash
+- c79a1c87de7b1d53 bash
+- c9aaeafc3bed706e console
+- 3f3edfd2336d9a7e yaml
+- 1c1109a0476b3db6 bash
+- 68fb7b9c785e39e8 bash
+tags:
+- paths: debug
+  block: 0
+  fingerprint: 58acf133be2fd2ae
+  lang: bash
+  lines: 58acf133
+  preview: kubectl get agenttemplate -n kagent
+  form:
+    attr: paths="debug"
+    only: true
+    lead: ' '
+- paths: debug
+  block: 2
+  fingerprint: fbc3fa3a7b4e95e1
+  lang: bash
+  lines: fbc3fa3a
+  preview: kubectl get agent -n kagent
+  form:
+    attr: paths="debug"
+    only: true
+    lead: ' '
+- paths: debug
+  block: 10
+  fingerprint: 63016183d40aca29
+  lang: bash
+  lines: 753090af c38586a3
+  preview: kubectl get agents -n kagent \
+  form:
+    attr: paths="debug"
+    only: true
+    lead: ' '
+- paths: debug
+  block: 12
+  fingerprint: 118ee89b80ca2591
+  lang: yaml
+  lines: abbd1bdc 3920e732 2ea034d4 8c8c4228 05257cb6 221dc5be 36184fa5 a58565b2 1402ac08 05257cb6 1a2f1157 166a4284 abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="debug"
+    only: true
+    lead: ' '
+- paths: debug
+  block: 14
+  fingerprint: d56e5768d38f6905
+  lang: bash
+  lines: d56e5768
+  preview: kubectl get workerpools -n kagent
+  form:
+    attr: paths="debug"
+    only: true
+    lead: ' '
+- paths: debug
+  block: 20
+  fingerprint: c79a1c87de7b1d53
+  lang: bash
+  lines: c79a1c87
+  preview: kubectl logs -n kagent deployment/kagent-controller
+  form:
+    attr: paths="debug"
+    only: true
+    lead: ' '
+- paths: debug
+  block: 23
+  fingerprint: 1c1109a0476b3db6
+  lang: bash
+  lines: 1c1109a0
+  preview: kagent bug-report -n kagent
+  form:
+    attr: paths="debug"
+    only: true
+    lead: ' '
+- paths: debug
+  block: 24
+  fingerprint: 68fb7b9c785e39e8
+  lang: bash
+  lines: 68fb7b9c
+  preview: kubectl get workerpools,sandboxconfigs -n kagent -o yaml
+  form:
+    attr: paths="debug"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 0
+    fingerprint: 58acf133be2fd2ae
+    lang: bash
+    lines: 58acf133
+    preview: kubectl get agenttemplate -n kagent
+  blank_before: []
+  content: |-
+    {{< doc-test paths="debug" >}}
+    kubectl get agenttemplate my-first-template -n kagent
+    {{< /doc-test >}}
+- after:
+    block: 2
+    fingerprint: fbc3fa3a7b4e95e1
+    lang: bash
+    lines: fbc3fa3a
+    preview: kubectl get agent -n kagent
+  blank_before: []
+  content: |-
+    {{< doc-test paths="debug" >}}
+    ready=$(kubectl get agent my-first-agent -n kagent --no-headers | awk '{print $2}')
+    echo "READY=$ready"
+    test "$ready" = True
+    {{< /doc-test >}}
+- after:
+    block: 4
+    fingerprint: e54ed6e9b48c1c7b
+    lang: bash
+    lines: 878294d8 e695d9ac
+    preview: kubectl get agent <name> -n kagent \
+  blank_before: []
+  content: |-
+    {{< doc-test paths="debug" >}}
+    conds=$(kubectl get agent my-first-agent -n kagent -o jsonpath='{range .status.conditions[*]}{.type}{"="}{.status}{"  "}{.reason}{": "}{.message}{"\n"}{end}')
+    echo "$conds"
+    for c in Accepted ResolvedRefs Compatible Ready; do grep "^$c=True  " <<<"$conds" >/dev/null; done
+    {{< /doc-test >}}
+- after:
+    block: 8
+    fingerprint: 9b3381fbf5c53055
+    lang: bash
+    lines: 9b3381fb
+    preview: kubectl get agent <name> -n kagent -o jsonpath='{.status.warnings}'
+  blank_before: []
+  content: |-
+    {{< doc-test paths="debug" >}}
+    kubectl get agent my-first-agent -n kagent -o jsonpath='{.status.warnings}'
+    echo
+    {{< /doc-test >}}
+- after:
+    block: 10
+    fingerprint: 63016183d40aca29
+    lang: bash
+    lines: 753090af c38586a3
+    preview: kubectl get agents -n kagent \
+  blank_before: []
+  content: |-
+    {{< doc-test paths="debug" >}}
+    refs=$(kubectl get agents -n kagent -o jsonpath='{range .items[*]}{.metadata.name}{" template="}{.spec.template.ref.name}{" harness="}{.spec.harnessRef.name}{"\n"}{end}')
+    grep -x "my-first-agent template=my-first-template harness=my-first-harness" <<<"$refs" >/dev/null
+    {{< /doc-test >}}
+- after:
+    block: 12
+    fingerprint: 118ee89b80ca2591
+    lang: yaml
+    lines: abbd1bdc 3920e732 2ea034d4 8c8c4228 05257cb6 221dc5be 36184fa5 a58565b2 1402ac08 05257cb6 1a2f1157 166a4284 abc56510
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |-
+    {{< doc-test paths="debug" >}}
+    for i in $(seq 1 30); do kubectl get agent assistant -n kagent -o jsonpath='{.status.conditions[?(@.type=="Ready")].reason}' | grep -x Blocked >/dev/null && break; sleep 5; done
+    conds=$(kubectl get agent assistant -n kagent -o jsonpath='{range .status.conditions[*]}{.type}{"="}{.status}{"  "}{.reason}{": "}{.message}{"\n"}{end}')
+    echo "$conds"
+    grep "^ResolvedRefs=False  ReferenceResolutionFailed: " <<<"$conds" >/dev/null
+    grep "^Compatible=False  Blocked: blocked by ResolvedRefs" <<<"$conds" >/dev/null
+    grep "^Ready=False  Blocked: blocked by ResolvedRefs" <<<"$conds" >/dev/null
+    kubectl delete agent assistant -n kagent
+    {{< /doc-test >}}
+- after:
+    block: 14
+    fingerprint: d56e5768d38f6905
+    lang: bash
+    lines: d56e5768
+    preview: kubectl get workerpools -n kagent
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="debug" >}}
+       kubectl get workerpool kagent-default -n kagent
+       {{< /doc-test >}}
+- after:
+    block: 17
+    fingerprint: a41b9f1426cce960
+    lang: bash
+    lines: 878294d8 0ce80869
+    preview: kubectl get agent <name> -n kagent \
+  blank_before: []
+  content: |-
+    {{< doc-test paths="debug" >}}
+    desired=$(kubectl get agent my-first-agent -n kagent -o jsonpath='{.status.desiredRevision}')
+    latest=$(kubectl get agent my-first-agent -n kagent -o jsonpath='{.status.latestSuccessfulRevision}')
+    echo "desired=$desired latestSuccessful=$latest"
+    test -n "$desired"
+    test "$desired" = "$latest"
+    {{< /doc-test >}}
+- after:
+    block: 20
+    fingerprint: c79a1c87de7b1d53
+    lang: bash
+    lines: c79a1c87
+    preview: kubectl logs -n kagent deployment/kagent-controller
+  blank_before: []
+  content: |-
+    {{< doc-test paths="debug" >}}
+    test "$(kubectl logs -n kagent deployment/kagent-controller | wc -l)" -gt 0
+    {{< /doc-test >}}
+- after:
+    block: 23
+    fingerprint: 1c1109a0476b3db6
+    lang: bash
+    lines: 1c1109a0
+    preview: kagent bug-report -n kagent
+  blank_before: []
+  content: |-
+    {{< doc-test paths="debug" >}}
+    report=$(ls -d kagent-bug-report-*/ | tail -n 1)
+    ls "$report"
+    grep "name: my-first-agent" "$report/agent.yaml" >/dev/null
+    rm -rf kagent-bug-report-*
+    {{< /doc-test >}}

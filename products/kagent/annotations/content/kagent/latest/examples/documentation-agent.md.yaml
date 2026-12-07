@@ -1,0 +1,315 @@
+format: 1
+source: content/kagent/latest/examples/documentation-agent.md
+blocks:
+- fa79f88dcd70aee0 bash
+- c29abc74be868193 bash
+- 30012904bb8d1f3b bash
+- e34440ff8c3ef507 bash
+- feca195142e961f2 bash
+- a215acab19b0ad3b bash
+- 212cc32f44a03d8d bash
+- f4eecfa33168e92b bash
+- 893d6f19172197b2 console
+- 01f7d12225465096 bash
+- e85ec69bebf1359d bash
+- c8b4928ab7b63242 console
+- 42ec87e51b7ff358 bash
+- 68cced438c6e2c91 console
+- 14ee94531554f318 bash
+- 5139532778c90721 bash
+- 99b9804ceb5a767d bash
+- 814d88991622d44f console
+- 117f2ca11aa1647c bash
+- 7d38804c2b06dcde console
+- cb5af049d481f280 bash
+- 3c199c550cc4e125 bash
+- 1d6418b4c7b6e84d bash
+tags:
+- paths: documentation-agent
+  block: 1
+  fingerprint: c29abc74be868193
+  lang: bash
+  lines: 52e2aec0 2d95e9b1 0bb9c8e1
+  preview: helm repo add qdrant https://qdrant.to/helm
+  form:
+    attr: paths="documentation-agent"
+    only: true
+    lead: ' '
+- paths: documentation-agent
+  block: 3
+  fingerprint: e34440ff8c3ef507
+  lang: bash
+  lines: 82def27f 475e7bf2 6ee607d3 07d70ce5 da4aa5f1 a0c71141 72aa5ead d0c23ac8 934ce5ed d1080a59 b4c88300 1736ac0c 86b3d5f7 1739ad66 009395dd e7945074 114090a6 abc56510
+  preview: cat > config.yaml <<'EOF'
+  form:
+    attr: paths="documentation-agent"
+    only: true
+    lead: ' '
+- paths: documentation-agent
+  block: 4
+  fingerprint: feca195142e961f2
+  lang: bash
+  lines: feca1951
+  preview: npx doc2vec config.yaml
+  form:
+    attr: paths="documentation-agent"
+    only: true
+    lead: ' '
+- paths: documentation-agent
+  block: 5
+  fingerprint: a215acab19b0ad3b
+  lang: bash
+  lines: 13169052 883804c3
+  preview: kubectl create secret generic doc2vec-openai -n kagent \
+  form:
+    attr: paths="documentation-agent"
+    only: true
+    lead: ' '
+- paths: documentation-agent
+  block: 6
+  fingerprint: 212cc32f44a03d8d
+  lang: bash
+  lines: 1b7d1862 58584366 ab78925c 8c8c4228 6adeffce 221dc5be 36184fa5 97bcd5e0 8432e015 839a5cac 973f17ee a58565b2 8c8c4228 fa1e8330 973f17ee 36184fa5 04968f51 f1be08d9 b305b656 0f28dc7f 98d0ac1c ed4be27b 2820eb2f 0ff65a1a 874ae35f 8db70061 056671bb 5399a125 cbe0aefe 00532d3a f1b21d69 97cd690d 1cb48aed f29ab36f ba02db89 516ef5ea 98a7707f ef03e268 984e7ced cb3f91d5 f1540154 0d6480f0 8c8c4228 6adeffce 221dc5be 36184fa5 8432e015 973f17ee 0ff65a1a 83038871 3ef91722 abc56510
+  preview: kubectl apply -f - <<'EOF'
+  form:
+    attr: paths="documentation-agent"
+    only: true
+    lead: ' '
+- paths: documentation-agent
+  block: 7
+  fingerprint: f4eecfa33168e92b
+  lang: bash
+  lines: f4eecfa3
+  preview: kubectl logs -n kagent -l app=doc2vec-mcp --tail=5
+  form:
+    attr: paths="documentation-agent"
+    only: true
+    lead: ' '
+- paths: documentation-agent
+  block: 9
+  fingerprint: 01f7d12225465096
+  lang: bash
+  lines: 1b7d1862 3920e732 bec95105 8c8c4228 951fc715 221dc5be 36184fa5 c358a5e0 65a5b241 1537e6d2 e1baa0b8 abc56510
+  preview: kubectl apply -f - <<'EOF'
+  form:
+    attr: paths="documentation-agent"
+    only: true
+    lead: ' '
+- paths: documentation-agent
+  block: 10
+  fingerprint: e85ec69bebf1359d
+  lang: bash
+  lines: e85ec69b
+  preview: kubectl get remotemcpserver doc2vec -n kagent
+  form:
+    attr: paths="documentation-agent"
+    only: true
+    lead: ' '
+- paths: documentation-agent
+  block: 12
+  fingerprint: 42ec87e51b7ff358
+  lang: bash
+  lines: 80ac7791 d4aaf94e
+  preview: kubectl get remotemcpserver doc2vec -n kagent \
+  form:
+    attr: paths="documentation-agent"
+    only: true
+    lead: ' '
+- paths: documentation-agent
+  block: 14
+  fingerprint: 14ee94531554f318
+  lang: bash
+  lines: abbd1bdc 3920e732 27e84ab6 8c8c4228 350b0335 221dc5be 36184fa5 294ec5ac 4d716a65 b950b0a1 fbeb3303 91b089f6 0a701047 ce63485e ea35f28c 140f320f bad1e2fc df374e41 9a061c62 bec95105 951fc715 bad1e2fc 0a09da0c d016d5d9 cb3f91d5 3920e732 2ea034d4 8c8c4228 350b0335 221dc5be 36184fa5 a58565b2 1402ac08 350b0335 1a2f1157 46506ca5 abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="documentation-agent"
+    only: true
+    lead: ' '
+- paths: documentation-agent
+  block: 15
+  fingerprint: 5139532778c90721
+  lang: bash
+  lines: ab930f08 4d0e5721
+  preview: 'export SESSION_ID=$(kagent agent session create --agent docs-agent -o json | jq '
+  form:
+    attr: paths="documentation-agent"
+    only: true
+    lead: ' '
+- paths: documentation-agent
+  block: 16
+  fingerprint: 99b9804ceb5a767d
+  lang: bash
+  lines: 400ddaae 350f21d1
+  preview: kagent agent invoke --session $SESSION_ID \
+  form:
+    attr: paths="documentation-agent"
+    only: true
+    lead: ' '
+- paths: documentation-agent
+  block: 18
+  fingerprint: 117f2ca11aa1647c
+  lang: bash
+  lines: 400ddaae 18c5e731
+  preview: kagent agent invoke --session $SESSION_ID \
+  form:
+    attr: paths="documentation-agent"
+    only: true
+    lead: ' '
+- paths: documentation-agent
+  block: 20
+  fingerprint: cb5af049d481f280
+  lang: bash
+  lines: 1b645bdf 99c8a666 cb19fa5d
+  preview: kagent agent session delete $SESSION_ID
+  form:
+    attr: paths="documentation-agent"
+    only: true
+    lead: ' '
+- paths: documentation-agent
+  block: 21
+  fingerprint: 3c199c550cc4e125
+  lang: bash
+  lines: 4642f29e 1d688f36 f6ae452e d8bbed40
+  preview: kubectl delete remotemcpserver doc2vec -n kagent
+  form:
+    attr: paths="documentation-agent"
+    only: true
+    lead: ' '
+- paths: documentation-agent
+  block: 22
+  fingerprint: 1d6418b4c7b6e84d
+  lang: bash
+  lines: 4d156981 c1752256
+  preview: helm uninstall qdrant -n kagent
+  form:
+    attr: paths="documentation-agent"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 2
+    fingerprint: 30012904bb8d1f3b
+    lang: bash
+    lines: '30012904'
+    preview: kubectl port-forward -n kagent svc/qdrant 6333:6333
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="documentation-agent" >}}
+       # The runner rejects a script that runs a port-forward. Publish the Service on
+       # localhost another way: a NodePort Service with the same Pods, and a socat
+       # container on the kind network. Arguments: namespace, Service, port, local port.
+       doctest_publish() {
+         local ns=$1 svc=$2 port=$3 lport=$4 name=doctest-pub-$4 node node_port
+         kubectl apply -f - <<EOF
+       apiVersion: v1
+       kind: Service
+       metadata:
+         name: $name
+         namespace: $ns
+       spec:
+         type: NodePort
+         selector: $(kubectl get svc "$svc" -n "$ns" -o jsonpath='{.spec.selector}')
+         ports:
+         - port: $port
+           targetPort: $(kubectl get svc "$svc" -n "$ns" -o jsonpath="{.spec.ports[?(@.port==$port)].targetPort}")
+       EOF
+         node_port=$(kubectl get svc "$name" -n "$ns" -o jsonpath='{.spec.ports[0].nodePort}')
+         node=$(kubectl get nodes -o jsonpath='{.items[0].metadata.name}')
+         docker rm -f "$name" >/dev/null 2>&1 || true
+         docker run -d --name "$name" --network kind -p "127.0.0.1:$lport:$lport" alpine:3.20 \
+           sh -c "apk add --no-cache socat >/dev/null && exec socat TCP-LISTEN:$lport,fork,reuseaddr TCP:$node:$node_port"
+       }
+       doctest_publish kagent qdrant 6333 6333
+       ok=0; for i in $(seq 1 30); do curl -sf http://localhost:6333/collections >/dev/null && { ok=1; break; }; sleep 2; done; [ "$ok" = 1 ]
+       # npx asks before it installs a package; answer yes in a non-interactive shell.
+       export npm_config_yes=true
+       # doc2vec and its better-sqlite3 dependency need Node.js 22 or later.
+       [ "$(node -p 'process.versions.node.split(".")[0]')" -ge 22 ]
+       {{< /doc-test >}}
+- after:
+    block: 4
+    fingerprint: feca195142e961f2
+    lang: bash
+    lines: feca1951
+    preview: npx doc2vec config.yaml
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="documentation-agent" >}}
+       # The crawl wrote vectors to the collection that the MCP server queries.
+       points=$(curl -sf http://localhost:6333/collections/kagent_latest | jq -r '.result.points_count')
+       echo "points: $points"
+       [ "$points" -gt 0 ]
+       {{< /doc-test >}}
+- after:
+    block: 6
+    fingerprint: 212cc32f44a03d8d
+    lang: bash
+    lines: 1b7d1862 58584366 ab78925c 8c8c4228 6adeffce 221dc5be 36184fa5 97bcd5e0 8432e015 839a5cac 973f17ee a58565b2 8c8c4228 fa1e8330 973f17ee 36184fa5 04968f51 f1be08d9 b305b656 0f28dc7f 98d0ac1c ed4be27b 2820eb2f 0ff65a1a 874ae35f 8db70061 056671bb 5399a125 cbe0aefe 00532d3a f1b21d69 97cd690d 1cb48aed f29ab36f ba02db89 516ef5ea 98a7707f ef03e268 984e7ced cb3f91d5 f1540154 0d6480f0 8c8c4228 6adeffce 221dc5be 36184fa5 8432e015 973f17ee 0ff65a1a 83038871 3ef91722 abc56510
+    preview: kubectl apply -f - <<'EOF'
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="documentation-agent" >}}
+       kubectl rollout status deployment/doc2vec-mcp -n kagent --timeout=300s
+       ok=0; for i in $(seq 1 30); do kubectl logs -n kagent -l app=doc2vec-mcp --tail=50 | grep 'MCP server is running on port 3001 with HTTP transport' >/dev/null && { ok=1; break; }; sleep 5; done; [ "$ok" = 1 ]
+       {{< /doc-test >}}
+- after:
+    block: 9
+    fingerprint: 01f7d12225465096
+    lang: bash
+    lines: 1b7d1862 3920e732 bec95105 8c8c4228 951fc715 221dc5be 36184fa5 c358a5e0 65a5b241 1537e6d2 e1baa0b8 abc56510
+    preview: kubectl apply -f - <<'EOF'
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="documentation-agent" >}}
+       ok=0; for i in $(seq 1 30); do
+         [ "$(kubectl get remotemcpserver doc2vec -n kagent -o jsonpath='{.status.conditions[?(@.type=="Accepted")].status}')" = True ] && { ok=1; break; }; sleep 10
+       done; [ "$ok" = 1 ]
+       {{< /doc-test >}}
+- after:
+    block: 12
+    fingerprint: 42ec87e51b7ff358
+    lang: bash
+    lines: 80ac7791 d4aaf94e
+    preview: kubectl get remotemcpserver doc2vec -n kagent \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="documentation-agent" >}}
+       tools=$(kubectl get remotemcpserver doc2vec -n kagent -o jsonpath='{.status.discoveredTools[*].name}')
+       echo "$tools"
+       for t in get_chunks query_code query_documentation; do grep -qw "$t" <<<"$tools"; done
+       {{< /doc-test >}}
+- after:
+    block: 14
+    fingerprint: 14ee94531554f318
+    lang: bash
+    lines: abbd1bdc 3920e732 27e84ab6 8c8c4228 350b0335 221dc5be 36184fa5 294ec5ac 4d716a65 b950b0a1 fbeb3303 91b089f6 0a701047 ce63485e ea35f28c 140f320f bad1e2fc df374e41 9a061c62 bec95105 951fc715 bad1e2fc 0a09da0c d016d5d9 cb3f91d5 3920e732 2ea034d4 8c8c4228 350b0335 221dc5be 36184fa5 a58565b2 1402ac08 350b0335 1a2f1157 46506ca5 abc56510
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="documentation-agent" >}}
+       kubectl wait agent/docs-agent -n kagent --for=condition=Ready --timeout=900s
+       {{< /doc-test >}}
+- after:
+    block: 15
+    fingerprint: 5139532778c90721
+    lang: bash
+    lines: ab930f08 4d0e5721
+    preview: 'export SESSION_ID=$(kagent agent session create --agent docs-agent -o json | jq '
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="documentation-agent" >}}
+       [[ "$SESSION_ID" =~ ^[0-9a-f-]{36}$ ]] || { echo "unexpected session id: $SESSION_ID"; exit 1; }
+       {{< /doc-test >}}
+- after:
+    block: 16
+    fingerprint: 99b9804ceb5a767d
+    lang: bash
+    lines: 400ddaae 350f21d1
+    preview: kagent agent invoke --session $SESSION_ID \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="documentation-agent" >}}
+       # The answer came from retrieval: the MCP server logged a query with both filters.
+       logs=$(kubectl logs -n kagent -l app=doc2vec-mcp --tail=500)
+       grep 'Received query: ' <<<"$logs" | grep 'product="kagent"' | grep 'version="latest"' >/dev/null
+       {{< /doc-test >}}

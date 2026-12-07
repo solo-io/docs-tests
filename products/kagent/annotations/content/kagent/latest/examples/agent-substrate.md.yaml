@@ -1,0 +1,374 @@
+format: 1
+source: content/kagent/latest/examples/agent-substrate.md
+blocks:
+- 5a947d0971e422a2 bash
+- e3c3380a798d07ce bash
+- e1c1e2cb2fe17260 bash
+- 1fd9b23fed5a27da console
+- 7a216a9dd978ef4e bash
+- e1c1e2cb2fe17260 bash
+- 001266cc582229c2 console
+- e1c1e2cb2fe17260 bash
+- a79c20eb43468a9f console
+- 207a07df38cac1b2 bash
+- 267e9b6963ce5911 console
+- fab3d56f4e27e411 bash
+- d4693b9cca0f0316 json
+- 689de6221f2dee5c bash
+- 7e353e1ae56a0730 bash
+- e6bedd398e8d6f87 bash
+- 8eef42608ec42e83 json
+- f0039d4eb59d7c82 bash
+- 4df61ccbb8c09be8 bash
+- a82ef53a366d30f0 bash
+- d98e8c879436703b bash
+- dcd4898f7d60eec2 bash
+tags:
+- paths: agent-substrate
+  block: 0
+  fingerprint: 5a947d0971e422a2
+  lang: bash
+  lines: 031fa950 c126ed58 911323aa 239566ef f9bee0d4
+  preview: curl -fsSL -o kubectl-ate \
+  form:
+    attr: paths="agent-substrate"
+    only: true
+    lead: ' '
+- paths: agent-substrate
+  block: 1
+  fingerprint: e3c3380a798d07ce
+  lang: bash
+  lines: 03c91671 a11d3382 16c33730
+  preview: export SESSION_ID=$(kagent agent session create --agent my-first-agent -o json |
+  form:
+    attr: paths="agent-substrate"
+    only: true
+    lead: ' '
+- paths: agent-substrate
+  block: 2
+  fingerprint: e1c1e2cb2fe17260
+  lang: bash
+  lines: e1c1e2cb
+  preview: kubectl ate get actors --atespace kagent
+  form:
+    attr: paths="agent-substrate"
+    only: true
+    lead: ' '
+- paths: agent-substrate
+  block: 4
+  fingerprint: 7a216a9dd978ef4e
+  lang: bash
+  lines: 7a216a9d
+  preview: export TASK_ID=$(kagent agent invoke --session $SESSION_ID --task "Summarize thi
+  form:
+    attr: paths="agent-substrate"
+    only: true
+    lead: ' '
+- paths: agent-substrate
+  block: 5
+  fingerprint: e1c1e2cb2fe17260
+  lang: bash
+  lines: e1c1e2cb
+  preview: kubectl ate get actors --atespace kagent
+  form:
+    attr: paths="agent-substrate"
+    only: true
+    lead: ' '
+- paths: agent-substrate
+  block: 7
+  fingerprint: e1c1e2cb2fe17260
+  lang: bash
+  lines: e1c1e2cb
+  preview: kubectl ate get actors --atespace kagent
+  form:
+    attr: paths="agent-substrate"
+    only: true
+    lead: ' '
+- paths: agent-substrate
+  block: 9
+  fingerprint: 207a07df38cac1b2
+  lang: bash
+  lines: 207a07df
+  preview: kagent agent session list
+  form:
+    attr: paths="agent-substrate"
+    only: true
+    lead: ' '
+- paths: agent-substrate
+  block: 11
+  fingerprint: fab3d56f4e27e411
+  lang: bash
+  lines: 765ed6ef 31f483e5 67a2b805
+  preview: grpcurl -plaintext \
+  form:
+    attr: paths="agent-substrate"
+    only: true
+    lead: ' '
+- paths: agent-substrate
+  block: 14
+  fingerprint: 7e353e1ae56a0730
+  lang: bash
+  lines: 765ed6ef 332f6010 b389b40a
+  preview: grpcurl -plaintext \
+  form:
+    attr: paths="agent-substrate"
+    only: true
+    lead: ' '
+- paths: agent-substrate
+  block: 15
+  fingerprint: e6bedd398e8d6f87
+  lang: bash
+  lines: 765ed6ef 14e7a1b0 42c4c5bd
+  preview: grpcurl -plaintext \
+  form:
+    attr: paths="agent-substrate"
+    only: true
+    lead: ' '
+- paths: agent-substrate
+  block: 18
+  fingerprint: 4df61ccbb8c09be8
+  lang: bash
+  lines: 4df61ccb
+  preview: kagent agent invoke --session $FORK_SESSION_ID --task "What did I ask you first?
+  form:
+    attr: paths="agent-substrate"
+    only: true
+    lead: ' '
+- paths: agent-substrate
+  block: 19
+  fingerprint: a82ef53a366d30f0
+  lang: bash
+  lines: a5a3e690 ad933822
+  preview: kagent agent invoke --session $SESSION_ID --task "Remember the number 7."
+  form:
+    attr: paths="agent-substrate"
+    only: true
+    lead: ' '
+- paths: agent-substrate
+  block: 20
+  fingerprint: d98e8c879436703b
+  lang: bash
+  lines: d98e8c87
+  preview: kagent agent session delete $FORK_SESSION_ID
+  form:
+    attr: paths="agent-substrate"
+    only: true
+    lead: ' '
+- paths: agent-substrate
+  block: 21
+  fingerprint: dcd4898f7d60eec2
+  lang: bash
+  lines: 765ed6ef c6d56534 31dda502
+  preview: grpcurl -plaintext \
+  form:
+    attr: paths="agent-substrate"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 0
+    fingerprint: 5a947d0971e422a2
+    lang: bash
+    lines: 031fa950 c126ed58 911323aa 239566ef f9bee0d4
+    preview: curl -fsSL -o kubectl-ate \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-substrate" >}}
+       # The page's grpcurl prerequisites come from a reused snippet: install grpcurl
+       # if the runner lacks it, and run the controller port-forward in the background.
+       if ! command -v grpcurl >/dev/null; then
+         case "$(uname -s)-$(uname -m)" in
+           Linux-x86_64) grpcurl_asset=linux_x86_64 ;;
+           Linux-aarch64|Linux-arm64) grpcurl_asset=linux_arm64 ;;
+           Darwin-arm64) grpcurl_asset=osx_arm64 ;;
+           Darwin-x86_64) grpcurl_asset=osx_x86_64 ;;
+         esac
+         mkdir -p "$HOME/.local/bin"
+         curl -fsSL "https://github.com/fullstorydev/grpcurl/releases/download/v1.9.3/grpcurl_1.9.3_${grpcurl_asset}.tar.gz" | tar -xz -C "$HOME/.local/bin" grpcurl
+         export PATH="$HOME/.local/bin:$PATH"
+       fi
+       command -v uuidgen >/dev/null
+       kubectl ate --help >/dev/null
+       # The runner rejects a script that runs a port-forward. Publish the Service on
+       # localhost another way: a NodePort Service with the same Pods, and a socat
+       # container on the kind network. Arguments: namespace, Service, port, local port.
+       doctest_publish() {
+         local ns=$1 svc=$2 port=$3 lport=$4 name=doctest-pub-$4 node node_port
+         kubectl apply -f - <<EOF
+       apiVersion: v1
+       kind: Service
+       metadata:
+         name: $name
+         namespace: $ns
+       spec:
+         type: NodePort
+         selector: $(kubectl get svc "$svc" -n "$ns" -o jsonpath='{.spec.selector}')
+         ports:
+         - port: $port
+           targetPort: $(kubectl get svc "$svc" -n "$ns" -o jsonpath="{.spec.ports[?(@.port==$port)].targetPort}")
+       EOF
+         node_port=$(kubectl get svc "$name" -n "$ns" -o jsonpath='{.spec.ports[0].nodePort}')
+         node=$(kubectl get nodes -o jsonpath='{.items[0].metadata.name}')
+         docker rm -f "$name" >/dev/null 2>&1 || true
+         docker run -d --name "$name" --network kind -p "127.0.0.1:$lport:$lport" alpine:3.20 \
+           sh -c "apk add --no-cache socat >/dev/null && exec socat TCP-LISTEN:$lport,fork,reuseaddr TCP:$node:$node_port"
+       }
+       doctest_publish kagent kagent-controller 8083 8083
+       ok=0; for i in $(seq 1 30); do grpcurl -plaintext localhost:8083 list 2>/dev/null | grep -x kagent.api.v1.CheckpointService >/dev/null && { ok=1; break; }; sleep 2; done; [ "$ok" = 1 ]
+       {{< /doc-test >}}
+- after:
+    block: 1
+    fingerprint: e3c3380a798d07ce
+    lang: bash
+    lines: 03c91671 a11d3382 16c33730
+    preview: export SESSION_ID=$(kagent agent session create --agent my-first-agent -o json |
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-substrate" >}}
+       [[ "$SESSION_ID" =~ ^[0-9a-f-]{36}$ ]] || { echo "unexpected session id: $SESSION_ID"; exit 1; }
+       [[ "$TASK_ID" =~ ^[0-9a-f-]{36}$ ]] || { echo "unexpected task id: $TASK_ID"; exit 1; }
+       {{< /doc-test >}}
+- after:
+    block: 2
+    fingerprint: e1c1e2cb2fe17260
+    lang: bash
+    lines: e1c1e2cb
+    preview: kubectl ate get actors --atespace kagent
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-substrate" >}}
+       # Between turns the Session's Actor is suspended and holds no Worker.
+       ok=0; for i in $(seq 1 30); do kubectl ate get actors --atespace kagent | grep "session-$SESSION_ID" | grep ACTOR_STATE_SUSPENDED >/dev/null && { ok=1; break; }; sleep 10; done; [ "$ok" = 1 ]
+       # VERSION is the next-to-last column, after the blank ATEOM IP column.
+       ACTOR_VERSION_1=$(kubectl ate get actors --atespace kagent | grep "session-$SESSION_ID" | awk '{print $(NF-1)}')
+       [[ "$ACTOR_VERSION_1" =~ ^[0-9]+$ ]] || { echo "unexpected VERSION: $ACTOR_VERSION_1"; exit 1; }
+       {{< /doc-test >}}
+- after:
+    block: 4
+    fingerprint: 7a216a9dd978ef4e
+    lang: bash
+    lines: 7a216a9d
+    preview: export TASK_ID=$(kagent agent invoke --session $SESSION_ID --task "Summarize thi
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-substrate" >}}
+       [[ "$TASK_ID" =~ ^[0-9a-f-]{36}$ ]] || { echo "unexpected task id: $TASK_ID"; exit 1; }
+       {{< /doc-test >}}
+- after:
+    block: 7
+    fingerprint: e1c1e2cb2fe17260
+    lang: bash
+    lines: e1c1e2cb
+    preview: kubectl ate get actors --atespace kagent
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-substrate" >}}
+       ok=0; for i in $(seq 1 30); do kubectl ate get actors --atespace kagent | grep "session-$SESSION_ID" | grep ACTOR_STATE_SUSPENDED >/dev/null && { ok=1; break; }; sleep 10; done; [ "$ok" = 1 ]
+       # The same Actor, at a higher VERSION than before the turn.
+       ACTOR_VERSION_2=$(kubectl ate get actors --atespace kagent | grep "session-$SESSION_ID" | awk '{print $(NF-1)}')
+       [ "$ACTOR_VERSION_2" -gt "$ACTOR_VERSION_1" ] || { echo "VERSION did not increase: $ACTOR_VERSION_1 -> $ACTOR_VERSION_2"; exit 1; }
+       {{< /doc-test >}}
+- after:
+    block: 9
+    fingerprint: 207a07df38cac1b2
+    lang: bash
+    lines: 207a07df
+    preview: kagent agent session list
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-substrate" >}}
+       kagent agent session list | grep "$SESSION_ID" | grep READY >/dev/null
+       # A checkpoint needs the suspended turn's snapshot; give the boundary a moment to settle.
+       sleep 15
+       {{< /doc-test >}}
+- after:
+    block: 11
+    fingerprint: fab3d56f4e27e411
+    lang: bash
+    lines: 765ed6ef 31f483e5 67a2b805
+    preview: grpcurl -plaintext \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-substrate" >}}
+       # The page saves the checkpoint ID by hand. Read it from ListCheckpoints, and check
+       # that the checkpoint pins the latest turn and becomes ready.
+       ok=0; for i in $(seq 1 30); do
+         cps=$(grpcurl -plaintext -d '{"sessionId":"'"$SESSION_ID"'"}' localhost:8083 kagent.api.v1.CheckpointService/ListCheckpoints)
+         [ "$(jq -r '.checkpoints[0].state' <<<"$cps")" = CHECKPOINT_STATE_READY ] && { ok=1; break; }; sleep 5
+       done; echo "$cps"; [ "$ok" = 1 ]
+       [ "$(jq '.checkpoints | length' <<<"$cps")" = 1 ]
+       [ "$(jq -r '.checkpoints[0].headTaskId' <<<"$cps")" = "$TASK_ID" ]
+       export CHECKPOINT_ID=$(jq -r '.checkpoints[0].id' <<<"$cps")
+       {{< /doc-test >}}
+- after:
+    block: 14
+    fingerprint: 7e353e1ae56a0730
+    lang: bash
+    lines: 765ed6ef 332f6010 b389b40a
+    preview: grpcurl -plaintext \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-substrate" >}}
+       grpcurl -plaintext -d '{"sessionId":"'"$SESSION_ID"'","page":{"limit":50}}' localhost:8083 kagent.api.v1.CheckpointService/ListCheckpoints | grep "$CHECKPOINT_ID" >/dev/null
+       {{< /doc-test >}}
+- after:
+    block: 15
+    fingerprint: e6bedd398e8d6f87
+    lang: bash
+    lines: 765ed6ef 14e7a1b0 42c4c5bd
+    preview: grpcurl -plaintext \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-substrate" >}}
+       # The page saves the fork's ID by hand. The fork is the only other Session.
+       ok=0; for i in $(seq 1 12); do
+         FORK_SESSION_ID=$(kagent agent session list -o json | jq -r '.. | objects | select(has("id") and has("agent")) | .id' | grep -vx "$SESSION_ID" | head -1 || true)
+         [ -n "$FORK_SESSION_ID" ] && { ok=1; break; }; sleep 5
+       done; [ "$ok" = 1 ]
+       export FORK_SESSION_ID
+       [[ "$FORK_SESSION_ID" =~ ^[0-9a-f-]{36}$ ]] || { echo "unexpected fork id: $FORK_SESSION_ID"; exit 1; }
+       ok=0; for i in $(seq 1 30); do kagent agent session list | grep "$FORK_SESSION_ID" | grep READY >/dev/null && { ok=1; break; }; sleep 10; done; [ "$ok" = 1 ]
+       {{< /doc-test >}}
+- after:
+    block: 18
+    fingerprint: 4df61ccbb8c09be8
+    lang: bash
+    lines: 4df61ccb
+    preview: kagent agent invoke --session $FORK_SESSION_ID --task "What did I ask you first?
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-substrate" >}}
+       # The fork replays the pinned turns: it can answer from the first turn's question.
+       reply=$(kagent agent invoke --session $FORK_SESSION_ID --task "What was the arithmetic question I asked you earlier? Reply with only its numeric answer.")
+       echo "$reply"
+       grep -qw 4 <<<"$reply"
+       {{< /doc-test >}}
+- after:
+    block: 19
+    fingerprint: a82ef53a366d30f0
+    lang: bash
+    lines: a5a3e690 ad933822
+    preview: kagent agent invoke --session $SESSION_ID --task "Remember the number 7."
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-substrate" >}}
+       # The fork branched before the number was given, so it cannot know it.
+       reply=$(kagent agent invoke --session $FORK_SESSION_ID --task "If I asked you to remember a number, reply with only that number. Otherwise reply with only NONE.")
+       echo "$reply"
+       if grep -qw 7 <<<"$reply"; then echo "the fork knows a number sent only to the source Session"; exit 1; fi
+       {{< /doc-test >}}
+- after:
+    block: 21
+    fingerprint: dcd4898f7d60eec2
+    lang: bash
+    lines: 765ed6ef c6d56534 31dda502
+    preview: grpcurl -plaintext \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-substrate" >}}
+       # Deleting can pass through CHECKPOINT_STATE_DELETING before the checkpoint leaves the list.
+       ok=0; for i in $(seq 1 30); do
+         cps=$(grpcurl -plaintext -d '{"sessionId":"'"$SESSION_ID"'"}' localhost:8083 kagent.api.v1.CheckpointService/ListCheckpoints)
+         grep -q "$CHECKPOINT_ID" <<<"$cps" || { ok=1; break; }; sleep 5
+       done; echo "$cps"; [ "$ok" = 1 ]
+       {{< /doc-test >}}

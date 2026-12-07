@@ -1,0 +1,205 @@
+format: 1
+source: content/kagent/latest/get-started/your-first-mcp-tool.md
+blocks:
+- 30af3ce216929936 bash
+- d1db1bad62b9c250 console
+- 30e843760716dad8 bash
+- e3f195c14a895e86 yaml
+- a5455e43f998d487 bash
+- ee3f1f39bac0a565 console
+- ede07845bc8520f6 bash
+- 79799bdaabe5e9f0 console
+- d3811167c72934e0 bash
+- 62b25f8a67eb4c54 bash
+- f6360d1c0ea7e9f8 yaml
+- 9ced94e287e50081 yaml
+- 722faf2f810f2611 bash
+tags:
+- paths: your-first-mcp-tool
+  block: 0
+  fingerprint: 30af3ce216929936
+  lang: bash
+  lines: 30af3ce2
+  preview: kubectl get remotemcpserver -n kagent
+  form:
+    attr: paths="your-first-mcp-tool"
+    only: true
+    lead: ' '
+- paths: your-first-mcp-tool
+  block: 2
+  fingerprint: 30e843760716dad8
+  lang: bash
+  lines: a50ec3a8 e66392e5
+  preview: kubectl get remotemcpserver kagent-tool-server -n kagent \
+  form:
+    attr: paths="your-first-mcp-tool"
+    only: true
+    lead: ' '
+- paths: your-first-mcp-tool
+  block: 3
+  fingerprint: e3f195c14a895e86
+  lang: yaml
+  lines: abbd1bdc 3920e732 27e84ab6 8c8c4228 9058ea74 221dc5be 36184fa5 ce120193 4d716a65 b950b0a1 87e0812a 71932ffa 4a421da7 da3be732 bad1e2fc df374e41 9a061c62 bec95105 807d7388 bad1e2fc e1f4583c dff370c1 abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="your-first-mcp-tool"
+    only: true
+    lead: ' '
+- paths: your-first-mcp-tool
+  block: 4
+  fingerprint: a5455e43f998d487
+  lang: bash
+  lines: 36b58a52 5e390f20
+  preview: kubectl get agent my-first-agent -n kagent \
+  form:
+    attr: paths="your-first-mcp-tool"
+    only: true
+    lead: ' '
+- paths: your-first-mcp-tool
+  block: 6
+  fingerprint: ede07845bc8520f6
+  lang: bash
+  lines: a2a72ebe 48b38a78
+  preview: export TOOL_SESSION_ID=$(kagent agent session create --agent my-first-agent -o j
+  form:
+    attr: paths="your-first-mcp-tool"
+    only: true
+    lead: ' '
+- paths: your-first-mcp-tool
+  block: 8
+  fingerprint: d3811167c72934e0
+  lang: bash
+  lines: d3811167
+  preview: kagent agent invoke --session $TOOL_SESSION_ID --task "Which pods are running in
+  form:
+    attr: paths="your-first-mcp-tool"
+    only: true
+    lead: ' '
+- paths: your-first-mcp-tool
+  block: 9
+  fingerprint: 62b25f8a67eb4c54
+  lang: bash
+  lines: 62b25f8a
+  preview: 'kagent agent invoke --session $TOOL_SESSION_ID --task "Show me the last few log '
+  form:
+    attr: paths="your-first-mcp-tool"
+    only: true
+    lead: ' '
+- paths: your-first-mcp-tool
+  block: 10
+  fingerprint: f6360d1c0ea7e9f8
+  lang: yaml
+  lines: abbd1bdc 3920e732 bec95105 8c8c4228 dc863346 221dc5be 36184fa5 cbc879bd 8e1b54d7 65a5b241 e1baa0b8 abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="your-first-mcp-tool"
+    only: true
+    lead: ' '
+- paths: your-first-mcp-tool
+  block: 12
+  fingerprint: 722faf2f810f2611
+  lang: bash
+  lines: 722faf2f
+  preview: kubectl delete remotemcpserver my-mcp-server -n kagent
+  form:
+    attr: paths="your-first-mcp-tool"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 0
+    fingerprint: 30af3ce216929936
+    lang: bash
+    lines: 30af3ce2
+    preview: kubectl get remotemcpserver -n kagent
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="your-first-mcp-tool" >}}
+       kubectl wait remotemcpserver/kagent-tool-server -n kagent --for=condition=Accepted --timeout=300s
+       {{< /doc-test >}}
+- after:
+    block: 2
+    fingerprint: 30e843760716dad8
+    lang: bash
+    lines: a50ec3a8 e66392e5
+    preview: kubectl get remotemcpserver kagent-tool-server -n kagent \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="your-first-mcp-tool" >}}
+       for i in $(seq 1 30); do TOOLS=" $(kubectl get remotemcpserver kagent-tool-server -n kagent -o jsonpath='{.status.discoveredTools[*].name}') "; [[ "$TOOLS" == *" k8s_get_pod_logs "* ]] && break; sleep 10; done
+       TOOLS=" $(kubectl get remotemcpserver kagent-tool-server -n kagent -o jsonpath='{.status.discoveredTools[*].name}') "
+       [[ "$TOOLS" == *" k8s_get_resources "* ]]
+       [[ "$TOOLS" == *" k8s_get_pod_logs "* ]]
+       OLD_REV=$(kubectl get agent my-first-agent -n kagent -o jsonpath='{.status.desiredRevision}')
+       {{< /doc-test >}}
+- after:
+    block: 3
+    fingerprint: e3f195c14a895e86
+    lang: yaml
+    lines: abbd1bdc 3920e732 27e84ab6 8c8c4228 9058ea74 221dc5be 36184fa5 ce120193 4d716a65 b950b0a1 87e0812a 71932ffa 4a421da7 da3be732 bad1e2fc df374e41 9a061c62 bec95105 807d7388 bad1e2fc e1f4583c dff370c1 abc56510
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="your-first-mcp-tool" >}}
+       for i in $(seq 1 60); do D=$(kubectl get agent my-first-agent -n kagent -o jsonpath='{.status.desiredRevision}'); L=$(kubectl get agent my-first-agent -n kagent -o jsonpath='{.status.latestSuccessfulRevision}'); [ -n "$D" ] && [ "$D" != "$OLD_REV" ] && [ "$D" = "$L" ] && break; sleep 10; done
+       kubectl wait agent/my-first-agent -n kagent --for=condition=Ready --timeout=900s
+       {{< /doc-test >}}
+- after:
+    block: 4
+    fingerprint: a5455e43f998d487
+    lang: bash
+    lines: 36b58a52 5e390f20
+    preview: kubectl get agent my-first-agent -n kagent \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="your-first-mcp-tool" >}}
+       D=$(kubectl get agent my-first-agent -n kagent -o jsonpath='{.status.desiredRevision}')
+       L=$(kubectl get agent my-first-agent -n kagent -o jsonpath='{.status.latestSuccessfulRevision}')
+       [ -n "$D" ] && [ "$D" != "$OLD_REV" ] && [ "$D" = "$L" ]
+       {{< /doc-test >}}
+- after:
+    block: 6
+    fingerprint: ede07845bc8520f6
+    lang: bash
+    lines: a2a72ebe 48b38a78
+    preview: export TOOL_SESSION_ID=$(kagent agent session create --agent my-first-agent -o j
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="your-first-mcp-tool" >}}
+       [ -n "$TOOL_SESSION_ID" ] && [ "$TOOL_SESSION_ID" != "null" ]
+       {{< /doc-test >}}
+- after:
+    block: 8
+    fingerprint: d3811167c72934e0
+    lang: bash
+    lines: d3811167
+    preview: kagent agent invoke --session $TOOL_SESSION_ID --task "Which pods are running in
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="your-first-mcp-tool" >}}
+       OUT=$(kagent agent invoke --session $TOOL_SESSION_ID --task "List the exact names of the pods in the kagent namespace, one per line.")
+       echo "$OUT"
+       [[ "$OUT" == *kagent-controller* ]]
+       {{< /doc-test >}}
+- after:
+    block: 10
+    fingerprint: f6360d1c0ea7e9f8
+    lang: yaml
+    lines: abbd1bdc 3920e732 bec95105 8c8c4228 dc863346 221dc5be 36184fa5 cbc879bd 8e1b54d7 65a5b241 e1baa0b8 abc56510
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="your-first-mcp-tool" >}}
+       kubectl get remotemcpserver my-mcp-server -n kagent
+       {{< /doc-test >}}
+- after:
+    block: 12
+    fingerprint: 722faf2f810f2611
+    lang: bash
+    lines: 722faf2f
+    preview: kubectl delete remotemcpserver my-mcp-server -n kagent
+  blank_before: []
+  content: |-
+    {{< doc-test paths="your-first-mcp-tool" >}}
+    kubectl wait remotemcpserver/my-mcp-server -n kagent --for=delete --timeout=120s
+    {{< /doc-test >}}

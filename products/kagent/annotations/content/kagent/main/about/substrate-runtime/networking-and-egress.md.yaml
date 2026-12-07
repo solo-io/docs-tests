@@ -1,0 +1,41 @@
+format: 1
+source: content/kagent/main/about/substrate-runtime/networking-and-egress.md
+blocks:
+- f6d64f2bbc9a75e8 bash
+- 672f5cfcce79c381 console
+tags:
+- paths: networking-and-egress
+  block: 0
+  fingerprint: f6d64f2bbc9a75e8
+  lang: bash
+  lines: f6d64f2b
+  preview: kubectl logs -n ate-system deploy/atenet-egress -c agentgateway --tail=100
+  form:
+    attr: paths="networking-and-egress"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 0
+    fingerprint: f6d64f2bbc9a75e8
+    lang: bash
+    lines: f6d64f2b
+    preview: kubectl logs -n ate-system deploy/atenet-egress -c agentgateway --tail=100
+  blank_before: []
+  content: |-
+    {{< doc-test paths="networking-and-egress" >}}
+    # Send one turn, then find the allowed request to the model provider in the
+    # gateway log, as the page says an allowed request is logged with its host.
+    SESSION_ID=$(kagent agent session create --agent my-first-agent -o json | jq -r '.session.id')
+    reply=$(kagent agent invoke --session "$SESSION_ID" --task "What is 2+2? Answer with the number only.")
+    echo "$reply"
+    grep -q 4 <<<"$reply"
+    ok=0
+    for i in $(seq 1 30); do
+      logs=$(kubectl logs -n ate-system deploy/atenet-egress -c agentgateway --tail=1000)
+      grep -q 'api.openai.com' <<<"$logs" && { ok=1; break; }
+      sleep 10
+    done
+    grep 'api.openai.com' <<<"$logs" | tail -3
+    [ "$ok" = 1 ]
+    {{< /doc-test >}}

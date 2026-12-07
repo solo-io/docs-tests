@@ -1,0 +1,88 @@
+format: 1
+source: content/kagent/main/sandboxes/templates.md
+blocks:
+- c32e683d41ea0330 bash
+- cdfeaa5222bd5a49 console
+- 4035f800969f94d4 yaml
+- d64aed37e769d6f1 bash
+- 1f263b148eba24d9 console
+- 69850813a5c45019 bash
+- 22c6b7a651c44e62 console
+tags:
+- paths: templates
+  block: 0
+  fingerprint: c32e683d41ea0330
+  lang: bash
+  lines: c32e683d
+  preview: docker buildx imagetools inspect python:3.13-slim --format '{{json .Manifest.Dig
+  form:
+    attr: paths="templates"
+    only: true
+    lead: ' '
+- paths: sandbox-template,templates
+  block: 2
+  fingerprint: 4035f800969f94d4
+  lang: yaml
+  lines: abbd1bdc 3920e732 36d91422 8c8c4228 a14e0518 221dc5be 36184fa5 b2d2be40 718a0135 8db70061 e82d2f28 f53649af cf104756 0ef2e8db a6aafb2e 796ba231 69316e5c abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="sandbox-template,templates"
+    only: true
+    lead: ' '
+- paths: templates
+  block: 3
+  fingerprint: d64aed37e769d6f1
+  lang: bash
+  lines: 61865efc 1ce49de1
+  preview: kubectl get sandboxtemplate python -n kagent \
+  form:
+    attr: paths="templates"
+    only: true
+    lead: ' '
+- paths: sandbox-template,templates
+  block: 5
+  fingerprint: 69850813a5c45019
+  lang: bash
+  lines: '69850813'
+  preview: kagent sandbox templates
+  form:
+    attr: paths="sandbox-template,templates"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 2
+    fingerprint: 4035f800969f94d4
+    lang: yaml
+    lines: abbd1bdc 3920e732 36d91422 8c8c4228 a14e0518 221dc5be 36184fa5 b2d2be40 718a0135 8db70061 e82d2f28 f53649af cf104756 0ef2e8db a6aafb2e 796ba231 69316e5c abc56510
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="sandbox-template,templates" >}}
+       # kagent builds a snapshot of the template before it reports Ready, which
+       # can take minutes while a Worker pulls the image.
+       kubectl wait sandboxtemplate/python -n kagent --for=condition=Ready --timeout=900s
+       {{< /doc-test >}}
+- after:
+    block: 3
+    fingerprint: d64aed37e769d6f1
+    lang: bash
+    lines: 61865efc 1ce49de1
+    preview: kubectl get sandboxtemplate python -n kagent \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="templates" >}}
+       kubectl get sandboxtemplate python -n kagent \
+         -o jsonpath='{range .status.conditions[?(@.type=="Ready")]}{.status} {.reason}{end}' | grep -cx 'True Prepared' >/dev/null
+       {{< /doc-test >}}
+- after:
+    block: 5
+    fingerprint: 69850813a5c45019
+    lang: bash
+    lines: '69850813'
+    preview: kagent sandbox templates
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="sandbox-template,templates" >}}
+       kagent sandbox templates | grep -Ec '^kagent +python +docker\.io/library/python:3\.13-slim@sha256:' >/dev/null
+       {{< /doc-test >}}

@@ -1,0 +1,320 @@
+format: 1
+source: content/kagent/main/operations/multiple-namespaces.md
+blocks:
+- 1a801126e6b6df37 bash
+- e1ef85f2d7ca761a bash
+- dc7be584ffefba73 bash
+- f8f1b3473fd9965a yaml
+- adfda32235cf775b bash
+- 6e66e59bf8d30fd7 bash
+- 9bb9f7123806e9d4 console
+- e8941e62e668a016 bash
+- 7f44133d2ad80f45 bash
+- 26095b862a2634b6 console
+- b614ab31ebb11678 bash
+- eb5d86b0b0ba3a3d bash
+- 4ffe673c38148434 bash
+- f4f4c286071b10af bash
+- 6a54b55179baa21c console
+- 26b4b6f356173236 bash
+- 9bac1a125789e578 console
+- 696bb9e3eebe6ef3 bash
+- c0c7f5fbc6229eeb bash
+tags:
+- paths: multiple-namespaces
+  block: 0
+  fingerprint: 1a801126e6b6df37
+  lang: bash
+  lines: 6af23158 27129d0b abbd1bdc 62de86e0 747149a5 8c8c4228 f159b62f da496dce fa1e8330 996072e9 837c5f24 36184fa5 97bcd5e0 b25688ea 83dfaeb7 ce523bdd d9260da8 59c593d8 a58565b2 3fd3213e abc56510
+  preview: kubectl create namespace team-a
+  form:
+    attr: paths="multiple-namespaces"
+    only: true
+    lead: ' '
+- paths: multiple-namespaces
+  block: 1
+  fingerprint: e1ef85f2d7ca761a
+  lang: bash
+  lines: e1ef85f2
+  preview: helm get values substrate -n ate-system --all -o yaml > substrate-current-values
+  form:
+    attr: paths="multiple-namespaces"
+    only: true
+    lead: ' '
+- paths: multiple-namespaces
+  block: 2
+  fingerprint: dc7be584ffefba73
+  lang: bash
+  lines: 2da568e9 5e256a1d 46e8a3ca
+  preview: 'yq ''{"credentialProvider": {"namespacePolicies": ((.credentialProvider.namespace'
+  form:
+    attr: paths="multiple-namespaces"
+    only: true
+    lead: ' '
+- paths: multiple-namespaces
+  block: 4
+  fingerprint: adfda32235cf775b
+  lang: bash
+  lines: 7b96d1a1 e89fbda6 2de629b6 1414caa9 96064311 456a193e
+  preview: helm upgrade substrate \
+  form:
+    attr: paths="multiple-namespaces"
+    only: true
+    lead: ' '
+- paths: multiple-namespaces
+  block: 5
+  fingerprint: 6e66e59bf8d30fd7
+  lang: bash
+  lines: 6e66e59b
+  preview: kubectl get workerpools -n team-a
+  form:
+    attr: paths="multiple-namespaces"
+    only: true
+    lead: ' '
+- paths: multiple-namespaces
+  block: 7
+  fingerprint: e8941e62e668a016
+  lang: bash
+  lines: abbd1bdc 3920e732 a155f8c5 8c8c4228 b58d4142 da496dce 36184fa5 5b1869f2 cf104756 0ef2e8db f159b62f 796ba231 a5fa2d0b abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="multiple-namespaces"
+    only: true
+    lead: ' '
+- paths: multiple-namespaces
+  block: 8
+  fingerprint: 7f44133d2ad80f45
+  lang: bash
+  lines: abbd1bdc 3920e732 27e84ab6 8c8c4228 d032384a da496dce 36184fa5 4532d221 4d716a65 1f8a897c e24070af cb3f91d5 3920e732 2ea034d4 8c8c4228 3299a6eb da496dce 36184fa5 a58565b2 1402ac08 d032384a 1a2f1157 b58d4142 abc56510 65d8719f cec0ee26 c3d1173f
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="multiple-namespaces"
+    only: true
+    lead: ' '
+- paths: multiple-namespaces
+  block: 10
+  fingerprint: b614ab31ebb11678
+  lang: bash
+  lines: b614ab31
+  preview: kubectl get namespace team-a
+  form:
+    attr: paths="multiple-namespaces"
+    only: true
+    lead: ' '
+- paths: multiple-namespaces
+  block: 11
+  fingerprint: eb5d86b0b0ba3a3d
+  lang: bash
+  lines: 70f0b2d5 da8301de 736eb2b9 5c05082b 96064311 028963f5
+  preview: helm upgrade kagent \
+  form:
+    attr: paths="multiple-namespaces"
+    only: true
+    lead: ' '
+- paths: multiple-namespaces
+  block: 12
+  fingerprint: 4ffe673c38148434
+  lang: bash
+  lines: 9fad0477 abbd1bdc 3920e732 2ea034d4 8c8c4228 644f6641 d983cc28 36184fa5 a58565b2 1402ac08 a1973622 1a2f1157 63dad9c8 abc56510
+  preview: kubectl create namespace dev-agents
+  form:
+    attr: paths="multiple-namespaces"
+    only: true
+    lead: ' '
+- paths: multiple-namespaces
+  block: 13
+  fingerprint: f4f4c286071b10af
+  lang: bash
+  lines: f4f4c286
+  preview: kubectl get agents -n team-a
+  form:
+    attr: paths="multiple-namespaces"
+    only: true
+    lead: ' '
+- paths: multiple-namespaces
+  block: 15
+  fingerprint: 26b4b6f356173236
+  lang: bash
+  lines: 342b72d4 0ca78e0b
+  preview: kubectl get agents -n dev-agents
+  form:
+    attr: paths="multiple-namespaces"
+    only: true
+    lead: ' '
+- paths: multiple-namespaces
+  block: 17
+  fingerprint: 696bb9e3eebe6ef3
+  lang: bash
+  lines: 696bb9e3
+  preview: kubectl delete namespace dev-agents
+  form:
+    attr: paths="multiple-namespaces"
+    only: true
+    lead: ' '
+- paths: multiple-namespaces
+  block: 18
+  fingerprint: c0c7f5fbc6229eeb
+  lang: bash
+  lines: abbd1bdc ace8dc5a b3a13f23 8c8c4228 8945c352 3de9d845 f163a933 94bffe68 0d2f0798 cb3f91d5 ace8dc5a 9a334d21 8c8c4228 8945c352 d6554051 297d81c1 b3a13f23 8945c352 46687890 31f3614a 700979bb 221dc5be abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="multiple-namespaces"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 2
+    fingerprint: dc7be584ffefba73
+    lang: bash
+    lines: 2da568e9 5e256a1d 46e8a3ca
+    preview: 'yq ''{"credentialProvider": {"namespacePolicies": ((.credentialProvider.namespace'
+  blank_before: []
+  content: |2-
+          {{< doc-test paths="multiple-namespaces" >}}
+          # The new policy is in the file, and the kagent policy that the install created is kept.
+          yq -e '.credentialProvider.namespacePolicies[] | select(.atespace == "team-a") | .allowedNamespaces[] | select(. == "team-a")' substrate-namespace-policies.yaml
+          yq -e '.credentialProvider.namespacePolicies[] | select(.atespace == "kagent")' substrate-namespace-policies.yaml
+          {{< /doc-test >}}
+- after:
+    block: 4
+    fingerprint: adfda32235cf775b
+    lang: bash
+    lines: 7b96d1a1 e89fbda6 2de629b6 1414caa9 96064311 456a193e
+    preview: helm upgrade substrate \
+  blank_before: []
+  content: |2-
+          {{< doc-test paths="multiple-namespaces" >}}
+          # The release now carries the team-a policy. Wait for the pool's Worker before the next step reads it.
+          helm get values substrate -n ate-system -o json | jq -e '.credentialProvider.namespacePolicies[] | select(.atespace == "team-a")'
+          kubectl wait workerpool/team-a-pool -n team-a --for=jsonpath='{.status.readyReplicas}'=1 --timeout=900s
+          {{< /doc-test >}}
+- after:
+    block: 5
+    fingerprint: 6e66e59bf8d30fd7
+    lang: bash
+    lines: 6e66e59b
+    preview: kubectl get workerpools -n team-a
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="multiple-namespaces" >}}
+       [[ "$(kubectl get workerpool team-a-pool -n team-a -o jsonpath='{.status.readyReplicas}')" == "1" ]]
+       {{< /doc-test >}}
+- after:
+    block: 7
+    fingerprint: e8941e62e668a016
+    lang: bash
+    lines: abbd1bdc 3920e732 a155f8c5 8c8c4228 b58d4142 da496dce 36184fa5 5b1869f2 cf104756 0ef2e8db f159b62f 796ba231 a5fa2d0b abc56510
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="multiple-namespaces" >}}
+       # Step 5 sends the reader to the OpenAI page. Create its Secret and ModelConfig
+       # the way that page does, with kagent replaced by team-a.
+       kubectl create secret generic kagent-openai -n team-a --from-literal OPENAI_API_KEY=$OPENAI_API_KEY
+       kubectl apply -f - <<EOF
+       apiVersion: api.kagent.dev/v1alpha3
+       kind: ModelConfig
+       metadata:
+         name: openai-model-config
+         namespace: team-a
+       spec:
+         apiKeySecret: kagent-openai
+         apiKeySecretKey: OPENAI_API_KEY
+         model: gpt-4o-mini
+         provider: OpenAI
+         openAI: {}
+       EOF
+       kubectl get harness team-a-harness -n team-a
+       # The kagent CLI starts its own port-forward in the namespace that -n names,
+       # which has no controller. The page has the reader start a port-forward to the
+       # controller first. The runner rejects port-forward, so publish port 8083 on
+       # localhost with a NodePort Service and a socat container instead.
+       kubectl apply -f - <<EOF
+       apiVersion: v1
+       kind: Service
+       metadata:
+         name: doctest-pub-8083
+         namespace: kagent
+       spec:
+         type: NodePort
+         selector: $(kubectl get svc kagent-controller -n kagent -o jsonpath='{.spec.selector}')
+         ports:
+         - port: 8083
+           targetPort: $(kubectl get svc kagent-controller -n kagent -o jsonpath='{.spec.ports[?(@.port==8083)].targetPort}')
+       EOF
+       node_port=$(kubectl get svc doctest-pub-8083 -n kagent -o jsonpath='{.spec.ports[0].nodePort}')
+       node=$(kubectl get nodes -o jsonpath='{.items[0].metadata.name}')
+       docker rm -f doctest-pub-8083 >/dev/null 2>&1 || true
+       docker run -d --name doctest-pub-8083 --network kind -p 127.0.0.1:8083:8083 alpine:3.20 \
+         sh -c "apk add --no-cache socat >/dev/null && exec socat TCP-LISTEN:8083,fork,reuseaddr TCP:$node:$node_port"
+       ok=0; for i in $(seq 1 30); do kagent agent list -n kagent >/dev/null 2>&1 && { ok=1; break; }; sleep 2; done; [ "$ok" = 1 ]
+       {{< /doc-test >}}
+- after:
+    block: 8
+    fingerprint: 7f44133d2ad80f45
+    lang: bash
+    lines: abbd1bdc 3920e732 27e84ab6 8c8c4228 d032384a da496dce 36184fa5 4532d221 4d716a65 1f8a897c e24070af cb3f91d5 3920e732 2ea034d4 8c8c4228 3299a6eb da496dce 36184fa5 a58565b2 1402ac08 d032384a 1a2f1157 b58d4142 abc56510 65d8719f cec0ee26 c3d1173f
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="multiple-namespaces" >}}
+       # A reply proves the WorkerPool, the credential policy, and the ModelConfig.
+       # Without the policy the turn fails with 403 Forbidden. Check a stable fact, not wording.
+       [[ "$SESSION_ID" =~ ^[0-9a-f-]{36}$ ]] || { echo "unexpected session id: $SESSION_ID"; exit 1; }
+       reply=$(kagent agent invoke --session $SESSION_ID --task "What is 2+2? Answer with the number only.")
+       echo "$reply"
+       grep -q 4 <<<"$reply"
+       docker rm -f doctest-pub-8083 >/dev/null 2>&1 || true
+       kubectl delete svc doctest-pub-8083 -n kagent --ignore-not-found
+       {{< /doc-test >}}
+- after:
+    block: 11
+    fingerprint: eb5d86b0b0ba3a3d
+    lang: bash
+    lines: 70f0b2d5 da8301de 736eb2b9 5c05082b 96064311 028963f5
+    preview: helm upgrade kagent \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="multiple-namespaces" >}}
+       # The controller restarts with the new scope, and team-a now has namespaced RBAC.
+       kubectl rollout status deployment/kagent-controller -n kagent --timeout=600s
+       helm get values kagent -n kagent -o json | jq -e '.global.watchNamespaces == ["team-a"]'
+       kubectl get role kagent-reconciliation-role -n team-a
+       {{< /doc-test >}}
+- after:
+    block: 13
+    fingerprint: f4f4c286071b10af
+    lang: bash
+    lines: f4f4c286
+    preview: kubectl get agents -n team-a
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="multiple-namespaces" >}}
+       kubectl wait agent/team-a-agent -n team-a --for=condition=Ready --timeout=900s
+       {{< /doc-test >}}
+- after:
+    block: 15
+    fingerprint: 26b4b6f356173236
+    lang: bash
+    lines: 342b72d4 0ca78e0b
+    preview: kubectl get agents -n dev-agents
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="multiple-namespaces" >}}
+       # Give the restarted controller time to act, then confirm that it never wrote a status.
+       sleep 30
+       COND=$(kubectl get agent dev-agent -n dev-agents -o jsonpath='{.status.conditions}')
+       [[ -z "$COND" ]] || { echo "unwatched Agent has conditions: $COND"; exit 1; }
+       {{< /doc-test >}}
+- after:
+    block: 18
+    fingerprint: c0c7f5fbc6229eeb
+    lang: bash
+    lines: abbd1bdc ace8dc5a b3a13f23 8c8c4228 8945c352 3de9d845 f163a933 94bffe68 0d2f0798 cb3f91d5 ace8dc5a 9a334d21 8c8c4228 8945c352 d6554051 297d81c1 b3a13f23 8945c352 46687890 31f3614a 700979bb 221dc5be abc56510
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |-
+    {{< doc-test paths="multiple-namespaces" >}}
+    [[ "$(kubectl auth can-i list namespaces --as=system:serviceaccount:kagent:kagent-controller)" == "yes" ]]
+    [[ "$(kubectl auth can-i watch namespaces --as=system:serviceaccount:kagent:kagent-controller)" == "yes" ]]
+    {{< /doc-test >}}

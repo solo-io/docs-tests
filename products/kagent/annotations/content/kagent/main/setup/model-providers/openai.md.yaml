@@ -1,0 +1,95 @@
+format: 1
+source: content/kagent/main/setup/model-providers/openai.md
+blocks:
+- 0b6a182906ec1b7a bash
+- 8b3656a0a186b810 bash
+- b3c8ed9be7635ddb yaml
+- 69342905a952a4f6 yaml
+tags:
+- paths: openai
+  block: 1
+  fingerprint: 8b3656a0a186b810
+  lang: bash
+  lines: 9f1c7c2e bc73c86d
+  preview: kubectl create secret generic kagent-openai -n kagent --from-literal OPENAI_API_
+  form:
+    attr: paths="openai"
+    only: true
+    lead: ' '
+- paths: openai
+  block: 2
+  fingerprint: b3c8ed9be7635ddb
+  lang: yaml
+  lines: abbd1bdc 3920e732 ffd3aa49 8c8c4228 1f8a897c 221dc5be 36184fa5 3e2f5549 a7b144f5 6d88d930 0323852a bcea16b5 abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="openai"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 0
+    fingerprint: 0b6a182906ec1b7a
+    lang: bash
+    lines: 0b6a1829
+    preview: export OPENAI_API_KEY=<your_api_key>
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="openai" >}}
+       # The kagent install already created the kagent-openai Secret. The next step
+       # must update it instead of failing with AlreadyExists.
+       kubectl get secret kagent-openai -n kagent
+       {{< /doc-test >}}
+- after:
+    block: 2
+    fingerprint: b3c8ed9be7635ddb
+    lang: yaml
+    lines: abbd1bdc 3920e732 ffd3aa49 8c8c4228 1f8a897c 221dc5be 36184fa5 3e2f5549 a7b144f5 6d88d930 0323852a bcea16b5 abc56510
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="openai" >}}
+       kubectl wait modelconfig/openai-model-config -n kagent --for=condition=Accepted --timeout=120s
+       kubectl wait modelconfig/openai-model-config -n kagent --for=condition=ResolvedRefs --timeout=120s
+       {{< /doc-test >}}
+- after:
+    block: 3
+    fingerprint: 69342905a952a4f6
+    lang: yaml
+    lines: 36184fa5 4d716a65 1f8a897c
+    preview: 'spec:'
+  blank_before: []
+  content: |-
+    {{< doc-test paths="openai" >}}
+    # Run one turn through openai-model-config to prove that the key and model work.
+    kubectl apply -f - <<EOF
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: AgentTemplate
+    metadata:
+      name: openai-template
+      namespace: kagent
+    spec:
+      description: Uses openai-model-config
+      modelConfig:
+        name: openai-model-config
+      systemPrompt: You are a concise, helpful assistant.
+    ---
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: Agent
+    metadata:
+      name: openai-agent
+      namespace: kagent
+    spec:
+      harnessRef:
+        name: my-first-harness
+      template:
+        ref:
+          name: openai-template
+    EOF
+    kubectl wait agent/openai-agent -n kagent --for=condition=Ready --timeout=900s
+    SESSION_ID=$(kagent agent session create --agent openai-agent -o json | jq -r '.session.id')
+    [[ "$SESSION_ID" =~ ^[0-9a-f-]{36}$ ]] || { echo "unexpected session id: $SESSION_ID"; exit 1; }
+    reply=$(kagent agent invoke --session $SESSION_ID --task "What is 2+2? Answer with the number only.")
+    echo "$reply"
+    grep -q 4 <<<"$reply"
+    {{< /doc-test >}}

@@ -364,6 +364,40 @@ def version_root(content_root: str, mode: str, version: str) -> str:
     return f"{content_root}/{mode}/{version}"
 
 
+def manifest_tree_roots(repo_root: Path, docs_tests_root: Optional[Path],
+                        versions: Optional[Sequence[str]] = None) -> List[Tuple[str, str]]:
+    """[(repo-relative tree prefix, 'parent/version' key)] for every tested tree
+    that a manifest names, from its content_root, mode, and versions.
+
+    _version_segment and _version_key know only the content/docs/<mode>/<version>/
+    layout. A site that sets content_root (kagent's content/kagent/{version}, the
+    hub's content/en/agentgateway/<mode>/<version>) matched nothing, so its page
+    totals and untested-page list came out empty. The key names the folder above
+    the version, as _version_key does: kagent/latest, kubernetes/main.
+    """
+    roots: List[Tuple[str, str]] = []
+    for _mpath, mode, data in load_test_manifests(docs_tests_root):
+        content_root = str(data.get("content_root") or "content/docs").strip("/")
+        for version in tested_versions(data, repo_root, versions):
+            prefix = version_root(content_root, mode, version)
+            parent = prefix.rsplit("/", 2)[-2] if prefix.count("/") >= 1 else ""
+            roots.append((prefix + "/", f"{parent}/{version}"))
+    return roots
+
+
+def tested_tree_key(rel: str, roots: Sequence[Tuple[str, str]],
+                    versions: Optional[Sequence[str]] = None) -> Optional[str]:
+    """The 'parent/version' key of the tested tree a repo-relative page is in, or
+    None when the page is in no tested tree (a frozen tree, or no tree at all)."""
+    rel = rel.replace("\\", "/")
+    if _version_segment(rel) in (tuple(versions) if versions else TESTED_VERSIONS):
+        return _version_key(rel)
+    for prefix, key in roots:
+        if rel.startswith(prefix):
+            return key
+    return None
+
+
 def _mode_segment(doc_path: str) -> str:
     """Extract the deployment mode ('kubernetes', 'standalone') from a doc path.
 
@@ -657,13 +691,19 @@ def build_test_cases(
     test_cases.extend(c for c in manifest_cases if c.document.relative_to(repo_root).as_posix() in in_glob)
     tested_documents.extend(d for d in manifest_docs if d in in_glob)
 
+    roots = manifest_tree_roots(repo_root, docs_tests_root, versions)
     for md_file in sorted(repo_root.glob(docs_glob)):
         rel = md_file.relative_to(repo_root).as_posix()
-        if _version_segment(rel) not in (tuple(versions) if versions else TESTED_VERSIONS):
+        vk = tested_tree_key(rel, roots, versions)
+        if vk is None:
             continue
-        vk = _version_key(rel)
         total_by_version[vk] = total_by_version.get(vk, 0) + 1
         total_documents += 1
+        # Front matter `test:` is read only in the content/docs layout, as before.
+        # The hub's content/en/ pages still carry a few old front-matter tests
+        # that never ran; counting those pages must not start running them.
+        if _version_segment(rel) not in (tuple(versions) if versions else TESTED_VERSIONS):
+            continue
         cases, docs = build_test_cases_from_file(repo_root, md_file, generated_dir)
         # A manifest declaration wins over the front-matter copy of the SAME
         # scenario on the SAME page, so a converted area does not run twice

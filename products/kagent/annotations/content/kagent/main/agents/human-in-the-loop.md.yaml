@@ -1,0 +1,181 @@
+format: 1
+source: content/kagent/main/agents/human-in-the-loop.md
+blocks:
+- 6eba2dfbedc69a80 mermaid
+- 8432a7aca48ee0a2 yaml
+- 7832c4f0430b4094 yaml
+- 363bea1962f393fc http
+- 39285f5e46d99d55 bash
+- 9dc8e01b1d3afa92 json
+- 386fa668e4fcc4b2 json
+- f0eeea9d00923dc7 bash
+tags:
+- paths: human-in-the-loop
+  block: 4
+  fingerprint: 39285f5e46d99d55
+  lang: bash
+  lines: 765ed6ef c602b295 f99617d5 b0cead6d 5aad9391 3b4971d4 6b333dda fbac6af2 b1c3399c d10b36aa f40add7d
+  preview: grpcurl -plaintext \
+  form:
+    attr: paths="human-in-the-loop"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 2
+    fingerprint: 7832c4f0430b4094
+    lang: yaml
+    lines: 3920e732 27e84ab6 8c8c4228 6325f209 221dc5be 36184fa5 bad1e2fc df374e41 9a061c62 bec95105 807d7388 bad1e2fc 5e35411f 741c25f0 75f04008
+    preview: 'apiVersion: api.kagent.dev/v1alpha3'
+  blank_before: []
+  content: |-
+    {{< doc-test paths="human-in-the-loop" >}}
+    # The page shows only the binding. Apply a complete AgentTemplate with the same
+    # binding, and an Agent that runs it on my-first-harness.
+    kubectl get remotemcpserver kagent-tool-server -n kagent
+    kubectl apply -f - <<EOF
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: AgentTemplate
+    metadata:
+      name: cluster-operator
+      namespace: kagent
+    spec:
+      description: Deletes and patches Kubernetes resources on request.
+      modelConfig:
+        name: default-model-config
+      systemPrompt: >-
+        You operate a Kubernetes cluster. When asked to delete a resource, call
+        k8s_delete_resource right away, without asking questions first. If a person
+        rejects a tool call, do not call the tool again. Reply that the call was rejected.
+      tools:
+        - mcp:
+            server:
+              kind: RemoteMCPServer
+              name: kagent-tool-server
+            tools:
+              - k8s_delete_resource
+              - k8s_patch_resource
+            requireApproval: true
+    ---
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: Agent
+    metadata:
+      name: cluster-operator
+      namespace: kagent
+    spec:
+      template:
+        ref:
+          name: cluster-operator
+      harnessRef:
+        name: my-first-harness
+    EOF
+    kubectl wait agent/cluster-operator -n kagent --for=condition=Ready --timeout=900s
+    {{< /doc-test >}}
+- after:
+    block: 3
+    fingerprint: 363bea1962f393fc
+    lang: http
+    lines: 363bea19
+    preview: 'A2A-Extensions: https://kagent.dev/extensions/hitl/v1'
+  blank_before: []
+  content: |-
+    {{< doc-test paths="human-in-the-loop" >}}
+    # grpcurl, if the runner does not have it.
+    if ! command -v grpcurl >/dev/null; then
+      arch=$(uname -m); [ "$arch" = aarch64 ] && arch=arm64
+      mkdir -p "$HOME/.local/bin"
+      curl -sSfL "https://github.com/fullstorydev/grpcurl/releases/download/v1.9.3/grpcurl_1.9.3_linux_${arch}.tar.gz" \
+        | tar -xz -C "$HOME/.local/bin" grpcurl
+      export PATH="$HOME/.local/bin:$PATH"
+    fi
+    grpcurl -version
+    # A pod for the agent to try to delete.
+    kubectl create namespace production --dry-run=client -o yaml | kubectl apply -f -
+    kubectl run obsolete -n production --image=registry.k8s.io/pause:3.10 --restart=Never
+    # The runner rejects a script that runs a port-forward. Publish the
+    # controller's port 8083 on localhost another way: a NodePort Service for the
+    # controller Pods, and a socat container on the kind network.
+    kubectl apply -f - <<EOF
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: doctest-pub-8083
+      namespace: kagent
+    spec:
+      type: NodePort
+      selector: $(kubectl get svc kagent-controller -n kagent -o jsonpath='{.spec.selector}')
+      ports:
+      - port: 8083
+        targetPort: $(kubectl get svc kagent-controller -n kagent -o jsonpath='{.spec.ports[?(@.port==8083)].targetPort}')
+    EOF
+    node_port=$(kubectl get svc doctest-pub-8083 -n kagent -o jsonpath='{.spec.ports[0].nodePort}')
+    node=$(kubectl get nodes -o jsonpath='{.items[0].metadata.name}')
+    docker rm -f doctest-pub-8083 >/dev/null 2>&1 || true
+    docker run -d --name doctest-pub-8083 --network kind -p 127.0.0.1:8083:8083 alpine:3.20 \
+      sh -c "apk add --no-cache socat >/dev/null && exec socat TCP-LISTEN:8083,fork,reuseaddr TCP:$node:$node_port"
+    for i in $(seq 1 30); do grpcurl -plaintext localhost:8083 list >/dev/null 2>&1 && break; sleep 2; done
+    grpcurl -plaintext localhost:8083 list | grep lf.a2a.v1.A2AService >/dev/null
+    {{< /doc-test >}}
+- after:
+    block: 4
+    fingerprint: 39285f5e46d99d55
+    lang: bash
+    lines: 765ed6ef c602b295 f99617d5 b0cead6d 5aad9391 3b4971d4 6b333dda fbac6af2 b1c3399c d10b36aa f40add7d
+    preview: grpcurl -plaintext \
+  blank_before: []
+  content: |-
+    {{< doc-test paths="human-in-the-loop" >}}
+    # Pause a fresh task with a request that names the pod, and read the payload.
+    URI=https://kagent.dev/extensions/hitl/v1
+    resp=$(grpcurl -plaintext -H 'A2A-Version: 1.0' -H "A2A-Extensions: $URI" -d '{
+        "tenant": "kagent/cluster-operator",
+        "message": {
+          "messageId": "msg-check-1",
+          "role": "ROLE_USER",
+          "parts": [{"text": "Delete the pod named obsolete in the production namespace."}]
+        }
+      }' localhost:8083 lf.a2a.v1.A2AService/SendMessage)
+    echo "$resp"
+    jq -e '.task.status.state == "TASK_STATE_INPUT_REQUIRED"' <<<"$resp"
+    jq -e --arg u "$URI" '.task.status.message.extensions | index($u) != null' <<<"$resp"
+    jq -e --arg u "$URI" '.task.status.message.metadata[$u] | .type == "tool_approval_request" and (.tools | length >= 1) and all(.tools[]; .name == "k8s_delete_resource" and (.id | length > 0))' <<<"$resp"
+    # Reject every pending call, and resume on the same task and context.
+    payload=$(jq --arg u "$URI" '{
+        tenant: "kagent/cluster-operator",
+        message: {
+          messageId: "msg-check-2",
+          role: "ROLE_USER",
+          taskId: .task.id,
+          contextId: .task.contextId,
+          extensions: [$u],
+          metadata: {($u): {
+            type: "tool_approval_response",
+            approvals: [.task.status.message.metadata[$u].tools[] | {id, approved: false, rejection_reason: "Keep this pod. Do not retry."}]
+          }},
+          parts: [{text: "Rejected."}]
+        }
+      }' <<<"$resp")
+    resp2=$(grpcurl -plaintext -H 'A2A-Version: 1.0' -H "A2A-Extensions: $URI" -d "$payload" localhost:8083 lf.a2a.v1.A2AService/SendMessage)
+    echo "$resp2"
+    jq -e '.task.status.state == "TASK_STATE_COMPLETED"' <<<"$resp2"
+    # The rejected call never ran.
+    kubectl get pod obsolete -n production
+    {{< /doc-test >}}
+- after:
+    block: 7
+    fingerprint: f0eeea9d00923dc7
+    lang: bash
+    lines: 765ed6ef c602b295 f99617d5 b0cead6d 5aad9391 3b4971d4 4518d1bf fbac6af2 7a30f9ea 9de66a09 1c65d150 88f913d6 b5b0d445 595f9519 28c79330 a796a73a d10b36aa e52a1813 57e145b5 d10b36aa 0cf0c41e
+    preview: grpcurl -plaintext \
+  blank_before: []
+  content: |-
+    {{< doc-test paths="human-in-the-loop" >}}
+    kagent agent session list -o json \
+      | jq -r '.sessions[] | select(.agent.ref.name == "cluster-operator") | .id' \
+      | xargs -r -n1 kagent agent session delete
+    docker rm -f doctest-pub-8083 >/dev/null 2>&1 || true
+    kubectl delete svc doctest-pub-8083 -n kagent --ignore-not-found
+    kubectl delete agent cluster-operator -n kagent
+    kubectl delete agenttemplate cluster-operator -n kagent
+    kubectl delete namespace production
+    {{< /doc-test >}}

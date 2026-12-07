@@ -1,0 +1,158 @@
+format: 1
+source: content/kagent/main/ui/reverse-proxy.md
+blocks:
+- 9bdf49fbfb8e93d8 bash
+- 20c58d230c1c7ca0 nginx
+- 6010554ad5668f73 nginx
+- 7459bdf1efb88828 bash
+- fc0a463d64d7bd81
+tags:
+- paths: reverse-proxy
+  block: 0
+  fingerprint: 9bdf49fbfb8e93d8
+  lang: bash
+  lines: 5dcf60a1 da8301de 736eb2b9 53dd3bd1 8f689fa6
+  preview: helm upgrade --install kagent \
+  form:
+    attr: paths="reverse-proxy"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 0
+    fingerprint: 9bdf49fbfb8e93d8
+    lang: bash
+    lines: 5dcf60a1 da8301de 736eb2b9 53dd3bd1 8f689fa6
+    preview: helm upgrade --install kagent \
+  blank_before: []
+  content: |-
+    {{< doc-test paths="reverse-proxy" >}}
+    # The UI pod restarts with the new base path. Its nginx serves the page with <base href="/ui/">
+    # both at the root (a proxy that strips the prefix) and under /ui/ (a proxy that forwards it).
+    dtcurl() { kubectl get pod doctest-curl -n kagent >/dev/null 2>&1 || { kubectl run doctest-curl -n kagent --image=curlimages/curl:8.11.1 --restart=Never --command -- sleep 86400 >/dev/null && kubectl wait pod/doctest-curl -n kagent --for=condition=Ready --timeout=180s >/dev/null; }; kubectl exec -n kagent doctest-curl -- curl "$@"; }
+    kubectl get configmap kagent-ui -n kagent -o jsonpath='{.data.KAGENT_UI_BASE_PATH}' | grep -qx /ui
+    kubectl rollout status deployment/kagent-ui -n kagent --timeout=600s
+    ok=0; for i in $(seq 1 30); do page=$(dtcurl -sf http://kagent-ui.kagent.svc.cluster.local:8080/ui/) && grep -q '<base href="/ui/"' <<<"$page" && { ok=1; break; }; sleep 10; done; [ "$ok" = 1 ]
+    dtcurl -sf http://kagent-ui.kagent.svc.cluster.local:8080/ | grep -q '<base href="/ui/"'
+    {{< /doc-test >}}
+- after:
+    section: Proxy strips the prefix
+    line: 41b563051d0aeca6
+    occurrence: 0
+    words: ca978112 6d388d29 939d59d1 b8d31e85 342eb53d efbde73c 5be1ecc7 d90ee9cc b9776d7d d3ef7de5 e7a2e8b2
+    block_before:
+      block: 1
+      fingerprint: 20c58d230c1c7ca0
+      lang: nginx
+      lines: 310adf57 20827aab 9abd45da 18b7747e 731bf294 0b0f5d26 5d557b92 d10b36aa
+      preview: location /ui/ {
+  blank_before: []
+  content: |-
+    {{< doc-test paths="reverse-proxy" >}}
+    # Run the page's first nginx example as a proxy in the cluster, on port 8081.
+    kubectl create configmap doctest-proxy-strip -n kagent --from-file=default.conf=/dev/stdin <<'EOF'
+    server {
+      listen 8081;
+    location /ui/ {
+        proxy_pass http://kagent-ui.kagent:8080/;
+        proxy_http_version 1.1;
+        client_max_body_size 20m;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+    }
+    EOF
+    {{< /doc-test >}}
+- after:
+    section: Proxy forwards the prefix unchanged
+    line: cb36c07e40af0157
+    occurrence: 0
+    words: ac0b52a2 254bb97b 373cb2c6 ca978112 6d388d29 939d59d1 b8d31e85 342eb53d b9776d7d a18b869b a0af9f86 031af55b d3ef7de5 b080c643 b9776d7d d3ef7de5 425c89ed 6201111b ea103d6c 5be1ecc7 916d269b 2ad8a704 663ea1bf 6db7d803 4dc69fae
+    block_before:
+      block: 2
+      fingerprint: 6010554ad5668f73
+      lang: nginx
+      lines: 310adf57 867bae5c 9abd45da 18b7747e 731bf294 0b0f5d26 5d557b92 d10b36aa
+      preview: location /ui/ {
+  blank_before: []
+  content: |-
+    {{< doc-test paths="reverse-proxy" >}}
+    # Run the page's second nginx example on port 8082, next to the first, then request /ui/
+    # through each proxy and check that the UI page comes back with the /ui/ base.
+    kubectl create configmap doctest-proxy-forward -n kagent --from-file=default.conf=/dev/stdin <<'EOF'
+    server {
+      listen 8082;
+    location /ui/ {
+        proxy_pass http://kagent-ui.kagent:8080;
+        proxy_http_version 1.1;
+        client_max_body_size 20m;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+    }
+    EOF
+    kubectl apply -f - <<'EOF'
+    apiVersion: v1
+    kind: Pod
+    metadata:
+      name: doctest-proxy
+      namespace: kagent
+    spec:
+      containers:
+      - name: strip
+        image: nginx:1.27.3-alpine
+        volumeMounts:
+        - name: strip
+          mountPath: /etc/nginx/conf.d
+      - name: forward
+        image: nginx:1.27.3-alpine
+        volumeMounts:
+        - name: forward
+          mountPath: /etc/nginx/conf.d
+      volumes:
+      - name: strip
+        configMap:
+          name: doctest-proxy-strip
+      - name: forward
+        configMap:
+          name: doctest-proxy-forward
+    EOF
+    kubectl wait pod/doctest-proxy -n kagent --for=condition=Ready --timeout=300s
+    PROXY_IP=$(kubectl get pod doctest-proxy -n kagent -o jsonpath='{.status.podIP}')
+    dtcurl() { kubectl get pod doctest-curl -n kagent >/dev/null 2>&1 || { kubectl run doctest-curl -n kagent --image=curlimages/curl:8.11.1 --restart=Never --command -- sleep 86400 >/dev/null && kubectl wait pod/doctest-curl -n kagent --for=condition=Ready --timeout=180s >/dev/null; }; kubectl exec -n kagent doctest-curl -- curl "$@"; }
+    for port in 8081 8082; do
+      page=$(dtcurl -sf "http://$PROXY_IP:$port/ui/")
+      grep -q '<base href="/ui/"' <<<"$page" || { echo "proxy on $port did not serve the UI page"; echo "$page" | head -20; exit 1; }
+      dtcurl -sf -o /dev/null "http://$PROXY_IP:$port/ui/env-config.js"
+    done
+    {{< /doc-test >}}
+- after:
+    block: 4
+    fingerprint: fc0a463d64d7bd81
+    lang: ''
+    lines: fc0a463d
+    preview: 'Error: execution error at (kagent/templates/ui-deployment.yaml:21:31): ui.basePa'
+  blank_before: []
+  content: |-
+    {{< doc-test paths="reverse-proxy" >}}
+    # The page's command must fail at render time. Run it here, where a failure is the expected result.
+    KAGENT_CHART_VERSION=$(helm list -n kagent -o json | jq -r '.[] | select(.name=="kagent") | .chart' | sed 's/^kagent-//')
+    if out=$(helm upgrade --install kagent oci://ghcr.io/kagent-dev/kagent/helm/kagent \
+      --version "$KAGENT_CHART_VERSION" \
+      --namespace kagent --create-namespace \
+      --set ui.basePath=/api 2>&1); then echo "basePath=/api was accepted"; exit 1; fi
+    echo "$out"
+    grep -q 'ui.basePath cannot start with a path nginx serves, such as /api or /assets' <<<"$out"
+    # Every reserved first segment that the page lists is rejected the same way.
+    CHART_DIR=$(mktemp -d)
+    helm pull oci://ghcr.io/kagent-dev/kagent/helm/kagent --version "$KAGENT_CHART_VERSION" --untar --untardir "$CHART_DIR"
+    for seg in api a2a assets health env-config.js index.html mockServiceWorker.js; do
+      if out=$(helm template kagent "$CHART_DIR/kagent" --set ui.basePath=/$seg 2>&1); then echo "basePath=/$seg was accepted"; exit 1; fi
+      grep -q 'ui.basePath cannot start with a path nginx serves' <<<"$out" || { echo "/$seg failed for another reason: $out"; exit 1; }
+    done
+    # A value that is not a path fails with the other message.
+    if out=$(helm template kagent "$CHART_DIR/kagent" --set ui.basePath=/ui/../x 2>&1); then echo "basePath=/ui/../x was accepted"; exit 1; fi
+    grep -q 'ui.basePath must be a path like /ui' <<<"$out"
+    {{< /doc-test >}}

@@ -1,0 +1,250 @@
+format: 1
+source: content/kagent/main/setup/model-providers/about-model-providers.md
+blocks:
+- 138ba4426086c057 yaml
+- 402cfa7d09d59c1c yaml
+- 490467aded24e42c yaml
+- a57028944f987b63 yaml
+- 66439f7d49d49ecf bash
+- 041c51f43caed8cd yaml
+- 4909084d6a79b18a bash
+- f5e174e92fb3aa48 yaml
+- 9bfbcaebd1dcd174 yaml
+- e1ef85f2d7ca761a bash
+- 61761d06e85d2b76 bash
+- e8933abd1d29f973 yaml
+- adfda32235cf775b bash
+- d9e0a0ebe0c9be65 bash
+- 71f404cbe62d64e4 console
+- 2e21c6e969de65aa bash
+tags:
+- paths: about-model-providers
+  block: 4
+  fingerprint: 66439f7d49d49ecf
+  lang: bash
+  lines: 0c458fd9 c20b9037 9776270a
+  preview: kubectl create namespace shared-config
+  form:
+    attr: paths="about-model-providers"
+    only: true
+    lead: ' '
+- paths: about-model-providers
+  block: 5
+  fingerprint: 041c51f43caed8cd
+  lang: yaml
+  lines: abbd1bdc 3920e732 ffd3aa49 8c8c4228 ff021788 ee194225 36184fa5 0323852a a5d1ccec 4c83cbea e7e998bc 18532d7c 81c8f441 8432e015 839a5cac ec066aa0 abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="about-model-providers"
+    only: true
+    lead: ' '
+- paths: about-model-providers
+  block: 6
+  fingerprint: 4909084d6a79b18a
+  lang: bash
+  lines: 4909084d
+  preview: kubectl label namespace team-a shared-models=allowed
+  form:
+    attr: paths="about-model-providers"
+    only: true
+    lead: ' '
+- paths: about-model-providers
+  block: 7
+  fingerprint: f5e174e92fb3aa48
+  lang: yaml
+  lines: abbd1bdc 3920e732 27e84ab6 8c8c4228 8f4bfa8e da496dce 36184fa5 4d716a65 ff021788 ee194225 e24070af abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="about-model-providers"
+    only: true
+    lead: ' '
+- paths: about-model-providers
+  block: 8
+  fingerprint: 9bfbcaebd1dcd174
+  lang: yaml
+  lines: abbd1bdc 3920e732 2ea034d4 8c8c4228 8f4bfa8e da496dce 36184fa5 1a2f1157 b58d4142 a58565b2 1402ac08 8f4bfa8e abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="about-model-providers"
+    only: true
+    lead: ' '
+- paths: about-model-providers
+  block: 9
+  fingerprint: e1ef85f2d7ca761a
+  lang: bash
+  lines: e1ef85f2
+  preview: helm get values substrate -n ate-system --all -o yaml > substrate-current-values
+  form:
+    attr: paths="about-model-providers"
+    only: true
+    lead: ' '
+- paths: about-model-providers
+  block: 10
+  fingerprint: 61761d06e85d2b76
+  lang: bash
+  lines: aa6e5a8f 5e256a1d 46e8a3ca
+  preview: 'yq ''{"credentialProvider": {"namespacePolicies": ((.credentialProvider.namespace'
+  form:
+    attr: paths="about-model-providers"
+    only: true
+    lead: ' '
+- paths: about-model-providers
+  block: 12
+  fingerprint: adfda32235cf775b
+  lang: bash
+  lines: 7b96d1a1 e89fbda6 2de629b6 1414caa9 96064311 456a193e
+  preview: helm upgrade substrate \
+  form:
+    attr: paths="about-model-providers"
+    only: true
+    lead: ' '
+- paths: about-model-providers
+  block: 13
+  fingerprint: d9e0a0ebe0c9be65
+  lang: bash
+  lines: 1e98304e 122de09f
+  preview: kubectl get agent my-agent -n team-a \
+  form:
+    attr: paths="about-model-providers"
+    only: true
+    lead: ' '
+- paths: about-model-providers
+  block: 15
+  fingerprint: 2e21c6e969de65aa
+  lang: bash
+  lines: 6b020f40 a3f7c8ad
+  preview: export SESSION_ID=$(kagent agent session create --agent my-agent -n team-a -o js
+  form:
+    attr: paths="about-model-providers"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 5
+    fingerprint: 041c51f43caed8cd
+    lang: yaml
+    lines: abbd1bdc 3920e732 ffd3aa49 8c8c4228 ff021788 ee194225 36184fa5 0323852a a5d1ccec 4c83cbea e7e998bc 18532d7c 81c8f441 8432e015 839a5cac ec066aa0 abc56510
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="about-model-providers" >}}
+       kubectl wait modelconfig/shared-model -n shared-config --for=condition=Accepted --timeout=120s
+       # The page assumes team-a was prepared as in "Run agents in multiple namespaces":
+       # the namespace, a WorkerPool, and the team-a-harness Harness. Create them here,
+       # copying the worker image and sandbox class from the install's kagent-default pool.
+       kubectl create namespace team-a
+       kubectl create serviceaccount team-a-worker -n team-a
+       WORKER_IMAGE=$(kubectl get workerpool kagent-default -n kagent -o jsonpath='{.spec.workerImage}')
+       SANDBOX_CLASSES=$(kubectl get workerpool kagent-default -n kagent -o json | jq -c '.spec.sandboxClasses')
+       kubectl apply -f - <<EOF
+       apiVersion: ate.dev/v1
+       kind: WorkerPool
+       metadata:
+         name: team-a-pool
+         namespace: team-a
+         labels:
+           kagent.dev/worker-pool-name: team-a-pool
+           kagent.dev/worker-pool-namespace: team-a
+       spec:
+         replicas: 1
+         sandboxClasses: $SANDBOX_CLASSES
+         workerImage: $WORKER_IMAGE
+         template:
+           serviceAccountName: team-a-worker
+       ---
+       apiVersion: api.kagent.dev/v1alpha3
+       kind: Harness
+       metadata:
+         name: team-a-harness
+         namespace: team-a
+       spec:
+         kagent: {}
+         substrate:
+           workerPoolRef:
+             name: team-a-pool
+           snapshotPolicy:
+             location: s3://ate-snapshots/team-a/
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 11
+    fingerprint: e8933abd1d29f973
+    lang: yaml
+    lines: 3a16d4dd 2d369b08 01233a54 fb3c45a7 9507d1a9 e729e157 18532d7c da6e4323 c353d750
+    preview: 'credentialProvider:'
+  blank_before: []
+  content: |2-
+          {{< doc-test paths="about-model-providers" >}}
+          # The team-a policy admits both namespaces, and the kagent policy from the install is kept.
+          yq -e '.credentialProvider.namespacePolicies[] | select(.atespace == "team-a") | .allowedNamespaces[] | select(. == "shared-config")' substrate-namespace-policies.yaml
+          yq -e '.credentialProvider.namespacePolicies[] | select(.atespace == "kagent")' substrate-namespace-policies.yaml
+          {{< /doc-test >}}
+- after:
+    block: 12
+    fingerprint: adfda32235cf775b
+    lang: bash
+    lines: 7b96d1a1 e89fbda6 2de629b6 1414caa9 96064311 456a193e
+    preview: helm upgrade substrate \
+  blank_before: []
+  content: |2-
+          {{< doc-test paths="about-model-providers" >}}
+          helm get values substrate -n ate-system -o json | jq -e '.credentialProvider.namespacePolicies[] | select(.atespace == "team-a") | .allowedNamespaces | index("shared-config")'
+          kubectl wait workerpool/team-a-pool -n team-a --for=jsonpath='{.status.readyReplicas}'=1 --timeout=900s
+          kubectl wait agent/my-agent -n team-a --for=condition=Ready --timeout=900s
+          {{< /doc-test >}}
+- after:
+    block: 14
+    fingerprint: 71f404cbe62d64e4
+    lang: console
+    lines: 71f404cb
+    preview: All runtime references resolved
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="about-model-providers" >}}
+       [[ "$(kubectl get agent my-agent -n team-a -o jsonpath='{.status.conditions[?(@.type=="ResolvedRefs")].message}')" == "All runtime references resolved" ]]
+       # The kagent CLI starts its own port-forward in the namespace that -n names,
+       # which has no controller. The page has the reader start a port-forward to the
+       # controller first. The runner rejects port-forward, so publish port 8083 on
+       # localhost with a NodePort Service and a socat container instead.
+       kubectl apply -f - <<EOF
+       apiVersion: v1
+       kind: Service
+       metadata:
+         name: doctest-pub-8083
+         namespace: kagent
+       spec:
+         type: NodePort
+         selector: $(kubectl get svc kagent-controller -n kagent -o jsonpath='{.spec.selector}')
+         ports:
+         - port: 8083
+           targetPort: $(kubectl get svc kagent-controller -n kagent -o jsonpath='{.spec.ports[?(@.port==8083)].targetPort}')
+       EOF
+       node_port=$(kubectl get svc doctest-pub-8083 -n kagent -o jsonpath='{.spec.ports[0].nodePort}')
+       node=$(kubectl get nodes -o jsonpath='{.items[0].metadata.name}')
+       docker rm -f doctest-pub-8083 >/dev/null 2>&1 || true
+       docker run -d --name doctest-pub-8083 --network kind -p 127.0.0.1:8083:8083 alpine:3.20 \
+         sh -c "apk add --no-cache socat >/dev/null && exec socat TCP-LISTEN:8083,fork,reuseaddr TCP:$node:$node_port"
+       ok=0; for i in $(seq 1 30); do kagent agent list -n kagent >/dev/null 2>&1 && { ok=1; break; }; sleep 2; done; [ "$ok" = 1 ]
+       {{< /doc-test >}}
+- after:
+    section: Share a ModelConfig across namespaces
+    line: 2ec9cdfd7b0aa107
+    occurrence: 0
+    words: b9776d7d 5d347fd9 98c276ad b9776d7d 9372c470 043a7187 5782b186
+    block_before:
+      block: 15
+      fingerprint: 2e21c6e969de65aa
+      lang: bash
+      lines: 6b020f40 a3f7c8ad
+      preview: export SESSION_ID=$(kagent agent session create --agent my-agent -n team-a -o js
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="about-model-providers" >}}
+       # A reply proves the credential grant. Without it the turn fails with 403 Forbidden.
+       [[ "$SESSION_ID" =~ ^[0-9a-f-]{36}$ ]] || { echo "unexpected session id: $SESSION_ID"; exit 1; }
+       reply=$(kagent agent invoke --session $SESSION_ID --task "What is 2+2? Answer with the number only.")
+       echo "$reply"
+       grep -q 4 <<<"$reply"
+       docker rm -f doctest-pub-8083 >/dev/null 2>&1 || true
+       kubectl delete svc doctest-pub-8083 -n kagent --ignore-not-found
+       {{< /doc-test >}}

@@ -29,48 +29,135 @@
 version: 1
 mode: kubernetes
 content_root: content/kagent/{version}
-prerequisites: {}
+prerequisites:
+  # kagent and Agent Substrate from the kagent CLI (`kagent install`), with the
+  # development PostgreSQL database. OPENAI_API_KEY comes from the CI secret of
+  # the same name; the page's own `export OPENAI_API_KEY=...` block is left
+  # untagged so that it never overwrites the real key. A hidden step waits for
+  # the kagent-default WorkerPool and the default-model-config ModelConfig.
+  # Agent Substrate needs Kubernetes 1.37, so the clusters come from kind
+  # v0.33.0, whose default node image is 1.37.
+  install:
+    page: setup/installation.md
+    path: install
+  # The Harness, AgentTemplate, and Agent from Your first agent
+  # (my-first-harness, my-first-template, my-first-agent in kagent), waited
+  # for Ready, without that page's Session steps or its cleanup. Needs install.
+  first-agent:
+    page: get-started/your-first-agent.md
+    path: first-agent
+  # Jaeger, Prometheus, and the OTel collector from the lightweight stack page,
+  # kagent and Agent Substrate telemetry export, and the controller metrics
+  # role binding, with a wait after each. Needs install and first-agent,
+  # because it waits on my-first-agent's new revision.
+  otel-light:
+    page: observability/lightweight-otel-stack.md
+    path: otel-light
+  # The guest-image Helm upgrade and the `python` SandboxTemplate from the
+  # Sandbox templates page, waited for Ready. Needs install.
+  sandbox-template:
+    page: sandboxes/templates.md
+    path: sandbox-template
 scenarios:
-  a2a-byo-schema:
-    type: schema
+  a2a-agents:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
+    page: examples/a2a-agents.md
+    path: a2a-agents
+  a2a-byo:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
     page: examples/a2a-byo.md
-    path: all
-    scaffolded: "2026-12-02"
-  about-model-providers-schema:
-    type: schema
+    path: a2a-byo
+  about-model-providers:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
     page: setup/model-providers/about-model-providers.md
-    path: all
-    scaffolded: "2026-12-02"
-  about-tools-schema:
-    type: schema
+    path: about-model-providers
+  about-tools:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
     page: skills-and-mcp/about-tools.md
-    path: all
-    scaffolded: "2026-12-02"
-  agent-delegation-schema:
-    type: schema
+    path: about-tools
+  agent-delegation:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
     page: examples/agent-delegation.md
-    path: all
-    scaffolded: "2026-12-02"
-  agent-harness-schema:
-    type: schema
+    path: agent-delegation
+  agent-harness:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
     page: agents/agent-harness.md
-    path: all
-    scaffolded: "2026-12-02"
-  agent-memory-schema:
-    type: schema
+    path: agent-harness
+  agent-memory:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
     page: agents/agent-memory.md
-    path: all
-    scaffolded: "2026-12-02"
-  agent-sandbox-tools-schema:
-    type: schema
+    path: agent-memory
+  agent-sandbox-tools:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - sandbox-template
     page: sandboxes/agent-sandbox-tools.md
-    path: all
-    scaffolded: "2026-12-02"
-  agentgateway-schema:
-    type: schema
+    path: agent-sandbox-tools
+  agent-substrate:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
+    page: examples/agent-substrate.md
+    path: agent-substrate
+  agentgateway:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
     page: examples/agentgateway.md
-    path: all
-    scaffolded: "2026-12-02"
+    path: agentgateway
+    check_output: true
+  agents-via-mcp:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
+    page: examples/agents-via-mcp.md
+    path: agents-via-mcp
   amazon-bedrock-schema:
     type: schema
     page: setup/model-providers/amazon-bedrock.md
@@ -81,6 +168,16 @@ scenarios:
     page: setup/model-providers/anthropic.md
     path: all
     scaffolded: "2026-12-02"
+  audit-prompts:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
+    - otel-light
+    page: observability/audit-prompts.md
+    path: audit-prompts
   azure-ai-foundry-schema:
     type: schema
     page: setup/model-providers/azure-ai-foundry.md
@@ -91,146 +188,352 @@ scenarios:
     page: setup/model-providers/azure-openai.md
     path: all
     scaffolded: "2026-12-02"
-  bring-your-own-agent-schema:
-    type: schema
+  bring-your-own-agent:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
     page: agents/bring-your-own-agent.md
-    path: all
-    scaffolded: "2026-12-02"
-  byo-agentgateway-schema:
-    type: schema
+    path: bring-your-own-agent
+  byo-agentgateway:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
     page: setup/model-providers/byo-agentgateway.md
-    path: all
-    scaffolded: "2026-12-02"
-  byo-openai-schema:
-    type: schema
+    path: byo-agentgateway
+  byo-openai:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
     page: setup/model-providers/byo-openai.md
-    path: all
-    scaffolded: "2026-12-02"
+    path: byo-openai
   claude-managed-agents-schema:
     type: schema
     page: sandboxes/claude-managed-agents.md
     path: all
     scaffolded: "2026-12-02"
-  context-management-schema:
-    type: schema
+  cli:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - sandbox-template
+    page: sandboxes/cli.md
+    path: cli
+  context-management:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
     page: agents/context-management.md
-    path: all
-    scaffolded: "2026-12-02"
-  core-concepts-schema:
-    type: schema
+    path: context-management
+  core-concepts:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
     page: about/core-concepts.md
-    path: all
-    scaffolded: "2026-12-02"
-  debug-schema:
-    type: schema
+    path: core-concepts
+  debug:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
     page: operations/debug.md
-    path: all
-    scaffolded: "2026-12-02"
-  declarative-agents-schema:
-    type: schema
+    path: debug
+  declarative-agents:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
     page: agents/declarative-agents.md
-    path: all
-    scaffolded: "2026-12-02"
-  documentation-agent-schema:
-    type: schema
+    path: declarative-agents
+  documentation-agent:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
     page: examples/documentation-agent.md
-    path: all
-    scaffolded: "2026-12-02"
-  egress-policies-schema:
-    type: schema
+    path: documentation-agent
+  egress-policies:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
     page: agents/egress-policies.md
-    path: all
-    scaffolded: "2026-12-02"
+    path: egress-policies
+  export-to-helm:
+    type: functional
+    needs:
+    - install
+    page: operations/export-to-helm.md
+    path: export-to-helm
   gemini-schema:
     type: schema
     page: setup/model-providers/gemini.md
     path: all
     scaffolded: "2026-12-02"
-  human-in-the-loop-schema:
-    type: schema
+  human-in-the-loop:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
     page: agents/human-in-the-loop.md
-    path: all
-    scaffolded: "2026-12-02"
+    path: human-in-the-loop
+  identity:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    page: about/substrate-runtime/identity.md
+    path: identity
+  installation-helm:
+    # No needs: installs kagent from scratch with Helm, the page's second install
+    # path, with an in-cluster PostgreSQL that hidden steps create, then checks
+    # the same readiness as the install prerequisite.
+    type:
+    - schema
+    - functional
+    page: setup/installation.md
+    path: installation-helm
+  launch-ui:
+    type:
+    - functional
+    needs:
+    - install
+    page: ui/launch-ui.md
+    path: launch-ui
+  lightweight-otel-stack:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
+    page: observability/lightweight-otel-stack.md
+    path: lightweight-otel-stack
+  metrics:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
+    - otel-light
+    page: observability/metrics.md
+    path: metrics
   mistral-schema:
     type: schema
     page: setup/model-providers/mistral.md
     path: all
     scaffolded: "2026-12-02"
-  multiple-namespaces-schema:
-    type: schema
+  multiple-namespaces:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
     page: operations/multiple-namespaces.md
-    path: all
-    scaffolded: "2026-12-02"
+    path: multiple-namespaces
+  networking-and-egress:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
+    page: about/substrate-runtime/networking-and-egress.md
+    path: networking-and-egress
   ollama-schema:
     type: schema
     page: setup/model-providers/ollama.md
     path: all
     scaffolded: "2026-12-02"
-  openai-schema:
-    type: schema
+  openai:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
     page: setup/model-providers/openai.md
-    path: all
-    scaffolded: "2026-12-02"
-  otel-stack-schema:
-    type: schema
+    path: openai
+  operational-considerations:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
+    page: operations/operational-considerations.md
+    path: operational-considerations
+  otel-stack:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
     page: observability/otel-stack.md
-    path: all
-    scaffolded: "2026-12-02"
-  plugins-schema:
-    type: schema
+    path: otel-stack
+  plugins:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
     page: skills-and-mcp/plugins.md
-    path: all
-    scaffolded: "2026-12-02"
-  sandboxing-schema:
-    type: schema
+    path: plugins
+  reverse-proxy:
+    type:
+    - functional
+    needs:
+    - install
+    page: ui/reverse-proxy.md
+    path: reverse-proxy
+  sandboxing:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
     page: about/substrate-runtime/sandboxing.md
-    path: all
-    scaffolded: "2026-12-02"
-  skills-and-mcp-skills-schema:
-    type: schema
-    page: skills-and-mcp/skills.md
-    path: all
-    scaffolded: "2026-12-02"
-  skills-schema:
-    type: schema
+    path: sandboxing
+  scheduled-runs:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
+    page: agents/scheduled-runs.md
+    path: scheduled-runs
+  skills:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
     page: examples/skills.md
-    path: all
-    scaffolded: "2026-12-02"
-  structured-output-schema:
-    type: schema
+    path: skills
+  skills-and-mcp-skills:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    page: skills-and-mcp/skills.md
+    path: skills
+  structured-output:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
     page: agents/structured-output.md
-    path: all
-    scaffolded: "2026-12-02"
-  system-prompts-schema:
-    type: schema
+    path: structured-output
+  substrate-telemetry:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
+    page: observability/substrate-telemetry.md
+    path: substrate-telemetry
+  system-prompts:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
     page: agents/system-prompts.md
-    path: all
-    scaffolded: "2026-12-02"
-  templates-schema:
-    type: schema
+    path: system-prompts
+  templates:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
     page: sandboxes/templates.md
-    path: all
-    scaffolded: "2026-12-02"
-  tune-agent-substrate-schema:
-    type: schema
+    path: templates
+  tracing:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
+    - otel-light
+    page: observability/tracing.md
+    path: tracing
+  tune-agent-substrate:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
     page: operations/tune-agent-substrate.md
-    path: all
-    scaffolded: "2026-12-02"
+    path: tune-agent-substrate
+  uninstall:
+    type: functional
+    needs:
+    - install
+    page: operations/uninstall.md
+    path: uninstall
+  upgrade:
+    # No needs: install would put 1.0.1 in place, the version this page
+    # upgrades TO. Hidden steps on the page install 1.0.0 and export it to
+    # Helm first.
+    type: functional
+    page: operations/upgrade.md
+    path: upgrade
   xai-schema:
     type: schema
     page: setup/model-providers/xai.md
     path: all
     scaffolded: "2026-12-02"
-  your-first-agent-schema:
-    type: schema
+  your-first-agent:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
     page: get-started/your-first-agent.md
-    path: all
-    scaffolded: "2026-12-02"
-  your-first-mcp-tool-schema:
-    type: schema
+    path: your-first-agent
+  your-first-mcp-tool:
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    - first-agent
     page: get-started/your-first-mcp-tool.md
-    path: all
-    scaffolded: "2026-12-02"
+    path: your-first-mcp-tool
 skip:
 # Section and tree indexes: cards and links only.
 - page: _index.md
@@ -259,6 +562,13 @@ skip:
 - page: about/what-is-kagent.md
 - page: agents/share-a-session.md
 - page: not-in-version.md
+# Needs an external PostgreSQL with pgvector and verify-full TLS, a 0.10.x
+# install to export from, and hand-written AgentTemplates (placeholders).
+- page: operations/upgrade-from-0x.md
+# Every command reaches the controller on localhost through a port-forward
+# (grpcurl, MCP clients), which the runner does not run.
+- page: sandboxes/grpc.md
+- page: sandboxes/mcp-clients.md
 - page: sandboxes/about.md
 - page: setup/model-providers/google-vertexai.md
 - page: setup/model-providers/sap-ai-core.md

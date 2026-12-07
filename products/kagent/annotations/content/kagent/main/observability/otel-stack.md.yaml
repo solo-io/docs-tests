@@ -1,0 +1,363 @@
+format: 1
+source: content/kagent/main/observability/otel-stack.md
+blocks:
+- b1f53fa4a12824a8 mermaid
+- 0aca4442de23b214 bash
+- 5d559d6099a8a601 bash
+- afd883758b6fa00b bash
+- 7dd045e2241b8059 console
+- 100b8a4860da4c8c bash
+- 9b2389a5e574e959 bash
+- e2bc5a45561447ea console
+- 33160f8c5da8a75a bash
+- f762e974454226be yaml
+- ed1c3c414500ed3d bash
+- 5e037f659279f128 console
+- 9d4b99f6984513ac bash
+- 41e1ae3519208d68 bash
+- 995f8dee11e3755a bash
+- 8b6ec49d18ccc2e2 bash
+- 8c34a172727ea63b bash
+- cc3efc8ec9fcc4fe bash
+- 03c91671e4f1400a bash
+- 8ba5c00e03e53d46 bash
+- 704acf3aef96c620 bash
+- 8286a58be648f75a bash
+- 5f234c08efa2ff11 bash
+- 456445911efcf0b3 text
+- 6d976ec4f2422985 text
+- e38c6eecdfb4e952 text
+- 3ac91d9f53f88ad9 bash
+- 5627d769df3986a6 bash
+tags:
+- paths: otel-stack
+  block: 1
+  fingerprint: 0aca4442de23b214
+  lang: bash
+  lines: 9459870a 17a7076e 3c63eec9 36742406 0b570272 c0e581a5 e4bc2178 49bc3c18 aa5a7b47 9560a40c fc690ea7 15141591 9b41ecbe 1c31dda0 bdecf485 abc56510
+  preview: helm upgrade --install tempo tempo \
+  form:
+    attr: paths="otel-stack"
+    only: true
+    lead: ' '
+- paths: otel-stack
+  block: 2
+  fingerprint: 5d559d6099a8a601
+  lang: bash
+  lines: de13793e 17a7076e c519e3e3 97c47a9a 0b570272 a641f532 456469bd b823b136 c794c548 d5ec3fae 07ea4397 5528c115 18e9058d 86c75b8d 0d7a40bb 47fd10c1 8cb1880e 36cbe0dc b2c7d028 6566d421 e115206d 97bcd5e0 c0e581a5 ff7360cf c7b0ee13 a1c5573d e4bc2178 d620c590 e4bc2178 5aff61a9 e4bc2178 20fe4dbd 28f801e6 e4bc2178 188e27df 3ecb9f77 3c053919 e4bc2178 50c39ac0 e4bc2178 8957fd96 e4bc2178 093785e8 a7a2adcd 4fafa0d3 3897150c c483b266 e5f9d686 bb85cefe 0eb31522 cc9dba6f 0eb31522 2ecc5143 0eb31522 8224dae4 0eb31522 15968281 0eb31522 e79f6c4d 0eb31522 7a2ad882 0eb31522 d62a555d 0eb31522 43b772b1 0eb31522 7f3b0621 0eb31522 8b7bb22b 0eb31522 8ce0fb11 0eb31522 abc56510
+  preview: helm upgrade --install loki loki \
+  form:
+    attr: paths="otel-stack"
+    only: true
+    lead: ' '
+- paths: otel-stack
+  block: 3
+  fingerprint: afd883758b6fa00b
+  lang: bash
+  lines: afd88375
+  preview: kubectl get pods -n telemetry
+  form:
+    attr: paths="otel-stack"
+    only: true
+    lead: ' '
+- paths: otel-stack
+  block: 5
+  fingerprint: 100b8a4860da4c8c
+  lang: bash
+  lines: 38eb7a0c 46cdbe39 4f088f1b 97c47a9a 0b570272 2769a329 e4bc2178 0202f954 e4bc2178 e0a8668f 442db5ed 708292ae cf9ab9d2 9046a3c1 b174adb8 97ab50d8 47759dc9 987abded c31eb6e7 03962993 163f71ee b2d31068 1e34f7ca abc56510
+  preview: helm upgrade --install kube-prometheus-stack kube-prometheus-stack \
+  form:
+    attr: paths="otel-stack"
+    only: true
+    lead: ' '
+- paths: otel-stack
+  block: 6
+  fingerprint: 9b2389a5e574e959
+  lang: bash
+  lines: 9b2389a5
+  preview: kubectl get pods -n telemetry -l 'app.kubernetes.io/name in (prometheus,grafana)
+  form:
+    attr: paths="otel-stack"
+    only: true
+    lead: ' '
+- paths: otel-stack
+  block: 8
+  fingerprint: 33160f8c5da8a75a
+  lang: bash
+  lines: 6378ea4a 908fd025 0fb5f746 97c47a9a 5f547db0 ddaedbcf 51b3893f a08a3033 7b874c78 0ff65a1a 4c41216c ff7360cf 4fe9eed8 be736240 9693ecf1 2180b199 aa5a7b47 9560a40c fc690ea7 15141591 9b41ecbe 1c31dda0 bdecf485 3e81ada3 04bcdd4a 311f75ec 317c7848 e0b1c3bd e867878c 4d30e176 c8986449 a79be63c 049d5924 664b6711 be9276fc 330d9ea1 d3b9e99c bec8ba15 0dbada89 c1862182 c8986449 83061787 7a2c6499 e73affc7 e164c15f 73c054bf 98e9ed86 11a520c1 d0117d8a 11a520c1 08b44f6b 11a520c1 87f086cb 74f3d4df 57027583 11a520c1 1be2cb2f 11a520c1 74012a17 11a520c1 c7b3840f 11a520c1 23e4c81d 9e98843c da28afa2 3195c5f5 0caee1db 27d10e7b e297c0e9 e0a8668f df1ece05 448d3d23 ff7360cf 3897150c 1738e439 80a766f7 6f411f1c a6f39abe 3c7e971b eb330b86 6f411f1c bd3874e4 3ec59c71 540f5e28 e31f51f5 3ac4e4ad 0555a648 abc56510
+  preview: helm upgrade --install otel-collector opentelemetry-collector \
+  form:
+    attr: paths="otel-stack"
+    only: true
+    lead: ' '
+- paths: otel-stack
+  block: 9
+  fingerprint: f762e974454226be
+  lang: yaml
+  lines: abbd1bdc 1472d231 8321e092 8c8c4228 054fe91a b0c4deaf 36184fa5 8432e015 839a5cac 6be9f34c f775c99b 97bab40e f0d31994 abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="otel-stack"
+    only: true
+    lead: ' '
+- paths: otel-stack
+  block: 10
+  fingerprint: ed1c3c414500ed3d
+  lang: bash
+  lines: ed1c3c41
+  preview: kubectl get pods -n telemetry -l app.kubernetes.io/instance=otel-collector
+  form:
+    attr: paths="otel-stack"
+    only: true
+    lead: ' '
+- paths: otel-stack
+  block: 12
+  fingerprint: 9d4b99f6984513ac
+  lang: bash
+  lines: 4ff9e0e1 91a84529 22103d5b 483d5503 6aae6ef4 a4c3ed04 fdd621a4 f29b41ef
+  preview: for i in $(seq 1 60); do
+  form:
+    attr: paths="otel-stack"
+    only: true
+    lead: ' '
+- paths: otel-stack
+  block: 13
+  fingerprint: 41e1ae3519208d68
+  lang: bash
+  lines: 70f0b2d5 da8301de 736eb2b9 5c05082b 96064311 0b570272 2180b199 0f0c39df 80a766f7 6ff4b93a 8def7c01 eb330b86 6ff4b93a 8def7c01 540f5e28 6ff4b93a 8def7c01 ee8f3b73 0f0c39df 80a766f7 6ff4b93a 8def7c01 eb330b86 6ff4b93a 8def7c01 540f5e28 6ff4b93a 8def7c01 adc43cf7 540f5e28 ff7360cf e32c33a9 ff7360cf 710c0919 4abe8bbb b0c4deaf abc56510
+  preview: helm upgrade kagent \
+  form:
+    attr: paths="otel-stack"
+    only: true
+    lead: ' '
+- paths: otel-stack
+  block: 14
+  fingerprint: 995f8dee11e3755a
+  lang: bash
+  lines: 995f8dee
+  preview: kubectl rollout status deployment/kagent-controller -n kagent --timeout=300s
+  form:
+    attr: paths="otel-stack"
+    only: true
+    lead: ' '
+- paths: otel-stack
+  block: 15
+  fingerprint: 8b6ec49d18ccc2e2
+  lang: bash
+  lines: 4ff9e0e1 f1bbbdb0 bb876c34 c5d9db58 6aae6ef4 a4c3ed04
+  preview: for i in $(seq 1 60); do
+  form:
+    attr: paths="otel-stack"
+    only: true
+    lead: ' '
+- paths: otel-stack
+  block: 16
+  fingerprint: 8c34a172727ea63b
+  lang: bash
+  lines: 77ea3e78 54f46170 2de629b6 1414caa9 96064311 3f198a05 08a32175 8b73263e 7b96d1a1 e89fbda6 2de629b6 1414caa9 96064311 3f198a05 08a32175 8b73263e
+  preview: helm upgrade substrate-atelet \
+  form:
+    attr: paths="otel-stack"
+    only: true
+    lead: ' '
+- paths: otel-stack
+  block: 17
+  fingerprint: cc3efc8ec9fcc4fe
+  lang: bash
+  lines: cc3efc8e
+  preview: kubectl get pods -n ate-system
+  form:
+    attr: paths="otel-stack"
+    only: true
+    lead: ' '
+- paths: otel-stack
+  block: 18
+  fingerprint: 03c91671e4f1400a
+  lang: bash
+  lines: 03c91671
+  preview: export SESSION_ID=$(kagent agent session create --agent my-first-agent -o json |
+  form:
+    attr: paths="otel-stack"
+    only: true
+    lead: ' '
+- paths: otel-stack
+  block: 19
+  fingerprint: 8ba5c00e03e53d46
+  lang: bash
+  lines: 4ff9e0e1 91a84529 22103d5b 483d5503 6aae6ef4 a4c3ed04 f49bc769 ad2c3698
+  preview: for i in $(seq 1 60); do
+  form:
+    attr: paths="otel-stack"
+    only: true
+    lead: ' '
+- paths: otel-stack
+  block: 20
+  fingerprint: 704acf3aef96c620
+  lang: bash
+  lines: 03c91671 2ff65f6a f8cf3534
+  preview: export SESSION_ID=$(kagent agent session create --agent my-first-agent -o json |
+  form:
+    attr: paths="otel-stack"
+    only: true
+    lead: ' '
+- paths: otel-stack
+  block: 21
+  fingerprint: 8286a58be648f75a
+  lang: bash
+  lines: ea3d3039 aaa4ed99
+  preview: kubectl get secret -n telemetry kube-prometheus-stack-grafana \
+  form:
+    attr: paths="otel-stack"
+    only: true
+    lead: ' '
+- paths: otel-stack
+  block: 26
+  fingerprint: 3ac91d9f53f88ad9
+  lang: bash
+  lines: 70f0b2d5 da8301de 736eb2b9 d9f4023d 19568724 0994103d 2c00b96c eefcc27d 77ea3e78 54f46170 2de629b6 0932b600 f1a90355 c8fb4a9f 7b96d1a1 e89fbda6 2de629b6 0932b600 f1a90355 c8fb4a9f
+  preview: helm upgrade kagent \
+  form:
+    attr: paths="otel-stack"
+    only: true
+    lead: ' '
+- paths: otel-stack
+  block: 27
+  fingerprint: 5627d769df3986a6
+  lang: bash
+  lines: c73b4e6e 8ff3dd69 a0aa3f0a
+  preview: kubectl delete servicemonitor otel-collector -n telemetry
+  form:
+    attr: paths="otel-stack"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 2
+    fingerprint: 5d559d6099a8a601
+    lang: bash
+    lines: de13793e 17a7076e c519e3e3 97c47a9a 0b570272 a641f532 456469bd b823b136 c794c548 d5ec3fae 07ea4397 5528c115 18e9058d 86c75b8d 0d7a40bb 47fd10c1 8cb1880e 36cbe0dc b2c7d028 6566d421 e115206d 97bcd5e0 c0e581a5 ff7360cf c7b0ee13 a1c5573d e4bc2178 d620c590 e4bc2178 5aff61a9 e4bc2178 20fe4dbd 28f801e6 e4bc2178 188e27df 3ecb9f77 3c053919 e4bc2178 50c39ac0 e4bc2178 8957fd96 e4bc2178 093785e8 a7a2adcd 4fafa0d3 3897150c c483b266 e5f9d686 bb85cefe 0eb31522 cc9dba6f 0eb31522 2ecc5143 0eb31522 8224dae4 0eb31522 15968281 0eb31522 e79f6c4d 0eb31522 7a2ad882 0eb31522 d62a555d 0eb31522 43b772b1 0eb31522 7f3b0621 0eb31522 8b7bb22b 0eb31522 8ce0fb11 0eb31522 abc56510
+    preview: helm upgrade --install loki loki \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="otel-stack" >}}
+       # The charts return before their pods are Ready. Wait for both backends.
+       for i in $(seq 1 60); do kubectl get pod tempo-0 loki-0 -n telemetry >/dev/null 2>&1 && break; sleep 5; done
+       kubectl wait pod/tempo-0 pod/loki-0 -n telemetry --for=condition=Ready --timeout=600s
+       {{< /doc-test >}}
+- after:
+    block: 5
+    fingerprint: 100b8a4860da4c8c
+    lang: bash
+    lines: 38eb7a0c 46cdbe39 4f088f1b 97c47a9a 0b570272 2769a329 e4bc2178 0202f954 e4bc2178 e0a8668f 442db5ed 708292ae cf9ab9d2 9046a3c1 b174adb8 97ab50d8 47759dc9 987abded c31eb6e7 03962993 163f71ee b2d31068 1e34f7ca abc56510
+    preview: helm upgrade --install kube-prometheus-stack kube-prometheus-stack \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="otel-stack" >}}
+       # The Prometheus Operator creates the Prometheus pod after the chart returns.
+       kubectl rollout status deployment/kube-prometheus-stack-grafana -n telemetry --timeout=600s
+       for i in $(seq 1 60); do kubectl get pod prometheus-kube-prometheus-stack-prometheus-0 -n telemetry >/dev/null 2>&1 && break; sleep 5; done
+       kubectl wait pod/prometheus-kube-prometheus-stack-prometheus-0 -n telemetry --for=condition=Ready --timeout=600s
+       {{< /doc-test >}}
+- after:
+    block: 8
+    fingerprint: 33160f8c5da8a75a
+    lang: bash
+    lines: 6378ea4a 908fd025 0fb5f746 97c47a9a 5f547db0 ddaedbcf 51b3893f a08a3033 7b874c78 0ff65a1a 4c41216c ff7360cf 4fe9eed8 be736240 9693ecf1 2180b199 aa5a7b47 9560a40c fc690ea7 15141591 9b41ecbe 1c31dda0 bdecf485 3e81ada3 04bcdd4a 311f75ec 317c7848 e0b1c3bd e867878c 4d30e176 c8986449 a79be63c 049d5924 664b6711 be9276fc 330d9ea1 d3b9e99c bec8ba15 0dbada89 c1862182 c8986449 83061787 7a2c6499 e73affc7 e164c15f 73c054bf 98e9ed86 11a520c1 d0117d8a 11a520c1 08b44f6b 11a520c1 87f086cb 74f3d4df 57027583 11a520c1 1be2cb2f 11a520c1 74012a17 11a520c1 c7b3840f 11a520c1 23e4c81d 9e98843c da28afa2 3195c5f5 0caee1db 27d10e7b e297c0e9 e0a8668f df1ece05 448d3d23 ff7360cf 3897150c 1738e439 80a766f7 6f411f1c a6f39abe 3c7e971b eb330b86 6f411f1c bd3874e4 3ec59c71 540f5e28 e31f51f5 3ac4e4ad 0555a648 abc56510
+    preview: helm upgrade --install otel-collector opentelemetry-collector \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="otel-stack" >}}
+       kubectl rollout status deployment/otel-collector -n telemetry --timeout=300s
+       {{< /doc-test >}}
+- after:
+    block: 13
+    fingerprint: 41e1ae3519208d68
+    lang: bash
+    lines: 70f0b2d5 da8301de 736eb2b9 5c05082b 96064311 0b570272 2180b199 0f0c39df 80a766f7 6ff4b93a 8def7c01 eb330b86 6ff4b93a 8def7c01 540f5e28 6ff4b93a 8def7c01 ee8f3b73 0f0c39df 80a766f7 6ff4b93a 8def7c01 eb330b86 6ff4b93a 8def7c01 540f5e28 6ff4b93a 8def7c01 adc43cf7 540f5e28 ff7360cf e32c33a9 ff7360cf 710c0919 4abe8bbb b0c4deaf abc56510
+    preview: helm upgrade kagent \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="otel-stack" >}}
+       # The kagent chart creates a ServiceMonitor for the controller metrics.
+       test -n "$(kubectl get servicemonitors -n kagent -o name)"
+       {{< /doc-test >}}
+- after:
+    block: 15
+    fingerprint: 8b6ec49d18ccc2e2
+    lang: bash
+    lines: 4ff9e0e1 f1bbbdb0 bb876c34 c5d9db58 6aae6ef4 a4c3ed04
+    preview: for i in $(seq 1 60); do
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="otel-stack" >}}
+       # The loop above prints Recompiled but never fails. Fail when the revision did not change.
+       [ "$(kubectl get agent my-first-agent -n kagent -o jsonpath='{.status.latestSuccessfulRevision}')" != "$OLD_REVISION" ]
+       kubectl wait agent/my-first-agent -n kagent --for=condition=Ready --timeout=900s
+       {{< /doc-test >}}
+- after:
+    block: 18
+    fingerprint: 03c91671e4f1400a
+    lang: bash
+    lines: 03c91671
+    preview: export SESSION_ID=$(kagent agent session create --agent my-first-agent -o json |
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="otel-stack" >}}
+       [ -n "$SESSION_ID" ]
+       [ "$SESSION_ID" != "null" ]
+       {{< /doc-test >}}
+- after:
+    block: 19
+    fingerprint: 8ba5c00e03e53d46
+    lang: bash
+    lines: 4ff9e0e1 91a84529 22103d5b 483d5503 6aae6ef4 a4c3ed04 f49bc769 ad2c3698
+    preview: for i in $(seq 1 60); do
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="otel-stack" >}}
+       # The step prints Outdated without failing. Fail on Outdated.
+       [ "$SESSION_REVISION" = "${REVISIONS#* }" ]
+       {{< /doc-test >}}
+- after:
+    block: 20
+    fingerprint: 704acf3aef96c620
+    lang: bash
+    lines: 03c91671 2ff65f6a f8cf3534
+    preview: export SESSION_ID=$(kagent agent session create --agent my-first-agent -o json |
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="otel-stack" >}}
+       # Query each backend from a pod in the cluster until the telemetry of the requests arrives.
+       check() {
+         local name=$1 want=$2 out
+         shift 2
+         dtcurl() { kubectl get pod doctest-curl -n telemetry >/dev/null 2>&1 || { kubectl run doctest-curl -n telemetry --image=curlimages/curl:8.11.1 --restart=Never --command -- sleep 86400 >/dev/null && kubectl wait pod/doctest-curl -n telemetry --for=condition=Ready --timeout=180s >/dev/null; }; kubectl exec -n telemetry doctest-curl -- curl "$@"; }
+         out=$(dtcurl -sS -G "$@") || return 1
+         grep -qE "$want" <<<"$out"
+       }
+       retry() { for i in $(seq 1 30); do "$@" && return 0; sleep 10; done; "$@"; }
+       TEMPO=http://tempo.telemetry.svc.cluster.local:3100
+       LOKI=http://loki.telemetry.svc.cluster.local:3100
+       PROM=http://kube-prometheus-stack-prometheus.telemetry.svc.cluster.local:9090
+       # Traces: Tempo holds a trace from the service that the Agent reports as.
+       retry check tempo '"traceID"' "$TEMPO/api/search" --data-urlencode 'tags=service.name=my-first-agent'
+       # Logs: Loki holds the state changes of this Session's Actor, by the query that the Logs tab shows.
+       retry check loki '"values":\[\[' "$LOKI/loki/api/v1/query_range" --data-urlencode 'since=1h' \
+         --data-urlencode "query={service_name=\"ateapi\"} | ate_actor_name=\"session-$SESSION_ID\""
+       # Metrics: Agent Substrate metrics through the collector, controller metrics through the
+       # kagent ServiceMonitor, and the invoke_agent duration that the collector derives from spans.
+       retry check prom-ate '"result":\[\{' "$PROM/api/v1/query" --data-urlencode 'query=ate_workerpool_ready_workers'
+       retry check prom-kagent '"result":\[\{' "$PROM/api/v1/query" --data-urlencode 'query=rpc_server_call_duration_seconds_count{job="kagent-controller-metrics"}'
+       retry check prom-genai '"result":\[\{' "$PROM/api/v1/query" --data-urlencode 'query=gen_ai_invoke_agent_duration_seconds_count'
+       {{< /doc-test >}}
+- after:
+    block: 21
+    fingerprint: 8286a58be648f75a
+    lang: bash
+    lines: ea3d3039 aaa4ed99
+    preview: kubectl get secret -n telemetry kube-prometheus-stack-grafana \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="otel-stack" >}}
+       test -n "$(kubectl get secret -n telemetry kube-prometheus-stack-grafana -o jsonpath='{.data.admin-password}')"
+       {{< /doc-test >}}

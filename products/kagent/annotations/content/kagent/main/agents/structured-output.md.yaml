@@ -1,0 +1,263 @@
+format: 1
+source: content/kagent/main/agents/structured-output.md
+blocks:
+- a17668c48175957e bash
+- 9e9c927a84b2b252 yaml
+- 7d8dd0152904fb2b bash
+- 7f28e2b503b503e8 console
+- 030fff3d9804d844 bash
+- 5540d5eec75d99d2 bash
+- 5bb3ff19175d9c1b console
+- c47c9f9b966dea9d yaml
+- 683e4def85d715dd yaml
+- a6a25297cb82d081 bash
+- 51d5f192f90ae5ba yaml
+- 1f93c439428fa8ca bash
+- 55827b542592ee4e json
+- 115ebff05d776127 console
+- 3327aa70bf21969f bash
+- b64b164b9ffdc9b6 json
+- 073890feb2a3a722 bash
+- 359f3e58d9993d0e bash
+tags:
+- paths: structured-output
+  block: 0
+  fingerprint: a17668c48175957e
+  lang: bash
+  lines: a17668c4
+  preview: kagent version
+  form:
+    attr: paths="structured-output"
+    only: true
+    lead: ' '
+- paths: structured-output
+  block: 1
+  fingerprint: 9e9c927a84b2b252
+  lang: yaml
+  lines: abbd1bdc 3920e732 27e84ab6 8c8c4228 445ab937 221dc5be 36184fa5 ff751dd6 4d716a65 b950b0a1 18d8ff3b 41bc34d2 85a3959b 8afbd5a3 733f1423 3d6f2949 dcab8e2b fa248ef0 6eaa9489 f9879330 62352c32 61177ff2 cb3f91d5 3920e732 2ea034d4 8c8c4228 445ab937 221dc5be 36184fa5 a58565b2 1402ac08 445ab937 1a2f1157 46506ca5 abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="structured-output"
+    only: true
+    lead: ' '
+- paths: structured-output
+  block: 2
+  fingerprint: 7d8dd0152904fb2b
+  lang: bash
+  lines: 7d8dd015
+  preview: kagent agent get structured-answer
+  form:
+    attr: paths="structured-output"
+    only: true
+    lead: ' '
+- paths: structured-output
+  block: 4
+  fingerprint: 030fff3d9804d844
+  lang: bash
+  lines: 030fff3d
+  preview: export SESSION_ID=$(kagent agent session create --agent structured-answer -o jso
+  form:
+    attr: paths="structured-output"
+    only: true
+    lead: ' '
+- paths: structured-output
+  block: 5
+  fingerprint: 5540d5eec75d99d2
+  lang: bash
+  lines: 5540d5ee
+  preview: kagent agent invoke --session $SESSION_ID --task "What is 3 plus 5?"
+  form:
+    attr: paths="structured-output"
+    only: true
+    lead: ' '
+- paths: structured-output
+  block: 7
+  fingerprint: c47c9f9b966dea9d
+  lang: yaml
+  lines: abbd1bdc f1540154 033792b5 8c8c4228 471cbd5d 221dc5be ff72caa3 eb872e47 021fb596 578b7fdc 75d5a96b 417c13fb f4f322ba e52a1813 bda455ec 4fe655e1 d10b36aa abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="structured-output"
+    only: true
+    lead: ' '
+- paths: structured-output
+  block: 8
+  fingerprint: 683e4def85d715dd
+  lang: yaml
+  lines: abbd1bdc 3920e732 27e84ab6 8c8c4228 8622b4b7 221dc5be 36184fa5 ff751dd6 4d716a65 b950b0a1 18d8ff3b 1effb57c 471cbd5d 8cccfa3f cb3f91d5 3920e732 2ea034d4 8c8c4228 8622b4b7 221dc5be 36184fa5 a58565b2 1402ac08 8622b4b7 1a2f1157 46506ca5 abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="structured-output"
+    only: true
+    lead: ' '
+- paths: structured-output
+  block: 9
+  fingerprint: a6a25297cb82d081
+  lang: bash
+  lines: a6a25297
+  preview: kagent agent get structured-answer-shared
+  form:
+    attr: paths="structured-output"
+    only: true
+    lead: ' '
+- paths: structured-output
+  block: 11
+  fingerprint: 1f93c439428fa8ca
+  lang: bash
+  lines: b593f099 c1ca3f06
+  preview: kagent agent invoke --session $SESSION_ID --task "What is 3 plus 5?" -o json \
+  form:
+    attr: paths="structured-output"
+    only: true
+    lead: ' '
+- paths: structured-output
+  block: 14
+  fingerprint: 3327aa70bf21969f
+  lang: bash
+  lines: 3e7f6c2d 72c49d28
+  preview: kubectl get agent structured-answer-shared -n kagent -o json \
+  form:
+    attr: paths="structured-output"
+    only: true
+    lead: ' '
+- paths: structured-output
+  block: 16
+  fingerprint: 073890feb2a3a722
+  lang: bash
+  lines: ddba491d f9ff59a7 15f2e37c
+  preview: kagent agent session list -o json \
+  form:
+    attr: paths="structured-output"
+    only: true
+    lead: ' '
+- paths: structured-output
+  block: 17
+  fingerprint: 359f3e58d9993d0e
+  lang: bash
+  lines: 1c8d1b13 ea08cc57 4b20534b
+  preview: kubectl delete agent structured-answer structured-answer-shared -n kagent
+  form:
+    attr: paths="structured-output"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 0
+    fingerprint: a17668c48175957e
+    lang: bash
+    lines: a17668c4
+    preview: kagent version
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="structured-output" >}}
+       # The CLI must match the installed release.
+       kagent version | grep kagent_version >/dev/null
+       {{< /doc-test >}}
+- after:
+    block: 1
+    fingerprint: 9e9c927a84b2b252
+    lang: yaml
+    lines: abbd1bdc 3920e732 27e84ab6 8c8c4228 445ab937 221dc5be 36184fa5 ff751dd6 4d716a65 b950b0a1 18d8ff3b 41bc34d2 85a3959b 8afbd5a3 733f1423 3d6f2949 dcab8e2b fa248ef0 6eaa9489 f9879330 62352c32 61177ff2 cb3f91d5 3920e732 2ea034d4 8c8c4228 445ab937 221dc5be 36184fa5 a58565b2 1402ac08 445ab937 1a2f1157 46506ca5 abc56510
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="structured-output" >}}
+       # kagent builds a snapshot before it reports Ready, which can take minutes.
+       kubectl wait agent/structured-answer -n kagent --for=condition=Ready --timeout=900s
+       {{< /doc-test >}}
+- after:
+    block: 2
+    fingerprint: 7d8dd0152904fb2b
+    lang: bash
+    lines: 7d8dd015
+    preview: kagent agent get structured-answer
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="structured-output" >}}
+       kagent agent get structured-answer | grep structured-answer | grep True >/dev/null
+       {{< /doc-test >}}
+- after:
+    block: 4
+    fingerprint: 030fff3d9804d844
+    lang: bash
+    lines: 030fff3d
+    preview: export SESSION_ID=$(kagent agent session create --agent structured-answer -o jso
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="structured-output" >}}
+       # The Session ID is a UUID.
+       [[ "$SESSION_ID" =~ ^[0-9a-f-]{36}$ ]] || { echo "unexpected session id: $SESSION_ID"; exit 1; }
+       {{< /doc-test >}}
+- after:
+    block: 5
+    fingerprint: 5540d5eec75d99d2
+    lang: bash
+    lines: 5540d5ee
+    preview: kagent agent invoke --session $SESSION_ID --task "What is 3 plus 5?"
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="structured-output" >}}
+       # The answer must be JSON that matches the schema: an integer answer and a string explanation, nothing else.
+       reply=$(kagent agent invoke --session $SESSION_ID --task "What is 3 plus 5?")
+       echo "$reply"
+       jq -e '.answer == 8 and (.explanation | type == "string") and (keys | sort == ["answer", "explanation"])' <<<"$reply"
+       {{< /doc-test >}}
+- after:
+    block: 8
+    fingerprint: 683e4def85d715dd
+    lang: yaml
+    lines: abbd1bdc 3920e732 27e84ab6 8c8c4228 8622b4b7 221dc5be 36184fa5 ff751dd6 4d716a65 b950b0a1 18d8ff3b 1effb57c 471cbd5d 8cccfa3f cb3f91d5 3920e732 2ea034d4 8c8c4228 8622b4b7 221dc5be 36184fa5 a58565b2 1402ac08 8622b4b7 1a2f1157 46506ca5 abc56510
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="structured-output" >}}
+       kubectl wait agent/structured-answer-shared -n kagent --for=condition=Ready --timeout=900s
+       {{< /doc-test >}}
+- after:
+    block: 9
+    fingerprint: a6a25297cb82d081
+    lang: bash
+    lines: a6a25297
+    preview: kagent agent get structured-answer-shared
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="structured-output" >}}
+       kagent agent get structured-answer-shared | grep structured-answer-shared | grep True >/dev/null
+       {{< /doc-test >}}
+- after:
+    block: 11
+    fingerprint: 1f93c439428fa8ca
+    lang: bash
+    lines: b593f099 c1ca3f06
+    preview: kagent agent invoke --session $SESSION_ID --task "What is 3 plus 5?" -o json \
+  blank_before: []
+  content: |-
+    {{< doc-test paths="structured-output" >}}
+    # The answer is one application/json DataPart that carries the schema digest.
+    parts=$(kagent agent invoke --session $SESSION_ID --task "What is 3 plus 5?" -o json | jq '.task.artifacts[-1].parts')
+    echo "$parts"
+    jq -e 'length == 1 and .[0].mediaType == "application/json" and .[0].data.answer == 8' <<<"$parts"
+    jq -e '.[0].metadata["kagent.dev/a2a/output-schema-sha256"] | test("^[0-9a-f]{64}$")' <<<"$parts"
+    {{< /doc-test >}}
+- after:
+    block: 14
+    fingerprint: 3327aa70bf21969f
+    lang: bash
+    lines: 3e7f6c2d 72c49d28
+    preview: kubectl get agent structured-answer-shared -n kagent -o json \
+  blank_before: []
+  content: |-
+    {{< doc-test paths="structured-output" >}}
+    # On the healthy Agent, both conditions are True.
+    kubectl get agent structured-answer-shared -n kagent -o json \
+      | jq -e '[.status.conditions[] | select(.type == "ResolvedRefs" or .type == "Compatible") | .status] | length == 2 and all(. == "True")'
+    # Remove the key, and expect the failure that the page shows.
+    kubectl patch configmap shared-schemas -n kagent --type=json -p '[{"op":"remove","path":"/data/arithmetic-answer"}]'
+    check() {
+      kubectl get agent structured-answer-shared -n kagent -o json \
+        | jq -e '[.status.conditions[] | select(.type == "ResolvedRefs")][0] | .status == "False" and .reason == "ReferenceResolutionFailed" and (.message | contains("arithmetic-answer")) and (.message | contains("not found"))' \
+        && kubectl get agent structured-answer-shared -n kagent -o json \
+        | jq -e '[.status.conditions[] | select(.type == "Compatible")][0] | .status == "False" and .reason == "Blocked"'
+    }
+    for i in $(seq 1 30); do check && break; sleep 10; done; check
+    {{< /doc-test >}}

@@ -1,0 +1,46 @@
+format: 1
+source: assets/kagent-docs/snippets/observability/audit-verify-steps.md
+blocks:
+- a37ae315a32f1611 bash
+- 5f234c08efa2ff11 bash
+- 7c46693b723f263d text
+- 03794c73c6335874 bash
+tags:
+- paths: audit-prompts
+  block: 0
+  fingerprint: a37ae315a32f1611
+  lang: bash
+  lines: 03c91671 99a17c5c
+  preview: export SESSION_ID=$(kagent agent session create --agent my-first-agent -o json |
+  form:
+    attr: paths="audit-prompts"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 0
+    fingerprint: a37ae315a32f1611
+    lang: bash
+    lines: 03c91671 99a17c5c
+    preview: export SESSION_ID=$(kagent agent session create --agent my-first-agent -o json |
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="audit-prompts" >}}
+       # The generate_content span carries the request with the phrase, the system
+       # instructions, and a reply that is not empty.
+       dtcurl() { kubectl get pod doctest-curl -n telemetry >/dev/null 2>&1 || { kubectl run doctest-curl -n telemetry --image=curlimages/curl:8.11.1 --restart=Never --command -- sleep 86400 >/dev/null && kubectl wait pod/doctest-curl -n telemetry --for=condition=Ready --timeout=180s >/dev/null; }; kubectl exec -n telemetry doctest-curl -- curl "$@"; }
+       jget() { dtcurl -sfS "$1"; }
+       capture_ok() {
+         local out
+         out=$(jget 'http://jaeger.telemetry.svc.cluster.local:16686/api/traces?service=my-first-agent&limit=20') || return 1
+         jq -e '[.data[].spans[]
+           | select(.operationName | startswith("generate_content "))
+           | (.tags | from_entries)
+           | select((.["gen_ai.input.messages"] // "" | tostring | test("Audit check"))
+                    and ((.["gen_ai.system_instructions"] // "") | tostring) != ""
+                    and ((.["gen_ai.output.messages"] // "{}") | tostring) != "{}")
+           ] | length > 0' <<<"$out" >/dev/null
+       }
+       for i in $(seq 1 30); do capture_ok && break; sleep 10; done
+       capture_ok
+       {{< /doc-test >}}

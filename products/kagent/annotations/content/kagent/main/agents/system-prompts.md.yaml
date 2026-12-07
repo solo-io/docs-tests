@@ -1,0 +1,155 @@
+format: 1
+source: content/kagent/main/agents/system-prompts.md
+blocks:
+- ddb9dc51b4f92d74 yaml
+- e82c9fe7599bb003 yaml
+- 7d7a912c0e908296 yaml
+- 100c96a0e2498c9a yaml
+- c6871e6fe217f83c yaml
+- 739f84443c3a3d88 bash
+- a59f0a7b81d93d8c json
+tags:
+- paths: system-prompts
+  block: 1
+  fingerprint: e82c9fe7599bb003
+  lang: yaml
+  lines: abbd1bdc f1540154 033792b5 8c8c4228 2c77bd27 221dc5be ff72caa3 c68e57a4 8d788c62 abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="system-prompts"
+    only: true
+    lead: ' '
+- paths: system-prompts
+  block: 5
+  fingerprint: 739f84443c3a3d88
+  lang: bash
+  lines: 597c9886 311aa974
+  preview: kubectl get agent my-first-agent -n kagent -o json \
+  form:
+    attr: paths="system-prompts"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 1
+    fingerprint: e82c9fe7599bb003
+    lang: yaml
+    lines: abbd1bdc f1540154 033792b5 8c8c4228 2c77bd27 221dc5be ff72caa3 c68e57a4 8d788c62 abc56510
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="system-prompts" >}}
+       PROMPT=$(kubectl get configmap shared-prompts -n kagent -o jsonpath='{.data.kubernetes-assistant}')
+       [[ "$PROMPT" == *"Kubernetes assistant"* ]]
+       {{< /doc-test >}}
+- after:
+    block: 2
+    fingerprint: 7d7a912c0e908296
+    lang: yaml
+    lines: 36184fa5 9dd42a62 2c77bd27 159b98d6
+    preview: 'spec:'
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="system-prompts" >}}
+       OLD_REV=$(kubectl get agent my-first-agent -n kagent -o jsonpath='{.status.desiredRevision}')
+       kubectl apply -f - <<EOF
+       apiVersion: api.kagent.dev/v1alpha3
+       kind: AgentTemplate
+       metadata:
+         name: my-first-template
+         namespace: kagent
+       spec:
+         description: My first kagent agent
+         modelConfig:
+           name: default-model-config
+         systemPromptFrom:
+           name: shared-prompts
+           key: kubernetes-assistant
+       EOF
+       for i in $(seq 1 60); do D=$(kubectl get agent my-first-agent -n kagent -o jsonpath='{.status.desiredRevision}'); L=$(kubectl get agent my-first-agent -n kagent -o jsonpath='{.status.latestSuccessfulRevision}'); [ -n "$D" ] && [ "$D" != "$OLD_REV" ] && [ "$D" = "$L" ] && break; sleep 10; done
+       [ "$D" != "$OLD_REV" ] && [ "$D" = "$L" ]
+       kubectl wait agent/my-first-agent -n kagent --for=condition=Ready --timeout=900s
+       {{< /doc-test >}}
+- after:
+    block: 3
+    fingerprint: 100c96a0e2498c9a
+    lang: yaml
+    lines: 36184fa5 5d2996ba 87e0812a f018005b 501bc0d3 e5e48499 6f91b3b4 a972da48 3e453712
+    preview: 'spec:'
+  blank_before: []
+  content: |-
+    {{< doc-test paths="system-prompts" >}}
+    kubectl patch configmap shared-prompts -n kagent --type merge -p '{"data":{"response-format":"Answer in Markdown, with a one-line summary first."}}'
+    OLD_REV=$(kubectl get agent my-first-agent -n kagent -o jsonpath='{.status.desiredRevision}')
+    kubectl apply -f - <<'EOF'
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: AgentTemplate
+    metadata:
+      name: my-first-template
+      namespace: kagent
+    spec:
+      description: Answers questions about a Kubernetes cluster.
+      modelConfig:
+        name: default-model-config
+      systemPrompt: |-
+        You are {{ .AgentTemplateName }}. {{ .Description }}
+
+        You have these tools available: {{ .ToolNames }}
+
+        {{ include "shared-prompts/response-format" }}
+      promptTemplate:
+        dataSources:
+          - name: shared-prompts
+    EOF
+    for i in $(seq 1 60); do D=$(kubectl get agent my-first-agent -n kagent -o jsonpath='{.status.desiredRevision}'); L=$(kubectl get agent my-first-agent -n kagent -o jsonpath='{.status.latestSuccessfulRevision}'); [ -n "$D" ] && [ "$D" != "$OLD_REV" ] && [ "$D" = "$L" ] && break; sleep 10; done
+    [ "$D" != "$OLD_REV" ] && [ "$D" = "$L" ]
+    kubectl wait agent/my-first-agent -n kagent --for=condition=Ready --timeout=900s
+    kubectl apply -f - <<EOF
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: AgentTemplate
+    metadata:
+      name: my-first-template
+      namespace: kagent
+    spec:
+      description: My first kagent agent
+      modelConfig:
+        name: default-model-config
+      systemPromptFrom:
+        name: shared-prompts
+        key: no-such-key
+    EOF
+    for i in $(seq 1 30); do R=$(kubectl get agent my-first-agent -n kagent -o json | jq -r '.status.conditions[] | select(.type == "ResolvedRefs") | .reason'); [ "$R" = "ReferenceResolutionFailed" ] && break; sleep 10; done
+    [ "$R" = "ReferenceResolutionFailed" ]
+    {{< /doc-test >}}
+- after:
+    block: 5
+    fingerprint: 739f84443c3a3d88
+    lang: bash
+    lines: 597c9886 311aa974
+    preview: kubectl get agent my-first-agent -n kagent -o json \
+  blank_before: []
+  content: |-
+    {{< doc-test paths="system-prompts" >}}
+    COND=$(kubectl get agent my-first-agent -n kagent -o json | jq -c '[.status.conditions[] | select(.type == "ResolvedRefs")]')
+    echo "$COND"
+    [[ "$COND" == *'"status":"False"'* ]]
+    [[ "$COND" == *ReferenceResolutionFailed* ]]
+    [[ "$COND" == *"does not contain key"* ]]
+    kubectl apply -f - <<EOF
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: AgentTemplate
+    metadata:
+      name: my-first-template
+      namespace: kagent
+    spec:
+      description: My first kagent agent
+      modelConfig:
+        name: default-model-config
+      systemPromptFrom:
+        name: shared-prompts
+        key: kubernetes-assistant
+    EOF
+    for i in $(seq 1 30); do R=$(kubectl get agent my-first-agent -n kagent -o json | jq -r '.status.conditions[] | select(.type == "ResolvedRefs") | .status'); [ "$R" = "True" ] && break; sleep 10; done
+    [ "$R" = "True" ]
+    kubectl wait agent/my-first-agent -n kagent --for=condition=Ready --timeout=900s
+    {{< /doc-test >}}
