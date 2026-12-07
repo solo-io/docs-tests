@@ -367,12 +367,67 @@ hidden:
     case "$rt_digest" in sha256:*) ;; *) echo "No digest for golang-adk:$nightly_kagent_chart" >&2; false ;; esac
     export nightly_runtime_image="ghcr.io/kagent-dev/kagent/golang-adk@$rt_digest"
     echo "Agent runtime image $nightly_runtime_image"
-    kubectl() {
-      local args=("$@") i f tmp
-      for i in "${!args[@]}"; do
-        case "${args[$i]}" in -f|--filename) f=$((i + 1)) ;; esac
+    {{< /version >}}
+    # Wait for one agent to become Ready, but stop early when it cannot. The
+    # controller retries a failed golden snapshot build after 15s, 1m, 4m, and 10m,
+    # so a plain `kubectl wait --timeout=900s` keeps waiting for 15 minutes on an
+    # agent that crashes every time. Three failed builds in a row (about two
+    # minutes in) are treated as a real failure. Prints the cause from the worker logs.
+    doctest_wait_agent() {
+      local name=$1 ns=$2 timeout=$3 end status reason msg retry pod
+      end=$(( $(date +%s) + timeout ))
+      while :; do
+        status=$(command kubectl get agent "$name" -n "$ns" -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}' 2>/dev/null || true)
+        if [ "$status" = True ]; then echo "agent.api.kagent.dev/$name condition met"; return 0; fi
+        reason=$(command kubectl get agent "$name" -n "$ns" -o jsonpath='{.status.conditions[?(@.type=="Ready")].reason}' 2>/dev/null || true)
+        msg=$(command kubectl get agent "$name" -n "$ns" -o jsonpath='{.status.conditions[?(@.type=="Ready")].message}' 2>/dev/null || true)
+        retry=$(sed -n 's/.*golden build failed.*, retry \([0-9][0-9]*\).*/\1/p' <<<"$msg")
+        if [ "$reason" = ActorTemplateRetrying ] && [ "${retry:-0}" -ge 3 ]; then
+          echo "error: agents/$name in $ns cannot become Ready: $msg"
+          echo "Recent worker log errors for $name:"
+          command kubectl get pods -A -l ate.dev/worker-pool -o jsonpath='{range .items[*]}{.metadata.namespace}{" "}{.metadata.name}{"\n"}{end}' \
+            | while read -r pns pod; do
+                command kubectl logs -n "$pns" "$pod" --tail=2000 2>/dev/null \
+                  | grep -F "\"ate.template.name\":\"$name-" | grep -i -E 'fail|error|unknown|panic' | tail -5 | cut -c1-600
+              done
+          return 1
+        fi
+        if [ "$(date +%s)" -ge "$end" ]; then
+          echo "error: timed out waiting for the condition on agents/$name (Ready: ${reason:-none} ${msg})"
+          return 1
+        fi
+        sleep 5
       done
-      if [ -z "${f:-}" ] || { [ "${args[0]}" != apply ] && [ "${args[0]}" != create ]; }; then
+    }
+    kubectl() {
+      local args=("$@") i f="" tmp a res="" ns=kagent timeout=30 cond="" other=0
+      # `kubectl wait agent/<name> --for=condition=Ready` uses the wait above.
+      if [ "${args[0]:-}" = wait ]; then
+        i=1
+        while [ "$i" -lt "${#args[@]}" ]; do
+          a=${args[$i]}
+          case "$a" in
+            agent/*|agents/*|agent.api.kagent.dev/*) [ -z "$res" ] && res=${a#*/} || other=1 ;;
+            -n|--namespace) i=$((i + 1)); ns=${args[$i]} ;;
+            --namespace=*) ns=${a#*=} ;;
+            --for=condition=Ready) cond=Ready ;;
+            --timeout=*s) timeout=${a#--timeout=}; timeout=${timeout%s} ;;
+            *) other=1 ;;
+          esac
+          i=$((i + 1))
+        done
+        if [ -n "$res" ] && [ "$cond" = Ready ] && [ "$other" = 0 ] && [[ "$timeout" =~ ^[0-9]+$ ]]; then
+          doctest_wait_agent "$res" "$ns" "$timeout"; return
+        fi
+        command kubectl "$@"; return
+      fi
+      # On a nightly installation, swap the release runtime image in applied manifests.
+      if [ -n "${nightly_runtime_image:-}" ]; then
+        for i in "${!args[@]}"; do
+          case "${args[$i]}" in -f|--filename) f=$((i + 1)) ;; esac
+        done
+      fi
+      if [ -z "$f" ] || { [ "${args[0]}" != apply ] && [ "${args[0]}" != create ]; }; then
         command kubectl "$@"; return
       fi
       if [ "${args[$f]}" = - ]; then
@@ -384,7 +439,6 @@ hidden:
         command kubectl "$@"
       fi
     }
-    {{< /version >}}
     {{< /doc-test >}}
 - after:
     block: 10
