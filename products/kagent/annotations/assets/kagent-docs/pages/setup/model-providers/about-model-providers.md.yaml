@@ -224,7 +224,15 @@ hidden:
        docker rm -f doctest-pub-8083 >/dev/null 2>&1 || true
        docker run -d --name doctest-pub-8083 --network kind -p 127.0.0.1:8083:8083 alpine:3.20 \
          sh -c "apk add --no-cache socat >/dev/null && exec socat TCP-LISTEN:8083,fork,reuseaddr TCP:$node:$node_port"
-       ok=0; for i in $(seq 1 30); do kagent agent list -n kagent >/dev/null 2>&1 && { ok=1; break; }; sleep 2; done; [ "$ok" = 1 ]
+       # Wait on the published port itself. `kagent agent list` would pass before
+       # socat is up, because the CLI opens its own port-forward when nothing
+       # answers on 8083. socat accepts a connection before it can reach the
+       # controller, so require an HTTP status, not just a connection.
+       ok=0; for i in $(seq 1 60); do
+         code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 http://127.0.0.1:8083/ || true)
+         [ "$code" != 000 ] && { ok=1; break; }; sleep 2
+       done; [ "$ok" = 1 ]
+       kagent agent list -n kagent >/dev/null
        {{< /doc-test >}}
 - after:
     section: Share a ModelConfig across namespaces

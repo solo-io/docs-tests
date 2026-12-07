@@ -97,9 +97,7 @@ hidden:
     block_before: null
   content: |2-
        {{< doc-test paths="export-to-helm" >}}
-       {{< version include-if="1.1.x" >}}
-       # On this version the install guide's default path runs `kagent install` with
-       # no CLI configuration file, so an empty file reproduces that installation.
+       # The install guide's default path runs `kagent install` with no CLI
+       # configuration file, so an empty file reproduces that installation.
        test -f kagent-config.yaml || echo '{}' > kagent-config.yaml
-       {{< /version >}}
        {{< /doc-test >}}
