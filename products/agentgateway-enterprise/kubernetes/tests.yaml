@@ -127,8 +127,11 @@ skip:
 - page: documentation/observability/ui.md
 - page: documentation/operations/_index.md
 - page: documentation/operations/agctl.md
+  reason: "The page is a local CLI install/reference guide with OS-specific download, build, sudo, and shell-completion steps, not a stable kind-cluster functional workflow."
 - page: documentation/operations/inspect-config.md
+  reason: "The page depends on an agctl installation and proxy admin port-forwarding, and the existing prerequisites do not provide a stable noninteractive CLI setup."
 - page: documentation/operations/trace-requests.md
+  reason: "The page depends on agctl and includes watch/TUI workflows around the next live request, so it does not provide a deterministic noninteractive functional assertion."
 - page: documentation/quickstart/_index.md
   reason: "Its one command creates the kind cluster that every test already starts with."
 - page: documentation/registry.md
