@@ -88,10 +88,10 @@ skip:
 - page: documentation/resiliency/timeouts/about.md
 - page: documentation/resiliency/timeouts/per-try-timeout.md
 - page: documentation/observability/_index.md
-- page: documentation/observability/metrics/overview.md
 - page: documentation/observability/traces/attribute-reference.md
 - page: documentation/operations/_index.md
 - page: documentation/operations/agctl.md
+  reason: "This install/reference page is OS-specific and local-machine oriented, so it is not suitable for an automatic kind-cluster functional test."
 - page: documentation/operations/inspect-config.md
 - page: documentation/operations/trace-requests.md
 - page: documentation/about/_index.md
@@ -153,6 +153,7 @@ skip:
 - page: documentation/install/_index.md
 - page: documentation/install/argocd.md
 - page: documentation/install/tls.md
+  reason: "This guide includes interactive/local tooling steps and does not provide a deterministic kind-cluster workflow for a functional test."
 - page: _index.md
 - page: documentation/_index.md
 - page: not-in-version.md
@@ -173,6 +174,8 @@ skip:
 - page: reference/api-kubespec/_index.md
 # Devin Desktop has no custom model endpoint; the page points to the standalone egress proxy guide.
 - page: integrations/llm/clients/devin.md
+- page: documentation/observability/metrics/overview.md
+  reason: "A drafted functional test did not pass on a cluster (2026-12-07). Delete this line to draft it again."
 scenarios:
   access-logs:
     type:
