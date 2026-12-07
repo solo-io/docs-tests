@@ -301,8 +301,9 @@ scenarios:
     page: agents/human-in-the-loop.md
     path: human-in-the-loop
   identity:
+    # No schema check: the page's YAML is Helm values and an actorJwt
+    # fragment, not resources that a CRD or kubeconform can validate.
     type:
-    - schema
     - functional
     needs:
     - install
@@ -311,9 +312,10 @@ scenarios:
   installation-helm:
     # No needs: installs kagent from scratch with Helm, the page's second install
     # path, with an in-cluster PostgreSQL that hidden steps create, then checks
-    # the same readiness as the install prerequisite.
+    # the same readiness as the install prerequisite. No schema check: the
+    # page's YAML is Helm values and CLI configuration, not resources that a
+    # CRD or kubeconform can validate.
     type:
-    - schema
     - functional
     page: setup/installation.md
     path: installation-helm
