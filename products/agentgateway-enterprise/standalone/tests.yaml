@@ -50,6 +50,7 @@ skip:
 - page: documentation/llm/cost-controls/_index.md
 - page: documentation/llm/cost-controls/budget-limits/_index.md
 - page: documentation/llm/playground.md
+  reason: "The playground is a UI; the one command only starts agentgateway."
 - page: documentation/llm/prompt-guards/_index.md
 - page: documentation/llm/providers.md
 - page: documentation/mcp/_index.md
@@ -76,6 +77,7 @@ skip:
 - page: documentation/operations/agctl.md
 - page: documentation/operations/inspect-config.md
 - page: documentation/operations/upgrade.md
+  reason: "Needs two released binaries, and the older one changes with every release."
 - page: documentation/quickstart/_index.md
 - page: documentation/setup/_index.md
 - page: documentation/setup/install/_index.md
@@ -88,6 +90,7 @@ skip:
 - page: integrations/llm/_index.md
 - page: integrations/llm/clients/_index.md
 - page: integrations/llm/clients/microsoft-intune.md
+  reason: "Needs a Microsoft Intune tenant."
 - page: integrations/llm/guardrails/_index.md
 - page: integrations/llm/routing/_index.md
 - page: integrations/llm/routing/vllm-semantic-router.md
@@ -95,6 +98,7 @@ skip:
 - page: integrations/mcp/clients/_index.md
 - page: integrations/mcp/clients/antigravity.md
 - page: integrations/mcp/clients/claude.md
+  reason: "Needs the Claude Code CLI and an Anthropic account."
 - page: integrations/mcp/clients/cursor.md
 - page: integrations/mcp/clients/devin.md
 - page: integrations/mcp/clients/opencode.md
@@ -127,11 +131,20 @@ skip:
 - page: reference/cel/cel-context.md
 - page: reference/configuration/_index.md
 - page: reference/helm/_index.md
+  reason: "Downloads the chart to read its values; there is nothing to check."
 - page: reference/sbom.md
 - page: release-notes/_index.md
 - page: release-notes/changelog.md
 - page: release-notes/release-notes.md
 - page: release-notes/versions.md
+- page: documentation/configuration/security/authentication/_index.md
+- page: documentation/configuration/security/authentication/virtual-keys.md
+- page: documentation/configuration/security/authorization/_index.md
+- page: documentation/plugins/_index.md
+- page: documentation/plugins/about.md
+- page: documentation/quickstart/ai-assistant.md
+- page: reference/management-api/_index.md
+- page: reference/management-api/reference.md
 scenarios:
   a2a:
     page: documentation/agent/a2a.md
@@ -163,6 +176,11 @@ scenarios:
     - functional
     page: integrations/llm/providers/anthropic.md
     path: anthropic
+  anthropic-schema:
+    type: schema
+    page: documentation/llm/workload-identity-federation/anthropic.md
+    path: all
+    scaffolded: "2026-12-05"
   api-types-decisions:
     type:
     - schema
@@ -1091,6 +1109,11 @@ scenarios:
     - functional
     page: integrations/llm/providers/custom.md
     path: openai-compat-validate
+  openai-schema:
+    type: schema
+    page: documentation/llm/workload-identity-federation/openai.md
+    path: all
+    scaffolded: "2026-12-08"
   openrouter:
     type:
     - schema
@@ -1356,6 +1379,11 @@ scenarios:
     - functional
     page: integrations/llm/providers/vertex.md
     path: vertex
+  vertex-schema:
+    type: schema
+    page: documentation/llm/workload-identity-federation/vertex.md
+    path: all
+    scaffolded: "2026-12-08"
   view-schema:
     type: schema
     page: documentation/observability/access-logs/view.md

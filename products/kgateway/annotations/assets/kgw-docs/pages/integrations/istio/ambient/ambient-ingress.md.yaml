@@ -94,10 +94,14 @@ hidden:
   content: |2-
        {{< doc-test paths="istio-ambient-ingress" >}}
        # Ambient picks up running pods without a restart, but not instantly. Wait
-       # until the gateway reaches httpbin again before the page's request.
-       for i in $(seq 1 60); do
+       # until the gateway reaches httpbin again before the page's request. One 200
+       # is not enough: requests can still flap to 503 while enrollment settles, so
+       # wait for five 200s in a row.
+       ok=0
+       for i in $(seq 1 90); do
          code=$(curl -s -o /dev/null -m 5 -w "%{http_code}" "http://$INGRESS_GW_ADDRESS:8080/headers" -H "host: www.example.com:8080" || true)
-         [ "$code" = "200" ] && break
+         if [ "$code" = "200" ]; then ok=$((ok + 1)); else ok=0; fi
+         [ "$ok" -ge 5 ] && break
          sleep 2
        done
        {{< /doc-test >}}

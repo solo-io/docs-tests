@@ -66,8 +66,13 @@ skip:
 - page: documentation/security/backend-authn/providers/_index.md
 - page: documentation/security/backend-authn/token-exchange/_index.md
 - page: documentation/security/extauth/_index.md
-- page: documentation/security/jwt/_index.md
-- page: documentation/security/jwt/about.md
+- page: documentation/security/extauth/jwt/_index.md
+- page: documentation/security/extauth/jwt/about.md
+- page: documentation/security/extauth/virtual-keys.md
+- page: documentation/security/rate-limit/_index.md
+- page: documentation/security/rate-limit/budget-limits.md
+- page: documentation/quickstart/ai-assistant.md
+  reason: "Installs a skill into an AI coding assistant, which needs the assistant and an LLM account."
 - page: documentation/mcp/_index.md
 - page: documentation/mcp/about.md
 - page: documentation/mcp/apps.md
@@ -83,12 +88,14 @@ skip:
 - page: documentation/resiliency/timeouts/about.md
 - page: documentation/resiliency/timeouts/per-try-timeout.md
 - page: documentation/observability/_index.md
-- page: documentation/observability/metrics/overview.md
 - page: documentation/observability/traces/attribute-reference.md
 - page: documentation/operations/_index.md
 - page: documentation/operations/agctl.md
+  reason: "This install/reference page is OS-specific and local-machine oriented, so it is not suitable for an automatic kind-cluster functional test."
 - page: documentation/operations/inspect-config.md
+  reason: "Not drafted because the commands require agctl, and the automated Kubernetes prerequisites do not provide a deterministic agctl installation."
 - page: documentation/operations/trace-requests.md
+  reason: "Not drafted because the commands require agctl, and the automated Kubernetes prerequisites do not provide a deterministic agctl installation."
 - page: documentation/about/_index.md
 - page: documentation/about/architecture.md
 - page: documentation/about/gateway-api.md
@@ -98,20 +105,23 @@ skip:
 - page: documentation/about/policies/overview.md
 - page: documentation/about/policies/target-merge.md
 - page: documentation/migrate/_index.md
+  reason: "Documents the third-party ingress2gateway CLI, whose output that project tests."
 - page: documentation/migrate/emitters/_index.md
+  reason: "No commands; the shell block is a text diagram."
 - page: documentation/migrate/emitters/agentgateway/_index.md
+  reason: "Documents the third-party ingress2gateway CLI, whose output that project tests."
 - page: documentation/migrate/examples/_index.md
 - page: documentation/migrate/install/_index.md
 - page: documentation/migrate/providers/_index.md
 - page: documentation/migrate/providers/ingressnginx/_index.md
 - page: documentation/migrate/reference/_index.md
 - page: documentation/migrate/reference/cli/_index.md
+  reason: "Documents the third-party ingress2gateway CLI, whose output that project tests."
 - page: documentation/agent/_index.md
 - page: documentation/agent/about.md
 - page: reference/_index.md
 - page: reference/api.md
 - page: reference/cel/_index.md
-- page: reference/cel/variables.md
 - page: reference/cel/yaml-and-examples.md
 - page: reference/helm/agentgateway-crds.md
 - page: reference/helm/agentgateway.md
@@ -122,11 +132,13 @@ skip:
 - page: integrations/llm/_index.md
 - page: integrations/llm/clients/_index.md
 - page: integrations/llm/clients/microsoft-intune.md
+  reason: "Needs a Microsoft Intune tenant."
 - page: integrations/llm/observability/_index.md
 - page: integrations/llm/providers/_index.md
 - page: integrations/llm/routing/_index.md
 - page: integrations/mcp/_index.md
 - page: integrations/mcp/clients/claude-code.md
+  reason: "Needs the Claude Code CLI and an Anthropic account."
 - page: integrations/mcp/clients/claude-desktop.md
 - page: integrations/mcp/clients/cursor.md
 - page: integrations/mcp/clients/devin.md
@@ -134,14 +146,17 @@ skip:
 - page: integrations/mcp/servers.md
 - page: integrations/web-uis/_index.md
 - page: documentation/quickstart/_index.md
+  reason: "Its one command creates the kind cluster that every test already starts with."
 - page: documentation/setup/_index.md
 - page: documentation/setup/customize/_index.md
 - page: documentation/setup/customize/options.md
+  reason: "Not drafted because the page contains reference fragments and points readers to separate runnable customization guides for end-to-end workflows."
 - page: documentation/setup/listeners/_index.md
 - page: documentation/setup/listeners/overview.md
 - page: documentation/install/_index.md
 - page: documentation/install/argocd.md
 - page: documentation/install/tls.md
+  reason: "This guide includes interactive/local tooling steps and does not provide a deterministic kind-cluster workflow for a functional test."
 - page: _index.md
 - page: documentation/_index.md
 - page: not-in-version.md
@@ -154,7 +169,7 @@ skip:
 - page: documentation/observability/traces/configs/_index.md
 - page: documentation/security/access-logging.md
 - page: documentation/security/backend-authn/token-exchange/idps/_index.md
-- page: documentation/security/jwt/mcp.md
+- page: documentation/security/extauth/jwt/mcp.md
 - page: integrations/agent-runtimes/_index.md
 - page: integrations/llm/providers/copilot.md
 - page: integrations/llm/routing/vllm-semantic-router.md
@@ -162,6 +177,8 @@ skip:
 - page: reference/api-kubespec/_index.md
 # Devin Desktop has no custom model endpoint; the page points to the standalone egress proxy guide.
 - page: integrations/llm/clients/devin.md
+- page: documentation/observability/metrics/overview.md
+  reason: "A drafted functional test did not pass on a cluster (2026-12-07). Delete this line to draft it again."
 scenarios:
   access-logs:
     type:
@@ -446,6 +463,11 @@ scenarios:
     type: schema
     source: agw-docs/pages/traffic-management/transformations/encode.md
     path: encode
+  entra-foundry-schema:
+    type: schema
+    source: agw-docs/pages/security/backend-authn-te-entra-foundry.md
+    path: all
+    scaffolded: "2026-12-03"
   examples-backend-tls-schema:
     type: schema
     page: documentation/migrate/examples/backend-tls.md
@@ -1633,6 +1655,10 @@ scenarios:
       path: openai-setup
     page: documentation/llm/streaming.md
     path: streaming-openai
+  variables-schema:
+    type: schema
+    page: reference/cel/variables.md
+    path: all
   virtual-keys-auth:
     type:
     - schema

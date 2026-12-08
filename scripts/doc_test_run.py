@@ -364,6 +364,45 @@ def version_root(content_root: str, mode: str, version: str) -> str:
     return f"{content_root}/{mode}/{version}"
 
 
+def manifest_version_roots(
+    repo_root: Path,
+    docs_tests_root: Optional[Path],
+    versions: Optional[Sequence[str]] = None,
+) -> Dict[str, str]:
+    """{version root: coverage label} for every manifest version tree this repo has.
+
+    The coverage count has to use the same trees the manifests run in. Counting
+    only content/docs/<mode>/{latest,main}/ left the docs hub with no pages at
+    all (its trees are content/en/kgateway/2.4.x/ and
+    content/en/agentgateway/<mode>/latest/), so its Slack post had no coverage
+    line. The label drops `content/` and the next folder (`docs`, or a language
+    such as `en`): kubernetes/latest, kgateway/2.4.x,
+    agentgateway/kubernetes/latest.
+    """
+    roots: Dict[str, str] = {}
+    try:
+        manifests = load_test_manifests(docs_tests_root)
+    except RuntimeError:
+        return roots
+    for _mpath, mode, data in manifests:
+        content_root = str(data.get("content_root") or "content/docs").strip("/")
+        for version in tested_versions(data, repo_root, override=versions):
+            root = version_root(content_root, mode, version)
+            if (repo_root / root).is_dir():
+                parts = root.split("/")
+                roots[root] = "/".join(parts[2:]) if parts[0] == "content" and len(parts) > 2 else root
+    return roots
+
+
+def version_label(doc_path: str, roots: Dict[str, str]) -> str:
+    """The coverage label of the deepest version root holding doc_path, or ""."""
+    best = ""
+    for root in roots:
+        if doc_path.startswith(root + "/") and len(root) > len(best):
+            best = root
+    return roots[best] if best else ""
+
+
 def manifest_tree_roots(repo_root: Path, docs_tests_root: Optional[Path],
                         versions: Optional[Sequence[str]] = None) -> List[Tuple[str, str]]:
     """[(repo-relative tree prefix, 'parent/version' key)] for every tested tree
@@ -691,12 +730,14 @@ def build_test_cases(
     test_cases.extend(c for c in manifest_cases if c.document.relative_to(repo_root).as_posix() in in_glob)
     tested_documents.extend(d for d in manifest_docs if d in in_glob)
 
-    roots = manifest_tree_roots(repo_root, docs_tests_root, versions)
+    roots = manifest_version_roots(repo_root, docs_tests_root, versions)
     for md_file in sorted(repo_root.glob(docs_glob)):
         rel = md_file.relative_to(repo_root).as_posix()
-        vk = tested_tree_key(rel, roots, versions)
-        if vk is None:
-            continue
+        vk = version_label(rel, roots)
+        if not vk:
+            if _version_segment(rel) not in (tuple(versions) if versions else TESTED_VERSIONS):
+                continue
+            vk = _version_key(rel)
         total_by_version[vk] = total_by_version.get(vk, 0) + 1
         total_documents += 1
         # Front matter `test:` is read only in the content/docs layout, as before.
@@ -1066,9 +1107,34 @@ _TOOL_CRASH_MARKERS = (
 
 
 def _failure_text(result: Dict[str, Any]) -> str:
-    """The error and the failed step's output, where a failure's cause is written."""
+    """The error, the failed step's output, and any image pull errors from the
+    cluster's events, where a failure's cause is written."""
     fs = result.get("failed_step") or {}
-    return f"{result.get('error') or ''}\n{fs.get('output_tail') or ''}"
+    return (
+        f"{result.get('error') or ''}\n{fs.get('output_tail') or ''}\n"
+        f"{result.get('image_pull_errors') or ''}"
+    )
+
+
+def image_pull_errors(cluster_name: str) -> str:
+    """The cluster's "Failed to pull image" event messages, one per line.
+
+    A registry that fails for a moment leaves the pod in ImagePullBackOff, and
+    the test fails later on a wait that times out, with no sign of the cause in
+    its own output (kgateway.dev run 47053927994: cr.kgateway.dev answered 522
+    for over two minutes). Best effort: any error here returns "".
+    """
+    try:
+        proc = subprocess.run(
+            ["kubectl", "--context", f"kind-{cluster_name}", "get", "events", "-A",
+             "--field-selector", "reason=Failed",
+             "-o", "jsonpath={range .items[*]}{.message}{'\\n'}{end}"],
+            capture_output=True, text=True, timeout=30,
+        )
+    except Exception:
+        return ""
+    lines = [line for line in proc.stdout.splitlines() if line.startswith("Failed to pull image")]
+    return "\n".join(dict.fromkeys(lines))
 
 
 def _is_tool_crash(result: Dict[str, Any]) -> bool:
@@ -1100,7 +1166,15 @@ TRANSIENT_DOWNLOAD_RETRY_DELAY_SECONDS = 30
 # an https URL whose host is a name, not an IP address: the tests' own requests
 # go to the gateway's IP address, and a gateway that resets connections is a
 # real failure.
+#
+# containerd (an image pull, from the cluster's events; see image_pull_errors):
+# `Failed to pull image "cr.kgateway.dev/kgateway-dev/kgateway:v2.6.0-main": ...
+# unexpected status from HEAD request to https://cr.kgateway.dev/v2/...: 522 <none>`
+# (kgateway.dev run 47053927994, per-try-timeout).
 _TRANSIENT_DOWNLOAD_RE = re.compile(
+    r'Failed to pull image "[^"]+":[^\n]*?unexpected status from (?:GET|HEAD) request to '
+    r"https://\S+?: (?:429|5\d\d)\b"
+    r"|"
     r'unable to read URL "https?://[^"]+",.*?status code=(?:429|5\d\d|618)\b'
     r"|curl: \(22\) The requested URL returned error: (?:429|5\d\d|618)\b"
     r"|failed to fetch https?://\S+ : (?:429|5\d\d|618)\b"
@@ -1359,6 +1433,7 @@ def run_test_case(repo_root: Path, test_case: TestCase, cluster_prefix: str, con
     failed_step: Optional[Dict[str, Any]] = None
     cleanup_warning: Optional[str] = None
     collected_context_dir: Optional[Path] = None
+    pull_errors = ""
 
     logger.info('\n')
     logger.info("=== Running test: %s (%s) ===", test_case.name, doc_rel)
@@ -1422,6 +1497,9 @@ def run_test_case(repo_root: Path, test_case: TestCase, cluster_prefix: str, con
             error = output.strip()
             marker = step_file.read_text(encoding="utf-8") if step_file.exists() else ""
             failed_step = failed_step_from(marker, script_content, output)
+            # Read before the cluster is deleted: a registry error shows only
+            # in the pod events, not in the test output.
+            pull_errors = image_pull_errors(cluster_name)
             # Collect cluster diagnostics before the cluster is deleted
             if context_base_dir is not None:
                 collected_context_dir = context_base_dir / context_slug
@@ -1487,6 +1565,8 @@ def run_test_case(repo_root: Path, test_case: TestCase, cluster_prefix: str, con
         result["error"] = error
     if failed_step:
         result["failed_step"] = failed_step
+    if pull_errors:
+        result["image_pull_errors"] = pull_errors
     if cleanup_warning:
         result["cleanup_warning"] = cleanup_warning
     if collected_context_dir is not None:
@@ -1501,6 +1581,7 @@ def write_report(
     total_documents: int = 0,
     total_by_version: Optional[Dict[str, int]] = None,
     skipped: Optional[Dict[str, Dict[str, Any]]] = None,
+    version_roots: Optional[Dict[str, str]] = None,
 ) -> None:
     if yaml is None:
         raise RuntimeError("PyYAML is required. Install it with: pip install pyyaml")
@@ -1511,6 +1592,10 @@ def write_report(
         "total_documents_by_version": total_by_version or {},
         "tests": test_results,
     }
+    # report_summary.py groups tested_documents by these labels, so its
+    # per-version rows match total_documents_by_version.
+    if version_roots:
+        report["version_roots"] = version_roots
     # Kept out of `tests`: everything that reads `tests` counts any status
     # other than passed as a failure, and a skip here is a warning.
     if skipped:
@@ -1712,6 +1797,7 @@ def main() -> int:
         tested_documents = sorted(set(tested_docs) | set(all_tested_documents))
     else:
         test_cases, tested_documents, total_by_version, total_documents = build_test_cases(repo_root, args.docs_glob, generated_dir, docs_tests_root=docs_tests_root)
+    version_roots = manifest_version_roots(repo_root, docs_tests_root)
 
     # "schema" (config-vs-schema, no execution) has no cluster-based run path in this
     # script at all -- it has no prereq chain (nothing installs its CRDs) and no
@@ -1763,7 +1849,7 @@ def main() -> int:
 
     if not test_cases:
         logger.info("No docs with test metadata found.")
-        write_report(report_path, tested_documents, {}, total_documents, total_by_version)
+        write_report(report_path, tested_documents, {}, total_documents, total_by_version, version_roots=version_roots)
         return 0
 
     unattached = load_annotation_reports(args.annotation_report)
@@ -1815,7 +1901,7 @@ def main() -> int:
     write_job_summary(skipped)
 
     if args.generate_only:
-        write_report(report_path, tested_documents, {}, total_documents, total_by_version, skipped)
+        write_report(report_path, tested_documents, {}, total_documents, total_by_version, skipped, version_roots=version_roots)
         logger.info("Generated %d scripts from metadata", len(test_cases))
         logger.info("Wrote report scaffold: %s", report_path.relative_to(repo_root))
         return 0
@@ -1856,7 +1942,7 @@ def main() -> int:
         kept_path.write_text("\n".join(kept_clusters) + "\n", encoding="utf-8")
         logger.info("Wrote kept cluster name(s) to %s", kept_path)
 
-    write_report(report_path, tested_documents, test_results, total_documents, total_by_version, skipped)
+    write_report(report_path, tested_documents, test_results, total_documents, total_by_version, skipped, version_roots=version_roots)
     logger.info("================= Test Results =================")
     # CI can write the report outside the site root (out/ beside docs-site).
     shown_path = report_path.relative_to(repo_root) if report_path.is_relative_to(repo_root) else report_path

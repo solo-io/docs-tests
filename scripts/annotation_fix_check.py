@@ -32,6 +32,10 @@ other annotation directories (another product's pages, which a failing
 scenario also runs). Pass each with --also-changed; failure_fix_check.py checks
 those, and this script runs again for each with its own --annotations.
 
+In the same run, candidate_manifest.py writes the agent's drafted tests into
+tests.yaml files. Pass its --edits-out file with --manifest-edits;
+failure_fix_check.py checks those files.
+
 The agent's summary is JSON:
 
     {"fixed":      [{"page": ..., "label": ...}],
@@ -156,7 +160,7 @@ def listed(summary: dict, key: str, errors: List[str]) -> List[Tuple[str, str]]:
 
 def check(root: Path, repo: Path, adir_rel: str, base: str, pending: List[dict], summary: dict,
           private: bool, changes: Optional[List[dict]] = None, also_changed: Tuple[str, ...] = (),
-          exempt_pages: Optional[Set[str]] = None) -> List[str]:
+          exempt_pages: Optional[Set[str]] = None, manifest_edits: Set[str] = frozenset()) -> List[str]:
     errors: List[str] = []
     exempt_pages = exempt_pages or set()
     changes = [] if changes is None else changes
@@ -169,7 +173,8 @@ def check(root: Path, repo: Path, adir_rel: str, base: str, pending: List[dict],
     mine = adir_rel.rstrip("/") + "/"
     others = tuple(a.rstrip("/") + "/" for a in also_changed)
     outside = [f for f in changed if not f.startswith(mine)]
-    errors += [f"changed outside {adir_rel}: {f}" for f in outside if not f.startswith(others)]
+    errors += [f"changed outside {adir_rel}: {f}" for f in outside
+               if not f.startswith(others) and f not in manifest_edits]
 
     pending_pages = {r["page"] for r in pending}
     touched: Set[str] = set()
@@ -243,6 +248,8 @@ def main(argv=None) -> int:
                     help="another annotation directory this run may change (checked by its own run of this script)")
     ap.add_argument("--exempt-pages", help="file of pages, one per line, whose checks were edited to fix a "
                                            "failing test and are re-run instead of held to the small-edit rule")
+    ap.add_argument("--manifest-edits", help="candidate_manifest.py --edits-out: the tests.yaml files it changed "
+                                             "(checked by failure_fix_check.py)")
     args = ap.parse_args(argv)
     exempt = set()
     if args.exempt_pages and Path(args.exempt_pages).exists():
@@ -250,10 +257,13 @@ def main(argv=None) -> int:
     changes: List[dict] = []
 
     pending = json.loads(Path(args.pending).read_text(encoding="utf-8"))
+    manifest_edits: Set[str] = set()
+    if args.manifest_edits and Path(args.manifest_edits).exists():
+        manifest_edits = set(json.loads(Path(args.manifest_edits).read_text(encoding="utf-8")))
     try:
         summary = json.loads(Path(args.summary).read_text(encoding="utf-8"))
         errors = check(Path(args.root), Path(args.repo), args.annotations, args.base, pending, summary, args.private,
-                       changes, tuple(args.also_changed), exempt)
+                       changes, tuple(args.also_changed), exempt, manifest_edits)
     except (OSError, ValueError) as e:
         errors = [f"summary: {e}"]
     if args.changes_out:

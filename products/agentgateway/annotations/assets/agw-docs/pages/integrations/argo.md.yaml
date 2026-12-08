@@ -1,9 +1,9 @@
 format: 1
 source: assets/agw-docs/pages/integrations/argo.md
 blocks:
-- 5add2e1541c32d54 sh
-- f85a74b1a367a5d2 yaml
-- 4c74fdc34564682e yaml
+- eef48cec9c0fcf22 sh
+- 6c7f1015e0f6781e yaml
+- f11d7e0616e9bbba yaml
 - 7cdf37dd29083813 sh
 - 28a976bd1a7a7497 yaml
 - 23a72521b81e70ec yaml
@@ -31,13 +31,13 @@ blocks:
 - b4b8f7aee9010e35 sh
 - 79d861f28280e52f sh
 - e6301033546aeb5c sh
-- 74ee73b7d4d92b8c sh
+- e1bac99ed98baacd sh
 tags:
 - paths: argo-rollouts
   block: 0
-  fingerprint: 5add2e1541c32d54
+  fingerprint: eef48cec9c0fcf22
   lang: sh
-  lines: fc48ddf9 f7e1c552
+  lines: fc48ddf9 c80f199f
   preview: kubectl create namespace argo-rollouts
   form:
     attr: paths="argo-rollouts"
@@ -45,9 +45,9 @@ tags:
     lead: ' '
 - paths: argo-rollouts
   block: 1
-  fingerprint: f85a74b1a367a5d2
+  fingerprint: 6c7f1015e0f6781e
   lang: yaml
-  lines: 5dce1455 f1540154 033792b5 8c8c4228 e7e78370 3278e6dc ff72caa3 663ea07f 66e8379a 26ddf220 756bec24 982675f5 a6e12509 abc56510
+  lines: 5dce1455 f1540154 033792b5 8c8c4228 e7e78370 3278e6dc ff72caa3 663ea07f 66e8379a d45a7a7d 756bec24 982675f5 a6e12509 abc56510
   preview: cat <<EOF | kubectl apply -f -
   form:
     attr: paths="argo-rollouts"
@@ -215,9 +215,9 @@ tags:
     lead: ' '
 - paths: argo-rollouts
   block: 30
-  fingerprint: 74ee73b7d4d92b8c
+  fingerprint: e1bac99ed98baacd
   lang: sh
-  lines: faf74ee6 49546603
+  lines: 8b52afea 49546603
   preview: kubectl delete -n argo-rollouts -f https://github.com/argoproj/argo-rollouts/rel
   form:
     attr: paths="argo-rollouts"
@@ -226,9 +226,9 @@ tags:
 hidden:
 - after:
     block: 0
-    fingerprint: 5add2e1541c32d54
+    fingerprint: eef48cec9c0fcf22
     lang: sh
-    lines: fc48ddf9 f7e1c552
+    lines: fc48ddf9 c80f199f
     preview: kubectl create namespace argo-rollouts
   content: |2-
        {{< doc-test paths="argo-rollouts" >}}
@@ -238,9 +238,9 @@ hidden:
        {{< /doc-test >}}
 - after:
     block: 1
-    fingerprint: f85a74b1a367a5d2
+    fingerprint: 6c7f1015e0f6781e
     lang: yaml
-    lines: 5dce1455 f1540154 033792b5 8c8c4228 e7e78370 3278e6dc ff72caa3 663ea07f 66e8379a 26ddf220 756bec24 982675f5 a6e12509 abc56510
+    lines: 5dce1455 f1540154 033792b5 8c8c4228 e7e78370 3278e6dc ff72caa3 663ea07f 66e8379a d45a7a7d 756bec24 982675f5 a6e12509 abc56510
     preview: cat <<EOF | kubectl apply -f -
   content: |2-
        {{< doc-test paths="argo-rollouts" >}}
@@ -248,7 +248,7 @@ hidden:
        # switch to the arm64 build from the page's other tab so the controller can run it.
        arch=$(kubectl get nodes -o jsonpath='{.items[0].status.nodeInfo.architecture}')
        if [ "$arch" = "arm64" ]; then
-         kubectl patch configmap argo-rollouts-config -n argo-rollouts --type=merge -p '{"data":{"trafficRouterPlugins":"- name: \"argoproj-labs/gatewayAPI\"\n  location: \"https://github.com/argoproj-labs/rollouts-plugin-trafficrouter-gatewayapi/releases/download/v0.11.0/gatewayapi-plugin-linux-arm64\""}}'
+         kubectl patch configmap argo-rollouts-config -n argo-rollouts --type=merge -p '{"data":{"trafficRouterPlugins":"- name: \"argoproj-labs/gatewayAPI\"\n  location: \"https://github.com/argoproj-labs/rollouts-plugin-trafficrouter-gatewayapi/releases/download/v0.18.0/gatewayapi-plugin-linux-arm64\""}}'
        fi
        {{< /doc-test >}}
 - after:

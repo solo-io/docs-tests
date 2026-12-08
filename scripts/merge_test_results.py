@@ -28,6 +28,7 @@ def merge(input_dir: Path, output_path: Path) -> None:
     skipped_needs_update: dict = {}
     total_documents: int = 0
     total_by_version: dict = {}
+    version_roots: dict = {}
 
     result_files = sorted(input_dir.rglob("test-results.yaml"), key=lambda p: (_attempt(p), str(p)))
     for results_file in result_files:
@@ -45,6 +46,7 @@ def merge(input_dir: Path, output_path: Path) -> None:
         for version, count in report.get("total_documents_by_version", {}).items():
             if count > total_by_version.get(version, 0):
                 total_by_version[version] = count
+        version_roots.update(report.get("version_roots") or {})
 
     merged = {
         "tested_documents": sorted(tested_documents),
@@ -54,6 +56,8 @@ def merge(input_dir: Path, output_path: Path) -> None:
     }
     if skipped_needs_update:
         merged["skipped_needs_update"] = skipped_needs_update
+    if version_roots:
+        merged["version_roots"] = version_roots
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with open(output_path, "w") as f:
         yaml.safe_dump(merged, f, sort_keys=False)

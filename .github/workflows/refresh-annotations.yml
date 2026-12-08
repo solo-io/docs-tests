@@ -150,20 +150,77 @@ jobs:
           $(cat out/scaffold.log)
           EOF
           git push -q -f origin "$BRANCH"
-          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
-            gh pr create --head "$BRANCH" --base main --title "Add schema tests for new $PRODUCT pages" --body-file - <<EOF
-          These pages have no doc test yet. Each shows a Kubernetes object or a standalone
-          config file, so each gets a \`schema\` scenario with \`path: all\`, which needs no
-          markup on the page. This pull request is rebuilt every day from main.
-
-          Before you merge, check the site's next schema run, or run the schema check locally.
-          A scenario that fails usually means placeholder YAML on the page: fix the page, or
-          move it under \`skip:\` in the manifest.
-
-          \`\`\`
-          $(cat out/scaffold.log)
-          \`\`\`
-          EOF
+          # The body follows the docs sites' template for automated pull
+          # requests (Summary, Source, Why, Impact, Review), so a reviewer can
+          # see where the change comes from.
+          url=$(gh pr list --head "$BRANCH" --state open --json url --jq '.[0].url // ""')
+          if [ -z "$url" ]; then
+            {
+              echo "## Summary"
+              echo
+              echo "Adds schema tests for $PRODUCT pages that have no doc test yet."
+              echo
+              echo "## Source"
+              echo
+              echo "- **Opened by:** doc tests"
+              echo "- **Source type:** Docs maintenance"
+              echo "- **Reference:** The daily scan for docs pages that have no test."
+              echo
+              echo "## Why"
+              echo
+              echo "- **Problem:** These pages show a Kubernetes object or a standalone config file, and no test checks that it is valid."
+              echo "- **Approach:** Each page gets a \`schema\` scenario with \`path: all\`, which needs no markup on the page. This pull request is rebuilt every day from main."
+              echo
+              echo "## Impact"
+              echo
+              echo "- **Who it affects:** $PRODUCT docs. Readers see no change."
+              echo "- **Type of change:** New content (tests)"
+              echo "- **Risk:** Low (tests only, no published page changes)"
+              echo "- **Pages:** \`products/$PRODUCT\`"
+              echo
+              echo "## Review"
+              echo
+              echo "- **Verified:** Not verified. The new scenarios have not run yet."
+              echo "- **Check by hand:** Before you merge, check the site's next schema run, or run the schema check locally. A scenario that fails usually means placeholder YAML on the page. Fix the page, or move it under \`skip:\` in the manifest."
+              echo
+              echo "## New scenarios"
+              echo
+              echo '```'
+              cat out/scaffold.log
+              echo '```'
+            } > "$RUNNER_TEMP/scaffold-body.md"
+            url=$(gh pr create --head "$BRANCH" --base main --title "Add schema tests for new $PRODUCT pages" \
+              --body-file "$RUNNER_TEMP/scaffold-body.md")
+          fi
+          # The `test` label says where the pull request comes from, and
+          # `enhancement` says it adds tests. Only a label this repo already
+          # has is added, because adding a missing one creates it with the
+          # default color. A label that is missing, or that the token may not
+          # add, is named at the end of the description instead. On every run,
+          # so a pull request opened before the labels existed gets them too.
+          # Never fails the job.
+          have=$(gh label list --limit 300 --json name --jq '.[].name' || true)
+          add=(); missing=()
+          for label in test enhancement; do
+            if grep -Fxq -- "$label" <<< "$have"; then add+=("$label"); else missing+=("$label"); fi
+          done
+          if [ "${#add[@]}" -gt 0 ]; then
+            if ! gh pr edit "$url" --add-label "$(IFS=,; echo "${add[*]}")" > /dev/null; then
+              missing=(test enhancement)
+            fi
+          fi
+          marker='<!-- automation-labels -->'
+          gh pr view "$url" --json body --jq .body | sed "/^${marker}\$/,\$d" > "$RUNNER_TEMP/current-body.md" || true
+          if [ "${#missing[@]}" -gt 0 ] && [ -s "$RUNNER_TEMP/current-body.md" ]; then
+            names=$(printf '`%s`, ' "${missing[@]}")
+            {
+              cat "$RUNNER_TEMP/current-body.md"
+              echo
+              echo "$marker"
+              echo "**Labels to add by hand:** ${names%, }. The workflow could not add them to this repository."
+            } > "$RUNNER_TEMP/labeled-body.md"
+            gh pr edit "$url" --body-file "$RUNNER_TEMP/labeled-body.md" > /dev/null \
+              || echo "::warning::could not write the labels into the description of $url"
           fi
 
       - name: Upload report

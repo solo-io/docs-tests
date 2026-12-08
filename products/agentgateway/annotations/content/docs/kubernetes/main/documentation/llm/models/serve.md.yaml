@@ -1,36 +1,36 @@
 format: 1
 source: content/docs/kubernetes/main/documentation/llm/models/serve.md
 blocks:
-- 12f49506459e395e yaml
+- 3e7ba1bb5147586a yaml
 - 7d92cdded1f70633 sh
-- 2b48bb938cfd5a8c json
+- eb0e75a7992d5dc5 json
 - c400d0bd38e55679 sh
 - d13ade6c62874937 sh
 - 452e2e34d9956db4 sh
-- da9f7a92ca714ff0 yaml
+- d32b9df6a6f6746e yaml
 - 91c9ee79e0a66931 sh
 - 3286ef74e04ce1e6 json
 - d7dcd05bec8496b2 sh
 - df96cb6391a2f3f8 json
-- 1ea0de40a180fd47 yaml
+- 7289607233924c20 yaml
 - 605c354e8473c96f sh
 - 54b6ebb43f8cd1ee json
 - f64ee25a12a74cd9 yaml
-- ff88b8ac26908832 yaml
+- 63b6fcc7ca70d02e yaml
 - 0a75a3fb6611868f sh
 - b08804f8c8363504 json
 - df96cb6391a2f3f8 json
-- 69e2754bb0356358 sh
-- 9e1177c11539c83d text
+- 424f0befbc04b722 sh
+- 5e39f0f1c57ae0df text
 - 6a6e4741464b41a3 sh
 - 0a75a3fb6611868f sh
-- df1e178cf660cb6d sh
+- 78f111da7d19d1c8 sh
 tags:
 - paths: serve-model
   block: 0
-  fingerprint: 12f49506459e395e
+  fingerprint: 3e7ba1bb5147586a
   lang: yaml
-  lines: 16c71da1 8c67597e cd44d8cd 8c8c4228 89b06424 8af957d1 36184fa5 ddf06799 c10d7538 82601aaa da480536 069de162 5f37c61e c3201545 e83d405d d94df5c7 b5a028c9 56bf9360 e9a46ca1 eef5a849 abc56510
+  lines: 16c71da1 8c67597e cd44d8cd 8c8c4228 89b06424 8af957d1 36184fa5 ddf06799 c10d7538 82601aaa da480536 069de162 5f37c61e c3201545 e83d405d d94df5c7 b5a028c9 56bf9360 453bdfd0 eef5a849 abc56510
   preview: kubectl apply -f- <<EOF
   form:
     attr: paths="serve-model"
@@ -38,9 +38,9 @@ tags:
     lead: ' '
 - paths: serve-model
   block: 6
-  fingerprint: da9f7a92ca714ff0
+  fingerprint: d32b9df6a6f6746e
   lang: yaml
-  lines: 16c71da1 263e4531 eef5a849 8c8c4228 c34c687c 8af957d1 36184fa5 d3d416e7 b5a028c9 cd44d8cd 89b06424 e4741808 0323852a d81dacad abc56510
+  lines: 16c71da1 5d978265 eef5a849 8c8c4228 c34c687c 8af957d1 36184fa5 d3d416e7 b5a028c9 cd44d8cd 89b06424 e4741808 0323852a d81dacad abc56510
   preview: kubectl apply -f- <<EOF
   form:
     attr: paths="serve-model"
@@ -48,9 +48,9 @@ tags:
     lead: ' '
 - paths: serve-model
   block: 11
-  fingerprint: 1ea0de40a180fd47
+  fingerprint: 7289607233924c20
   lang: yaml
-  lines: 16c71da1 263e4531 eef5a849 8c8c4228 23f02a5e 8af957d1 36184fa5 d3d416e7 b5a028c9 cd44d8cd 89b06424 e4741808 f0ce727c 75267c09 0323852a d81dacad c8f3f59a f372f1cb 5565245d 5dbf4c01 abc56510
+  lines: 16c71da1 5d978265 eef5a849 8c8c4228 23f02a5e 8af957d1 36184fa5 d3d416e7 b5a028c9 cd44d8cd 89b06424 e4741808 f0ce727c 75267c09 0323852a d81dacad c8f3f59a f372f1cb 5565245d 5dbf4c01 abc56510
   preview: kubectl apply -f- <<EOF
   form:
     attr: paths="serve-model"
@@ -68,9 +68,9 @@ tags:
     lead: ' '
 - paths: serve-model
   block: 15
-  fingerprint: ff88b8ac26908832
+  fingerprint: 63b6fcc7ca70d02e
   lang: yaml
-  lines: 16c71da1 263e4531 eef5a849 8c8c4228 b0dba0c2 8af957d1 36184fa5 d3d416e7 b5a028c9 cd44d8cd 89b06424 e4741808 0323852a c8f3f59a 146e11c6 9ebc4789 4df4f75f abc56510
+  lines: 16c71da1 5d978265 eef5a849 8c8c4228 b0dba0c2 8af957d1 36184fa5 d3d416e7 b5a028c9 cd44d8cd 89b06424 e4741808 0323852a c8f3f59a 146e11c6 9ebc4789 4df4f75f abc56510
   preview: kubectl apply -f- <<EOF
   form:
     attr: paths="serve-model"
@@ -78,28 +78,15 @@ tags:
     lead: ' '
 - paths: serve-model-cleanup
   block: 23
-  fingerprint: df1e178cf660cb6d
+  fingerprint: 78f111da7d19d1c8
   lang: sh
-  lines: 4dfacb31 bee798d4
-  preview: kubectl delete agentgatewaymodel gpt-4 openai-models gpt-5-mini -n {{< reuse "ag
+  lines: 02dfabf9 bee798d4
+  preview: kubectl delete {{< reuse "agw-docs/snippets/agentgatewaymodel.md" >}} gpt-4 open
   form:
     attr: paths="serve-model-cleanup"
     only: true
     lead: ' '
 hidden:
-- after:
-    block: 2
-    fingerprint: 2b48bb938cfd5a8c
-    lang: json
-    lines: 2b48bb93
-    preview: '[{"group":"gateway.networking.k8s.io","kind":"HTTPRoute"},{"group":"agentgateway'
-  content: |2-
-       {{< doc-test paths="serve-model" >}}
-       # NOTE: status.listeners[].supportedKinds does not currently advertise
-       # AgentgatewayModel even when the API is enabled and the kind is in
-       # allowedRoutes, so we do not gate on it here. The model-serving checks below
-       # (with their own warmup loops) verify the listener actually serves models.
-       {{< /doc-test >}}
 - after:
     block: 8
     fingerprint: 3286ef74e04ce1e6

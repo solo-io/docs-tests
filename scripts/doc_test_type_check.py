@@ -23,6 +23,7 @@ reports:
   error    skip-checkable       under `skip:`, but the page shows resources
   warning  schema-unreadable    `schema`, but none of the page's resources parse
   warning  could-be-functional  `schema` only or `skip:`, but the page has commands to run
+                                (not for a `skip:` entry with a `reason:`)
 
 Errors already in the product's baseline (type-check-baseline.yaml) are
 reported as `baselined` and do not fail the run.
@@ -252,7 +253,9 @@ def check_manifest(repo_root: Path, mpath: Path, mode: str, data: Dict[str, Any]
             findings.append(Finding(manifest=rel, kind="skip-checkable", severity="error", ref=ref,
                                     versions=sorted(by_version), message=(
                 "under `skip:`, but the page shows resources a `schema` test can check")))
-        elif by_version and all(f.page_commands > 0 for f in by_version.values()):
+        # `reason:` records why a page with commands stays skipped (it needs a
+        # cloud account, say), so it is not a functional candidate again.
+        elif by_version and not entry.get("reason") and all(f.page_commands > 0 for f in by_version.values()):
             findings.append(Finding(manifest=rel, kind="could-be-functional", severity="warning", ref=ref,
                                     versions=sorted(by_version), message=(
                 "under `skip:`, but the page has commands to run; a `functional` test may fit")))

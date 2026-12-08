@@ -74,6 +74,7 @@ skip:
 - page: documentation/about/architecture/network.md
 - page: documentation/about/architecture/rate-limiting.md
 - page: documentation/about/architecture/token-exchange.md
+  reason: "The runnable setup requires a user-provided PostgreSQL connection string and a Helm upgrade, so there is no self-contained kind-cluster proof to automate from the page."
 - page: documentation/about/architecture/waf.md
 - page: documentation/about/overview.md
 - page: documentation/about/policies/_index.md
@@ -85,6 +86,7 @@ skip:
 - page: documentation/install/_index.md
 - page: documentation/install/argocd.md
 - page: documentation/install/tls.md
+  reason: "The page includes manual values-file editing and port-forwarded probes against an existing Helm release. It does not provide a noninteractive end-to-end assertion that can be safely drafted without guessing."
 - page: documentation/install/ui/_index.md
 - page: documentation/install/ui/access-control/_index.md
 - page: documentation/install/ui/explore.md
@@ -93,6 +95,7 @@ skip:
 - page: documentation/llm/batch/_index.md
 - page: documentation/llm/cost-controls/_index.md
 - page: documentation/llm/cost-controls/budget-limits/troubleshoot.md
+  reason: "The page is diagnostic and uses example resources or placeholders for failed states. Without a preceding scenario that creates those exact states, the commands would inspect arbitrary cluster state rather than prove the feature works."
 - page: documentation/llm/guardrails/_index.md
 - page: documentation/llm/guardrails/webhook/_index.md
 - page: documentation/llm/guardrails/webhook/openapi-spec.md
@@ -124,9 +127,13 @@ skip:
 - page: documentation/observability/ui.md
 - page: documentation/operations/_index.md
 - page: documentation/operations/agctl.md
+  reason: "The page is a local CLI install/reference guide with OS-specific download, build, sudo, and shell-completion steps, not a stable kind-cluster functional workflow."
 - page: documentation/operations/inspect-config.md
+  reason: "The page depends on an agctl installation and proxy admin port-forwarding, and the existing prerequisites do not provide a stable noninteractive CLI setup."
 - page: documentation/operations/trace-requests.md
+  reason: "The page depends on agctl and includes watch/TUI workflows around the next live request, so it does not provide a deterministic noninteractive functional assertion."
 - page: documentation/quickstart/_index.md
+  reason: "Its one command creates the kind cluster that every test already starts with."
 - page: documentation/registry.md
 - page: documentation/resiliency/_index.md
 - page: documentation/resiliency/retry/_index.md
@@ -145,9 +152,9 @@ skip:
 - page: documentation/security/extauth/oauth/about.md
 - page: documentation/security/extauth/opa/_index.md
 - page: documentation/security/extauth/opa/about.md
-- page: documentation/security/jwt/_index.md
-- page: documentation/security/jwt/about.md
-- page: documentation/security/jwt/mcp.md
+- page: documentation/security/extauth/jwt/_index.md
+- page: documentation/security/extauth/jwt/about.md
+- page: documentation/security/extauth/jwt/mcp.md
 - page: documentation/security/ui-access-control/_index.md
 - page: documentation/security/waf/_index.md
 - page: documentation/setup/_index.md
@@ -178,6 +185,7 @@ skip:
 - page: integrations/llm/clients/_index.md
 - page: integrations/llm/clients/devin.md
 - page: integrations/llm/clients/microsoft-intune.md
+  reason: "Needs a Microsoft Intune tenant."
 - page: integrations/llm/observability/_index.md
 - page: integrations/llm/providers/_index.md
 - page: integrations/llm/providers/copilot.md
@@ -185,6 +193,7 @@ skip:
 - page: integrations/llm/routing/vllm-semantic-router.md
 - page: integrations/mcp/_index.md
 - page: integrations/mcp/clients/claude-code.md
+  reason: "Needs the Claude Code CLI and an Anthropic account."
 - page: integrations/mcp/clients/claude-desktop.md
 - page: integrations/mcp/clients/cursor.md
 - page: integrations/mcp/clients/devin.md
@@ -215,7 +224,6 @@ skip:
 - page: reference/api/api.md
 - page: reference/api/kubernetes-gateway-api.md
 - page: reference/api/solo.md
-- page: reference/cel.md
 - page: reference/helm/_index.md
 - page: reference/helm/agentgateway-crds.md
 - page: reference/helm/agentgateway.md
@@ -224,6 +232,24 @@ skip:
 - page: release-notes/changelog.md
 - page: release-notes/release-notes.md
 - page: release-notes/versions.md
+  reason: "Release notes, not a guide; the commands change with each release."
+- page: documentation/install/gke.md
+  reason: "Needs a GKE cluster."
+- page: documentation/install/identity-service/_index.md
+- page: documentation/install/identity-service/about.md
+- page: documentation/install/ui/access-control/identity-providers/_index.md
+- page: documentation/mcp/connectors/_index.md
+- page: documentation/observability/clickhouse/_index.md
+- page: documentation/observability/clickhouse/retention.md
+- page: documentation/observability/clickhouse/tables.md
+- page: documentation/plugins/_index.md
+- page: documentation/plugins/about.md
+- page: documentation/quickstart/ai-assistant.md
+- page: documentation/security/authorization/_index.md
+- page: documentation/security/authorization/role-based/_index.md
+- page: documentation/security/extauth/virtual-keys.md
+- page: documentation/security/rate-limit/_index.md
+- page: documentation/security/rate-limit/budget-limits.md
 scenarios:
   a2a:
     type:
@@ -289,6 +315,11 @@ scenarios:
     type: schema
     page: integrations/agent-runtimes/kagent.md
     path: agent-runtimes-kagent
+  anthropic-schema:
+    type: schema
+    page: documentation/llm/workload-identity-federation/anthropic.md
+    path: all
+    scaffolded: "2026-12-05"
   api-types-decisions:
     type:
     - schema
@@ -362,6 +393,11 @@ scenarios:
     type: schema
     page: integrations/llm/observability/axiom.md
     path: axiom
+  azure-content-safety-schema:
+    type: schema
+    page: documentation/llm/guardrails/azure-content-safety.md
+    path: all
+    scaffolded: "2026-12-03"
   azure-monitor-schema:
     type: schema
     page: integrations/llm/observability/azure-monitor.md
@@ -465,6 +501,10 @@ scenarios:
     - gateway
     page: documentation/traffic-management/buffering.md
     path: buffering
+  cel-schema:
+    type: schema
+    page: reference/cel.md
+    path: all
   change-response-status:
     type: functional
     needs:
@@ -2019,6 +2059,11 @@ scenarios:
     - install-standard
     page: integrations/llm/providers/openai-compatible.md
     path: openai-compatible-validate
+  openai-schema:
+    type: schema
+    page: documentation/llm/workload-identity-federation/openai.md
+    path: all
+    scaffolded: "2026-12-08"
   openai-setup:
     type:
     - schema
@@ -2291,6 +2336,11 @@ scenarios:
     - httpbin
     page: documentation/traffic-management/header-control/response-header.md
     path: remove-response-header
+  response-idle-schema:
+    type: schema
+    page: documentation/resiliency/timeouts/response-idle.md
+    path: all
+    scaffolded: "2026-12-03"
   retry-in-agentgateway:
     type:
     - schema
@@ -2673,6 +2723,11 @@ scenarios:
     - httpbin
     page: documentation/traffic-management/transformations/validate.md
     path: validate-skip
+  vertex-schema:
+    type: schema
+    page: documentation/llm/workload-identity-federation/vertex.md
+    path: all
+    scaffolded: "2026-12-08"
   virtual-keys-auth:
     type:
     - schema

@@ -133,6 +133,20 @@ class FixCheckTests(unittest.TestCase):
         self.assertEqual(C.check(self.root, self.repo, ADIR, "HEAD", self.pending, summary, False, None,
                                  ("products/other/annotations",)), [])
 
+    def test_a_manifest_that_candidate_manifest_wrote_is_left_to_the_failure_check(self):
+        """The fixer failed every day on `changed outside ...: products/<p>/<mode>/tests.yaml`."""
+        self.agent_fixes()
+        manifest = self.root / "products/other/kubernetes/tests.yaml"
+        manifest.parent.mkdir(parents=True)
+        manifest.write_text("tests: []\n")
+        summary = {"fixed": [{"page": REL, "label": "alpha"}]}
+        self.assertTrue(any("tests.yaml" in e for e in self.run_check(summary)))
+        self.assertEqual(C.check(self.root, self.repo, ADIR, "HEAD", self.pending, summary, False, None, (), None,
+                                 {"products/other/kubernetes/tests.yaml"}), [])
+        self.assertTrue(any("tests.yaml" in e for e in C.check(
+            self.root, self.repo, ADIR, "HEAD", self.pending, summary, False, None, (), None,
+            {"products/other/standalone/tests.yaml"})))
+
     def test_an_unchanged_check_is_not_reported(self):
         self.agent_fixes()
         changes = []

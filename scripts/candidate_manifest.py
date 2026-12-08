@@ -21,12 +21,20 @@ names an unknown prerequisite, an unknown field, or a scenario that is not a
 candidate stops the run. The entry is rebuilt each time from the copy in the
 candidate row (`candidate.entry`), the entry before any attempt, so a second
 attempt that declines a page the first attempt drafted leaves no trace of the
-draft. Every manifest it changed is written to --edits-out, so
+draft. A skipped page gets the same: an earlier attempt's draft is taken back
+before the row is applied. Every manifest it changed is written to --edits-out, so
 failure_fix_check.py can tell these edits from the agent's.
 
 revert_entry() is for the publish job: a drafted test that did not pass goes
 back to the entry it had, with a `functional:` reason, so it is not drafted
 again every night.
+
+A candidate can also be a skipped page (`candidate.skip`, from
+list_functional_candidates.py). A drafted test then becomes a new scenario
+`candidate.scenario`, `type: functional`, and the `skip:` entry goes; a
+declined page keeps its `skip:` entry with `reason: "<public_reason>"`.
+revert_skip_draft() takes a draft that did not pass back to the `skip:` entry,
+with a reason.
 
 `public_reason` is used, not `reason`: docs-tests is public, and a private
 product's reason may describe its pages.
@@ -41,7 +49,7 @@ from typing import Dict, List
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from doc_test_type_check import _scenario_span  # noqa: E402
+from doc_test_type_check import _scenario_span, _section, _skip_item_line, remove_skip  # noqa: E402
 
 FIELDS = ("needs", "before", "path", "assert")
 # Field order of a written entry; anything else in the original entry follows.
@@ -86,6 +94,60 @@ def entry_lines(entry: dict) -> List[str]:
 def write_entry(lines: List[str], key: str, entry: dict) -> List[str]:
     start, end = _scenario_span(lines, key)
     return lines[:start + 1] + entry_lines(entry) + lines[end:]
+
+
+def set_skip_reason(lines: List[str], ref: Dict[str, str], reason: str) -> List[str]:
+    """The `skip:` entry for `ref`, with `reason:` under it (replacing any old one)."""
+    sec = _section(lines, "skip")
+    want = _skip_item_line(ref)
+    for i in range(sec[0] + 1, sec[1]) if sec else ():
+        if lines[i].rstrip() == want:
+            j = i + 1
+            while j < len(lines) and re.match(r"^  reason:", lines[j]):
+                j += 1
+            return lines[:i + 1] + [f"  reason: {_quote(reason)}"] + lines[j:]
+    raise ValueError(f"skip entry `{want}` not found")
+
+
+def add_skip_with_reason(lines: List[str], ref: Dict[str, str], reason=None) -> List[str]:
+    """Append a `skip:` entry for `ref`, with `reason:` when given."""
+    item = [_skip_item_line(ref)] + ([f"  reason: {_quote(reason)}"] if reason else [])
+    sec = _section(lines, "skip")
+    if sec is not None:
+        return lines[:sec[1]] + item + lines[sec[1]:]
+    # The draft took the last entry: the section is `skip: []`, or gone.
+    empty = next((i for i, s in enumerate(lines) if re.match(r"^skip:\s*(\[\]|null|~)?\s*$", s)), None)
+    if empty is not None:
+        return lines[:empty] + ["skip:"] + item + lines[empty + 1:]
+    at = next((i for i, s in enumerate(lines) if s.rstrip() == "scenarios:"), len(lines))
+    return lines[:at] + ["skip:"] + item + lines[at:]
+
+
+def insert_scenario(lines: List[str], key: str, entry: dict) -> List[str]:
+    """Add scenario `key` to `scenarios:`, before the first key that sorts after it."""
+    sec = _section(lines, "scenarios")
+    if sec is None:
+        raise ValueError("the manifest has no `scenarios:` section")
+    keys = [(i, m.group(1)) for i in range(sec[0] + 1, sec[1])
+            if (m := re.match(r"^  ([^\s#'\"][^:]*):\s*$", lines[i]))]
+    at = next((i for i, existing in keys if existing > key), sec[1])
+    return lines[:at] + [f"  {key}:"] + entry_lines(entry) + lines[at:]
+
+
+def revert_skip_draft(text: str, key: str, ref: Dict[str, str], reason=None) -> str:
+    """`text` with the drafted scenario `key` taken out and the page's `skip:`
+    entry back, with `reason:` when given."""
+    lines = text.split("\n")
+    try:
+        start, end = _scenario_span(lines, key)
+        lines = lines[:start] + lines[end:]
+    except ValueError:
+        pass   # never written
+    data = yaml.safe_load("\n".join(lines)) or {}
+    if any(isinstance(e, dict) and {k: str(v) for k, v in e.items() if k in ref} == ref
+           for e in data.get("skip") or []):
+        return "\n".join(set_skip_reason(lines, ref, reason) if reason else lines)
+    return "\n".join(add_skip_with_reason(lines, ref, reason))
 
 
 def revert_entry(text: str, base_text: str, key: str, reason=None) -> str:
@@ -139,6 +201,41 @@ def apply_rows(docs_tests_root: Path, candidates: List[dict], rows: List[dict]) 
             texts[manifest] = path.read_text(encoding="utf-8").split("\n")
         data = yaml.safe_load("\n".join(texts[manifest])) or {}
         lines = texts[manifest]
+        skip_ref = cand["candidate"].get("skip")
+        if skip_ref:
+            # A skipped page: a draft replaces its `skip:` entry with a new
+            # scenario, and a decline gives the entry a `reason:`.
+            #
+            # A second attempt starts from the first attempt's manifest, where
+            # the draft already took the `skip:` entry. Put the entry back
+            # first, so this attempt's row is applied to the manifest as it
+            # was before any attempt. A scenario with this name next to a
+            # `skip:` entry is not a draft, and is still refused below.
+            if not any(isinstance(e, dict) and {k: str(v) for k, v in e.items() if k in skip_ref} == skip_ref
+                       for e in data.get("skip") or []):
+                lines = revert_skip_draft("\n".join(lines), key, skip_ref).split("\n")
+                data = yaml.safe_load("\n".join(lines)) or {}
+            if kind == "declined":
+                reason = (row.get("public_reason") or "").strip()
+                if not reason or "\n" in reason:
+                    errors.append(f"{row['key']}: a declined row needs a one-line public_reason")
+                    continue
+                lines = set_skip_reason(lines, skip_ref, reason)
+                edits.setdefault(manifest, []).append(f"{_skip_item_line(skip_ref)}: kept skipped ({reason})")
+            else:
+                scenario = row.get("scenario") or {}
+                bad = validate(scenario, data.get("prerequisites") or {})
+                if key in (data.get("scenarios") or {}):
+                    bad.append(f"scenario `{key}` already exists")
+                if bad:
+                    errors += [f"{row['key']}: {b}" for b in bad]
+                    continue
+                entry = {"type": "functional", **skip_ref, **{k: v for k, v in scenario.items() if v}}
+                lines = insert_scenario(remove_skip(lines, skip_ref), key, entry)
+                edits.setdefault(manifest, []).append(
+                    f"{key}: added a functional test; {_skip_item_line(skip_ref)} removed from skip")
+            texts[manifest] = lines
+            continue
         entry = dict(cand["candidate"].get("entry") or (data.get("scenarios") or {}).get(key) or {})
         if not entry:
             errors.append(f"{row['key']}: scenario `{key}` is not in {manifest}")

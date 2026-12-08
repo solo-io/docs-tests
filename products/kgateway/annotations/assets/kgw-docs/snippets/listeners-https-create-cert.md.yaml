@@ -57,3 +57,13 @@ tags:
     attr: paths="redirect-https,listeners-https,listeners-https-listenerset"
     only: true
     lead: ' '
+hidden:
+- after:
+    start: true
+  blank_before: []
+  content: |-
+    {{< doc-test paths="redirect-https,listeners-https,listeners-https-listenerset" >}}
+    # Scenarios share the runner's working directory, and the next step's
+    # `mkdir example_certs` fails if an earlier scenario left the folder behind.
+    rm -rf example_certs
+    {{< /doc-test >}}
