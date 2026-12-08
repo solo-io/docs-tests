@@ -448,8 +448,23 @@ hidden:
     kagent() {
       local a out rc i
       if [ "${1:-}" = agent ] && [ "${2:-}" = invoke ]; then
-        for a in "$@"; do case "$a" in --timeout|--timeout=*) command kagent "$@"; return ;; esac; done
-        command kagent "$@" --timeout 10m; return
+        local extra=(--timeout 10m) so se
+        for a in "$@"; do case "$a" in --timeout|--timeout=*) extra=() ;; esac; done
+        # Retry only a network failure between the runtime and the LLM provider
+        # (STREAM_ERROR with EOF, a TLS timeout, or a reset). Any other failure,
+        # including a wrong answer, fails on the first attempt.
+        so=$(mktemp); se=$(mktemp)
+        for i in 1 2 3; do
+          command kagent "$@" ${extra[@]+"${extra[@]}"} >"$so" 2>"$se" && rc=0 || rc=$?
+          if [ "$rc" = 0 ] || [ "$i" = 3 ] || ! grep -q -E 'code STREAM_ERROR\).*(EOF|TLS handshake timeout|connection reset|connection refused|i/o timeout)' "$so" "$se"; then
+            break
+          fi
+          echo "LLM provider network error; retrying the invoke ($i/3)" >&2
+          cat "$se" >&2
+          sleep 10
+        done
+        cat "$so"; cat "$se" >&2; rm -f "$so" "$se"
+        return "$rc"
       fi
       if [ "${1:-}" = agent ] && [ "${2:-}" = session ] && [ "${3:-}" = delete ]; then
         for i in $(seq 1 24); do
