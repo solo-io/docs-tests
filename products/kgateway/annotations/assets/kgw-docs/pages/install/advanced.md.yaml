@@ -687,6 +687,67 @@ hidden:
     kubectl delete httproute strict-check -n httpbin
     {{< /doc-test >}}
 - after:
+    section: Tune the controller Go memory limit
+    line: 9ffa3c22a15a6cd3
+    occurrence: 0
+    words: 83378532 3bfc2695 b9776d7d 8975c9b4 1754dbdd 663ea1bf b9776d7d 9a79a5b2 c064fbca 55ea09e5 10c22bcf 5ef5ef03 049c287e 6201111b b9776d7d c1472135 961eb436 254bb97b 836ff184 ca978112 4bd9354b
+    block_before:
+      block: 19
+      fingerprint: 9ddd7a2ecfe9e4a9
+      lang: yaml
+      lines: adc43cf7 a1f4619b cab2be2b 2629ac0e 9f71b027
+      preview: 'controller:'
+  content: |-
+    {{< doc-test paths="advanced" >}}
+    # goMemLimitPercent and extraEnv.GOMEMLIMIT together fail the Helm install.
+    if helm template {{< reuse "/kgw-docs/snippets/helm-kgateway.md" >}} oci://{{< reuse "/kgw-docs/snippets/helm-path.md" >}}/charts/{{< reuse "/kgw-docs/snippets/helm-kgateway.md" >}} --version {{< reuse "kgw-docs/versions/helm-version-flag.md" >}} -n {{< reuse "kgw-docs/snippets/namespace.md" >}} ${LICENSE_KEY:+--set-string licensing.licenseKey=$LICENSE_KEY} \
+      --set controller.goMemLimitPercent=90 --set-string controller.extraEnv.GOMEMLIMIT=1GiB >/dev/null 2>&1; then
+      echo "FAIL: helm accepted controller.goMemLimitPercent together with controller.extraEnv.GOMEMLIMIT"
+      exit 1
+    fi
+    cat > advanced-gomemlimit.yaml <<'EOF'
+    controller:
+      goMemLimitPercent: 90
+    EOF
+    helm upgrade -i -n {{< reuse "kgw-docs/snippets/namespace.md" >}} {{< reuse "/kgw-docs/snippets/helm-kgateway.md" >}} oci://{{< reuse "/kgw-docs/snippets/helm-path.md" >}}/charts/{{< reuse "/kgw-docs/snippets/helm-kgateway.md" >}} \
+      --version {{< reuse "kgw-docs/versions/helm-version-flag.md" >}} \
+      --reuse-values -f advanced-gomemlimit.yaml
+    kubectl rollout status deployment/{{< reuse "/kgw-docs/snippets/helm-kgateway.md" >}} -n kgateway-system --timeout=300s
+    YAMLTest -f - <<'EOF'
+    - name: advanced - goMemLimitPercent 90 sets the live memory limit ratio to 0.90
+      wait:
+        target:
+          kind: Deployment
+          metadata:
+            namespace: kgateway-system
+            name: {{< reuse "/kgw-docs/snippets/helm-kgateway.md" >}}
+        jsonPath: "$.spec.template.spec.containers[0].env[?(@.name=='AUTOMEMLIMIT')].value"
+        jsonPathExpectation:
+          comparator: equals
+          value: "0.90"
+        polling:
+          timeoutSeconds: 120
+          intervalSeconds: 5
+    EOF
+    gml=$(kubectl get deployment {{< reuse "/kgw-docs/snippets/helm-kgateway.md" >}} -n kgateway-system \
+      -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name=="GOMEMLIMIT")].name}')
+    if [ -n "$gml" ]; then
+      echo "FAIL: with goMemLimitPercent set, the chart still sets the fixed GOMEMLIMIT variable"
+      exit 1
+    fi
+    # The test cluster sets no memory limit on the controller, so the controller logs a warning.
+    found=""
+    for i in $(seq 1 30); do
+      logs=$(kubectl logs deployment/{{< reuse "/kgw-docs/snippets/helm-kgateway.md" >}} -n kgateway-system 2>/dev/null) || true
+      if grep -q 'no finite memory limit' <<<"$logs"; then found=1; break; fi
+      echo "no 'no finite memory limit' warning in the controller logs yet ($i/30)"; sleep 5
+    done
+    if [ -z "$found" ]; then
+      echo "FAIL: the controller has no memory limit but did not log a warning about it"
+      exit 1
+    fi
+    {{< /doc-test >}}
+- after:
     section: ReferenceGrant example
     line: f7c52c001fe045ef
     occurrence: 0
@@ -1018,67 +1079,6 @@ hidden:
     fi
     if [ "$off_count" -ne 0 ]; then
       echo "FAIL: with rbac.create=false the chart still renders ClusterRole or ClusterRoleBinding objects"
-      exit 1
-    fi
-    {{< /doc-test >}}
-- after:
-    section: Tune the controller Go memory limit
-    line: 9ffa3c22a15a6cd3
-    occurrence: 0
-    words: 83378532 3bfc2695 b9776d7d 8975c9b4 1754dbdd 663ea1bf b9776d7d 9a79a5b2 c064fbca 55ea09e5 10c22bcf 5ef5ef03 049c287e 6201111b b9776d7d c1472135 961eb436 254bb97b 836ff184 ca978112 4bd9354b
-    block_before:
-      block: 19
-      fingerprint: 9ddd7a2ecfe9e4a9
-      lang: yaml
-      lines: adc43cf7 a1f4619b cab2be2b 2629ac0e 9f71b027
-      preview: 'controller:'
-  content: |-
-    {{< doc-test paths="advanced" >}}
-    # goMemLimitPercent and extraEnv.GOMEMLIMIT together fail the Helm install.
-    if helm template {{< reuse "/kgw-docs/snippets/helm-kgateway.md" >}} oci://{{< reuse "/kgw-docs/snippets/helm-path.md" >}}/charts/{{< reuse "/kgw-docs/snippets/helm-kgateway.md" >}} --version {{< reuse "kgw-docs/versions/helm-version-flag.md" >}} -n {{< reuse "kgw-docs/snippets/namespace.md" >}} ${LICENSE_KEY:+--set-string licensing.licenseKey=$LICENSE_KEY} \
-      --set controller.goMemLimitPercent=90 --set-string controller.extraEnv.GOMEMLIMIT=1GiB >/dev/null 2>&1; then
-      echo "FAIL: helm accepted controller.goMemLimitPercent together with controller.extraEnv.GOMEMLIMIT"
-      exit 1
-    fi
-    cat > advanced-gomemlimit.yaml <<'EOF'
-    controller:
-      goMemLimitPercent: 90
-    EOF
-    helm upgrade -i -n {{< reuse "kgw-docs/snippets/namespace.md" >}} {{< reuse "/kgw-docs/snippets/helm-kgateway.md" >}} oci://{{< reuse "/kgw-docs/snippets/helm-path.md" >}}/charts/{{< reuse "/kgw-docs/snippets/helm-kgateway.md" >}} \
-      --version {{< reuse "kgw-docs/versions/helm-version-flag.md" >}} \
-      --reuse-values -f advanced-gomemlimit.yaml
-    kubectl rollout status deployment/{{< reuse "/kgw-docs/snippets/helm-kgateway.md" >}} -n kgateway-system --timeout=300s
-    YAMLTest -f - <<'EOF'
-    - name: advanced - goMemLimitPercent 90 sets the live memory limit ratio to 0.90
-      wait:
-        target:
-          kind: Deployment
-          metadata:
-            namespace: kgateway-system
-            name: {{< reuse "/kgw-docs/snippets/helm-kgateway.md" >}}
-        jsonPath: "$.spec.template.spec.containers[0].env[?(@.name=='AUTOMEMLIMIT')].value"
-        jsonPathExpectation:
-          comparator: equals
-          value: "0.90"
-        polling:
-          timeoutSeconds: 120
-          intervalSeconds: 5
-    EOF
-    gml=$(kubectl get deployment {{< reuse "/kgw-docs/snippets/helm-kgateway.md" >}} -n kgateway-system \
-      -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name=="GOMEMLIMIT")].name}')
-    if [ -n "$gml" ]; then
-      echo "FAIL: with goMemLimitPercent set, the chart still sets the fixed GOMEMLIMIT variable"
-      exit 1
-    fi
-    # The test cluster sets no memory limit on the controller, so the controller logs a warning.
-    found=""
-    for i in $(seq 1 30); do
-      logs=$(kubectl logs deployment/{{< reuse "/kgw-docs/snippets/helm-kgateway.md" >}} -n kgateway-system 2>/dev/null) || true
-      if grep -q 'no finite memory limit' <<<"$logs"; then found=1; break; fi
-      echo "no 'no finite memory limit' warning in the controller logs yet ($i/30)"; sleep 5
-    done
-    if [ -z "$found" ]; then
-      echo "FAIL: the controller has no memory limit but did not log a warning about it"
       exit 1
     fi
     {{< /doc-test >}}
