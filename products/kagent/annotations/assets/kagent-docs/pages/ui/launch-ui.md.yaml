@@ -1,0 +1,53 @@
+format: 1
+source: assets/kagent-docs/pages/ui/launch-ui.md
+blocks:
+- c10a2b1ee06233dc bash
+- 3a5b0485d3344f2f console
+- 27ca8e1bf9cf0198 bash
+- 3f2cadda8d96911b console
+- b3fa5b203da848a6 bash
+- 690ee431bca8b5f8 yaml
+- c10a2b1ee06233dc bash
+- 5ee512ec8e7502ba yaml
+- 932d9387c4464b46 yaml
+tags:
+- paths: launch-ui
+  block: 0
+  fingerprint: c10a2b1ee06233dc
+  lang: bash
+  lines: c10a2b1e
+  preview: kubectl get svc -n kagent {{< reuse "kagent-docs/snippets/name-ui.md" >}}
+  form:
+    attr: paths="launch-ui"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 1
+    fingerprint: 3a5b0485d3344f2f
+    lang: console
+    lines: a31b8271 23c018a3
+    preview: NAME        TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="launch-ui" >}}
+       [[ "$(kubectl get svc kagent-ui -n kagent -o jsonpath='{.spec.type}')" == "ClusterIP" ]]
+       kubectl get svc kagent-ui -n kagent -o jsonpath='{.spec.ports[*].port}' | grep -qw 8080
+       {{< /doc-test >}}
+- after:
+    block: 4
+    fingerprint: b3fa5b203da848a6
+    lang: bash
+    lines: b3fa5b20
+    preview: kubectl port-forward -n kagent service/{{< reuse "kagent-docs/snippets/name-ui.m
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="launch-ui" >}}
+       # A port-forward cannot run in the test, so request the same service port from a pod
+       # in the cluster, and check that the UI serves its page at the root.
+       dtcurl() { kubectl get pod doctest-curl -n kagent >/dev/null 2>&1 || { kubectl run doctest-curl -n kagent --image=curlimages/curl:8.11.1 --restart=Never --command -- sleep 86400 >/dev/null && kubectl wait pod/doctest-curl -n kagent --for=condition=Ready --timeout=180s >/dev/null; }; kubectl exec -n kagent doctest-curl -- curl "$@"; }
+       kubectl rollout status deployment/kagent-ui -n kagent --timeout=600s
+       ok=0; for i in $(seq 1 30); do page=$(dtcurl -sf http://kagent-ui.kagent.svc.cluster.local:8080/) && { ok=1; break; }; sleep 10; done; [ "$ok" = 1 ]
+       grep -q '<base href="/"' <<<"$page"
+       dtcurl -sf http://kagent-ui.kagent.svc.cluster.local:8080/env-config.js >/dev/null
+       {{< /doc-test >}}

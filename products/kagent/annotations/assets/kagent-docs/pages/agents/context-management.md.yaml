@@ -1,0 +1,163 @@
+format: 1
+source: assets/kagent-docs/pages/agents/context-management.md
+blocks:
+- c1f6cdccb6e70480 yaml
+- e1a70506636d9d68 bash
+- 4a5fcd107db61895 bash
+hidden:
+- after:
+    block: 0
+    fingerprint: c1f6cdccb6e70480
+    lang: yaml
+    lines: 3920e732 a155f8c5 8c8c4228 303a9a58 221dc5be 36184fa5 01a383e1 4bfe1331 2d6635e0 24a171ed 58805b39 fbf14045 78da9cf2 ab79d9c0 d9306e5e 185861d1 9bc25165 f8e88aba c6ec3767 7e3f09da d500f5a5 2dfd2793 20952456 7bbbbd5b 9f4841b4 119979b2 c9cdcba6 b2d2be40 86870d94 cf104756 0ef2e8db a6aafb2e 796ba231 69316e5c
+    preview: 'apiVersion: api.kagent.dev/v1alpha3'
+  blank_before: []
+  content: |-
+    {{< doc-test paths="context-management" >}}
+    # The manifest above is a fragment. Apply it as written, with the summarizer
+    # ModelConfig that it names, plus an AgentTemplate and an Agent that use the Harness.
+    kubectl apply -f - <<EOF
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: ModelConfig
+    metadata:
+      name: summarizer-model-config
+      namespace: kagent
+    spec:
+      apiKeySecret: kagent-openai
+      apiKeySecretKey: OPENAI_API_KEY
+      model: gpt-4o-mini
+      provider: OpenAI
+      openAI: {}
+    ---
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: Harness
+    metadata:
+      name: my-harness
+      namespace: kagent
+    spec:
+      kagent:
+        compaction:
+          compactionInterval: 5
+          overlapSize: 2
+          tokenThreshold: 24000
+          eventRetentionSize: 10
+          summarizer:
+            modelConfigRef:
+              name: summarizer-model-config
+            promptTemplate: >
+              Summarize the following conversation so the agent can continue.
+              {conversation_history}
+      workload:
+        image: {{< reuse "kagent-docs/versions/runtime-image.md" >}}
+      substrate:
+        workerPoolRef:
+          name: kagent-default
+        snapshotPolicy:
+          location: s3://ate-snapshots/kagent/
+    ---
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: AgentTemplate
+    metadata:
+      name: compaction-template
+      namespace: kagent
+    spec:
+      modelConfig:
+        name: default-model-config
+      systemPrompt: You are a concise, helpful assistant.
+    ---
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: Agent
+    metadata:
+      name: compaction-agent
+      namespace: kagent
+    spec:
+      template:
+        ref:
+          name: compaction-template
+      harnessRef:
+        name: my-harness
+    EOF
+    kubectl wait agent/compaction-agent -n kagent --for=condition=Ready --timeout=900s
+    [ "$(kubectl get harness my-harness -n kagent -o jsonpath='{.spec.kagent.compaction.compactionInterval}')" = 5 ]
+    {{< /doc-test >}}
+- after:
+    block: 0
+    fingerprint: c1f6cdccb6e70480
+    lang: yaml
+    lines: 3920e732 a155f8c5 8c8c4228 303a9a58 221dc5be 36184fa5 01a383e1 4bfe1331 2d6635e0 24a171ed 58805b39 fbf14045 78da9cf2 ab79d9c0 d9306e5e 185861d1 9bc25165 f8e88aba c6ec3767 7e3f09da d500f5a5 2dfd2793 20952456 7bbbbd5b 9f4841b4 119979b2 c9cdcba6 b2d2be40 86870d94 cf104756 0ef2e8db a6aafb2e 796ba231 69316e5c
+    preview: 'apiVersion: api.kagent.dev/v1alpha3'
+  blank_before: []
+  content: |-
+    {{< doc-test paths="context-management" >}}
+    # Admission rules: the API server rejects each broken compaction block.
+    reject() {
+      local out
+      if out=$(kubectl apply --dry-run=server -f - 2>&1); then echo "accepted, expected a rejection: $out"; exit 1; fi
+      echo "$out"
+      grep -qF "$1" <<<"$out"
+    }
+    harness() {
+      cat <<EOF
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: Harness
+    metadata:
+      name: compaction-admission-check
+      namespace: kagent
+    spec:
+      kagent:
+        compaction:
+    $1
+      substrate:
+        workerPoolRef:
+          name: kagent-default
+        snapshotPolicy:
+          location: s3://ate-snapshots/kagent/
+    EOF
+    }
+    # No strategy at all.
+    harness "      summarizer:
+            promptTemplate: '{conversation_history}'" | reject "compaction"
+    harness "      tokenThreshold: 24000" | reject "tokenThreshold and eventRetentionSize must be specified together"
+    harness "      tokenThreshold: 24000
+          eventRetentionSize: 10
+          overlapSize: 2" | reject "overlapSize requires compactionInterval"
+    harness "      compactionInterval: 5
+          summarizer:
+            promptTemplate: Summarize the conversation." | reject "promptTemplate must contain {conversation_history}"
+    {{< /doc-test >}}
+- after:
+    block: 1
+    fingerprint: e1a70506636d9d68
+    lang: bash
+    lines: e1a70506
+    preview: kagent agent get <agent-name>
+  blank_before: []
+  content: |-
+    {{< doc-test paths="context-management" >}}
+    # The Agent that uses the compaction Harness is ready.
+    out=$(kagent agent get compaction-agent)
+    echo "$out"
+    grep -q 'compaction-agent.*True' <<<"$out"
+    {{< /doc-test >}}
+- after:
+    block: 2
+    fingerprint: 4a5fcd107db61895
+    lang: bash
+    lines: 4a5fcd10
+    preview: kubectl get agent <agent-name> -n kagent -o jsonpath='{.status.conditions}' | jq
+  blank_before: []
+  content: |-
+    {{< doc-test paths="context-management" >}}
+    # A summarizer that names a missing ModelConfig fails on the Agent as ResolvedRefs=False.
+    kubectl patch harness my-harness -n kagent --type merge \
+      -p '{"spec":{"kagent":{"compaction":{"summarizer":{"modelConfigRef":{"name":"x"}}}}}}'
+    kubectl wait agent/compaction-agent -n kagent --for=condition=ResolvedRefs=False --timeout=300s
+    msg=$(kubectl get agent compaction-agent -n kagent -o jsonpath='{.status.conditions[?(@.type=="ResolvedRefs")].message}')
+    echo "$msg"
+    grep -qF 'resolve summarizer ModelConfig "x"' <<<"$msg"
+    # Clean up.
+    kubectl delete agent compaction-agent -n kagent
+    kubectl delete agenttemplate compaction-template -n kagent
+    kubectl delete harness my-harness -n kagent
+    kubectl delete modelconfig summarizer-model-config -n kagent
+    {{< /doc-test >}}

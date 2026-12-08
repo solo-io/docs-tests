@@ -81,5 +81,46 @@ class PageRootsTest(unittest.TestCase):
         )
 
 
+class TreeKeyTest(unittest.TestCase):
+    """Page totals and the untested-page list find tested trees through the
+    manifests' content_root, not only content/docs/<mode>/<version>/. Before,
+    kagent (content/kagent/{version}) and the hub (content/en/...) counted 0."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dt = pathlib.Path(self.tmp.name)
+        for product, mode, root in (
+            ("kagent", "kubernetes", "content/kagent/{version}"),
+            ("agw-hub", "kubernetes", "content/en/agentgateway"),
+            ("kgw", "envoy", None),
+        ):
+            m = self.dt / "products" / product / mode / "tests.yaml"
+            m.parent.mkdir(parents=True)
+            head = f"content_root: {root}\n" if root else ""
+            m.write_text(head + "scenarios:\n  x:\n    type: schema\n    page: x.md\n    path: all\n")
+        self.roots = doc_test_run.manifest_tree_roots(self.dt, self.dt)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def key(self, rel):
+        return doc_test_run.tested_tree_key(rel, self.roots)
+
+    def test_version_placeholder_root(self):
+        self.assertEqual(self.key("content/kagent/latest/setup/installation.md"), "kagent/latest")
+        self.assertEqual(self.key("content/kagent/main/agents/x.md"), "kagent/main")
+
+    def test_mode_folder_root(self):
+        self.assertEqual(self.key("content/en/agentgateway/kubernetes/main/a.md"), "kubernetes/main")
+
+    def test_docs_layout_unchanged(self):
+        self.assertEqual(self.key("content/docs/envoy/latest/quickstart.md"), "envoy/latest")
+
+    def test_frozen_and_unknown_trees_are_left_out(self):
+        self.assertIsNone(self.key("content/kagent/0.x/setup/installation.md"))
+        self.assertIsNone(self.key("content/kmcp/reference/cli/x.md"))
+        self.assertIsNone(self.key("content/docs/envoy/2.3.x/quickstart.md"))
+
+
 if __name__ == "__main__":
     unittest.main()

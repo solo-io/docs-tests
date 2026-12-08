@@ -1,0 +1,203 @@
+format: 1
+source: assets/kagent-docs/pages/examples/agent-delegation.md
+blocks:
+- bf77cb1b4eb7512a bash
+- 177659cd908bb75d bash
+- 289872e2ec042a6c console
+- 21b3f1d217a3ac51 bash
+- 8338a44eea30f48d bash
+- 0ddc2772604f6556 console
+- db2bd80daa4432a2 bash
+- b72d32d955f5a25a bash
+- b0b6a4bb8041e3c8 console
+- 8f90f342941a36c3 bash
+- d0f078ae92c3a20b console
+- 1b645bdf3731ea9a bash
+- cdf00012b088c53a bash
+tags:
+- paths: agent-delegation
+  block: 0
+  fingerprint: bf77cb1b4eb7512a
+  lang: bash
+  lines: abbd1bdc 3920e732 27e84ab6 8c8c4228 93b0df58 221dc5be 36184fa5 82647b3d 4d716a65 b950b0a1 fbeb3303 f0225988 eaca836e cb3f91d5 3920e732 27e84ab6 8c8c4228 4121f7a1 221dc5be 36184fa5 aaba9cf6 4d716a65 b950b0a1 fbeb3303 6afc1a69 2916ed88 abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="agent-delegation"
+    only: true
+    lead: ' '
+- paths: agent-delegation
+  block: 1
+  fingerprint: 177659cd908bb75d
+  lang: bash
+  lines: 177659cd
+  preview: kagent agent template list
+  form:
+    attr: paths="agent-delegation"
+    only: true
+    lead: ' '
+- paths: agent-delegation
+  block: 3
+  fingerprint: 21b3f1d217a3ac51
+  lang: bash
+  lines: abbd1bdc 3920e732 27e84ab6 8c8c4228 c7f2a5e1 221dc5be 36184fa5 485d431b 4d716a65 b950b0a1 fbeb3303 cbd9f33c 751c3aa7 bad1e2fc 05c11a1a 51e76370 9aff3bec 1b8a9798 93b0df58 05c11a1a c7683a7a a57e9772 1b8a9798 4121f7a1 cb3f91d5 3920e732 2ea034d4 8c8c4228 c7f2a5e1 221dc5be 36184fa5 a58565b2 1402ac08 c7f2a5e1 1a2f1157 46506ca5 abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="agent-delegation"
+    only: true
+    lead: ' '
+- paths: agent-delegation
+  block: 4
+  fingerprint: 8338a44eea30f48d
+  lang: bash
+  lines: f25e92f6 1ce49de1
+  preview: kubectl get agent incident-coordinator -n kagent \
+  form:
+    attr: paths="agent-delegation"
+    only: true
+    lead: ' '
+- paths: agent-delegation
+  block: 6
+  fingerprint: db2bd80daa4432a2
+  lang: bash
+  lines: 965c4610 4d0e5721
+  preview: 'export SESSION_ID=$(kagent agent session create --agent incident-coordinator -o '
+  form:
+    attr: paths="agent-delegation"
+    only: true
+    lead: ' '
+- paths: agent-delegation
+  block: 7
+  fingerprint: b72d32d955f5a25a
+  lang: bash
+  lines: 400ddaae ae8c1d62
+  preview: kagent agent invoke --session $SESSION_ID \
+  form:
+    attr: paths="agent-delegation"
+    only: true
+    lead: ' '
+- paths: agent-delegation
+  block: 9
+  fingerprint: 8f90f342941a36c3
+  lang: bash
+  lines: 8f90f342
+  preview: 'kagent agent invoke --session $SESSION_ID --task "Who are you? Answer with just '
+  form:
+    attr: paths="agent-delegation"
+    only: true
+    lead: ' '
+- paths: agent-delegation
+  block: 11
+  fingerprint: 1b645bdf3731ea9a
+  lang: bash
+  lines: 1b645bdf
+  preview: kagent agent session delete $SESSION_ID
+  form:
+    attr: paths="agent-delegation"
+    only: true
+    lead: ' '
+- paths: agent-delegation
+  block: 12
+  fingerprint: cdf00012b088c53a
+  lang: bash
+  lines: 4db288b6 a2bfdc69 69e6d133
+  preview: kubectl delete agent incident-coordinator -n kagent
+  form:
+    attr: paths="agent-delegation"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 0
+    fingerprint: bf77cb1b4eb7512a
+    lang: bash
+    lines: abbd1bdc 3920e732 27e84ab6 8c8c4228 93b0df58 221dc5be 36184fa5 82647b3d 4d716a65 b950b0a1 fbeb3303 f0225988 eaca836e cb3f91d5 3920e732 27e84ab6 8c8c4228 4121f7a1 221dc5be 36184fa5 aaba9cf6 4d716a65 b950b0a1 fbeb3303 6afc1a69 2916ed88 abc56510
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-delegation" >}}
+       # Both specialists exist as AgentTemplates.
+       kubectl get agenttemplate incident-researcher incident-reviewer -n kagent
+       {{< /doc-test >}}
+- after:
+    block: 1
+    fingerprint: 177659cd908bb75d
+    lang: bash
+    lines: 177659cd
+    preview: kagent agent template list
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-delegation" >}}
+       out=$(kagent agent template list)
+       echo "$out"
+       grep -q incident-researcher <<<"$out"
+       grep -q incident-reviewer <<<"$out"
+       {{< /doc-test >}}
+- after:
+    block: 3
+    fingerprint: 21b3f1d217a3ac51
+    lang: bash
+    lines: abbd1bdc 3920e732 27e84ab6 8c8c4228 c7f2a5e1 221dc5be 36184fa5 485d431b 4d716a65 b950b0a1 fbeb3303 cbd9f33c 751c3aa7 bad1e2fc 05c11a1a 51e76370 9aff3bec 1b8a9798 93b0df58 05c11a1a c7683a7a a57e9772 1b8a9798 4121f7a1 cb3f91d5 3920e732 2ea034d4 8c8c4228 c7f2a5e1 221dc5be 36184fa5 a58565b2 1402ac08 c7f2a5e1 1a2f1157 46506ca5 abc56510
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-delegation" >}}
+       kubectl wait agent/incident-coordinator -n kagent --for=condition=Ready --timeout=900s
+       {{< /doc-test >}}
+- after:
+    block: 4
+    fingerprint: 8338a44eea30f48d
+    lang: bash
+    lines: f25e92f6 1ce49de1
+    preview: kubectl get agent incident-coordinator -n kagent \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-delegation" >}}
+       ready=$(kubectl get agent incident-coordinator -n kagent \
+         -o jsonpath='{range .status.conditions[?(@.type=="Ready")]}{.status}{end}')
+       [ "$ready" = True ]
+       {{< /doc-test >}}
+- after:
+    block: 6
+    fingerprint: db2bd80daa4432a2
+    lang: bash
+    lines: 965c4610 4d0e5721
+    preview: 'export SESSION_ID=$(kagent agent session create --agent incident-coordinator -o '
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-delegation" >}}
+       # The Session ID is a UUID.
+       grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' <<<"$SESSION_ID"
+       {{< /doc-test >}}
+- after:
+    block: 9
+    fingerprint: 8f90f342941a36c3
+    lang: bash
+    lines: 8f90f342
+    preview: 'kagent agent invoke --session $SESSION_ID --task "Who are you? Answer with just '
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-delegation" >}}
+       # The visible replies are not captured, so repeat both turns on a second
+       # Session. The researcher, whose label is RESEARCHER, takes both turns.
+       CHECK_SESSION=$(kagent agent session create --agent incident-coordinator -o json | jq -r '.session.id')
+       r1=$(kagent agent invoke --session "$CHECK_SESSION" --task "The checkout service is returning 503s. Investigate.")
+       echo "$r1"
+       grep -q RESEARCHER <<<"$r1"
+       r2=$(kagent agent invoke --session "$CHECK_SESSION" --task "Who are you? Answer with just your label.")
+       echo "$r2"
+       grep -q RESEARCHER <<<"$r2"
+       kagent agent session delete "$CHECK_SESSION"
+       {{< /doc-test >}}
+- after:
+    block: 12
+    fingerprint: cdf00012b088c53a
+    lang: bash
+    lines: 4db288b6 a2bfdc69 69e6d133
+    preview: kubectl delete agent incident-coordinator -n kagent
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-delegation" >}}
+       # Nothing is left behind.
+       kubectl wait --for=delete agent/incident-coordinator agenttemplate/incident-coordinator \
+         agenttemplate/incident-researcher agenttemplate/incident-reviewer -n kagent --timeout=300s
+       {{< /doc-test >}}

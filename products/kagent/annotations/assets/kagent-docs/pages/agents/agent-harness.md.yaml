@@ -1,0 +1,148 @@
+format: 1
+source: assets/kagent-docs/pages/agents/agent-harness.md
+blocks:
+- 7cd2d84a2605fb76 yaml
+- 446cc3d86f63fd79 bash
+- a4ff6fb9ffd2cfd8 yaml
+- 92ac15cb963d3065 yaml
+- 1ce9b84b735a256e yaml
+- ea47a2e7bd394fde bash
+- d18364ced324855e yaml
+- 7c9e0252e2d86ec8 yaml
+- 6d6d564f13fa946c bash
+tags:
+- paths: agent-harness
+  block: 0
+  fingerprint: 7cd2d84a2605fb76
+  lang: yaml
+  lines: abbd1bdc 3920e732 a155f8c5 8c8c4228 303a9a58 221dc5be 36184fa5 6798da01 5b1869f2 b2d2be40 86870d94 8db70061 38ff934b 4f6e254d cf104756 0ef2e8db a6aafb2e 796ba231 69316e5c abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="agent-harness"
+    only: true
+    lead: ' '
+- paths: agent-harness
+  block: 1
+  fingerprint: 446cc3d86f63fd79
+  lang: bash
+  lines: 446cc3d8
+  preview: kubectl get agent my-agent -n kagent -o jsonpath='{.status.workloadImage}'
+  form:
+    attr: paths="agent-harness"
+    only: true
+    lead: ' '
+- paths: agent-harness
+  block: 3
+  fingerprint: 92ac15cb963d3065
+  lang: yaml
+  lines: abbd1bdc 3920e732 ffd3aa49 8c8c4228 3504afa3 221dc5be 36184fa5 3e2f5549 a7b144f5 54bc8a39 0323852a 6ea70ff2 4e255877 cb3f91d5 3920e732 a155f8c5 8c8c4228 d085fe97 221dc5be 36184fa5 a4ce5eb8 b2d2be40 cb23c1c3 cf104756 0ef2e8db a6aafb2e 796ba231 69316e5c cb3f91d5 3920e732 27e84ab6 8c8c4228 4e442b3e 221dc5be 36184fa5 4d716a65 3504afa3 c4bc0c2b cb3f91d5 3920e732 2ea034d4 8c8c4228 e15f0da0 221dc5be 36184fa5 a58565b2 1402ac08 4e442b3e 1a2f1157 d085fe97 abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="agent-harness"
+    only: true
+    lead: ' '
+- paths: agent-harness
+  block: 6
+  fingerprint: d18364ced324855e
+  lang: yaml
+  lines: abbd1bdc 3920e732 a155f8c5 8c8c4228 6bd32810 221dc5be 36184fa5 4eeca7e6 b2d2be40 1cdce41d ea88b490 cf104756 0ef2e8db a6aafb2e 796ba231 69316e5c cb3f91d5 3920e732 27e84ab6 8c8c4228 daa57a87 221dc5be 36184fa5 1f37e712 cb3f91d5 3920e732 2ea034d4 8c8c4228 7a2a07c2 221dc5be 36184fa5 a58565b2 1402ac08 daa57a87 1a2f1157 6bd32810 abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="agent-harness"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 0
+    fingerprint: 7cd2d84a2605fb76
+    lang: yaml
+    lines: abbd1bdc 3920e732 a155f8c5 8c8c4228 303a9a58 221dc5be 36184fa5 6798da01 5b1869f2 b2d2be40 86870d94 8db70061 38ff934b 4f6e254d cf104756 0ef2e8db a6aafb2e 796ba231 69316e5c abc56510
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |-
+    {{< doc-test paths="agent-harness" >}}
+    # The next step reads the status of an Agent named my-agent, which this page
+    # never creates. Pair my-harness with the AgentTemplate from Your first agent.
+    kubectl apply -f - <<EOF
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: Agent
+    metadata:
+      name: my-agent
+      namespace: kagent
+    spec:
+      template:
+        ref:
+          name: my-first-template
+      harnessRef:
+        name: my-harness
+    EOF
+    kubectl wait agent/my-agent -n kagent --for=condition=Compatible --timeout=600s
+    ok=0; for i in $(seq 1 30); do [ -n "$(kubectl get agent/my-agent -n kagent -o jsonpath={.status.workloadImage})" ] && { ok=1; break; }; sleep 10; done; [ "$ok" = 1 ]
+    {{< /doc-test >}}
+- after:
+    block: 1
+    fingerprint: 446cc3d86f63fd79
+    lang: bash
+    lines: 446cc3d8
+    preview: kubectl get agent my-agent -n kagent -o jsonpath='{.status.workloadImage}'
+  blank_before: []
+  content: |-
+    {{< doc-test paths="agent-harness" >}}
+    # my-harness sets workload.image, so the status reports that image rather than the release default.
+    img=$(kubectl get agent/my-agent -n kagent -o jsonpath={.status.workloadImage})
+    want=$(kubectl get harness my-harness -n kagent -o jsonpath='{.spec.workload.image}')
+    echo "workloadImage: $img"
+    [ "$img" = "$want" ]
+    {{< /doc-test >}}
+- after:
+    block: 3
+    fingerprint: 92ac15cb963d3065
+    lang: yaml
+    lines: abbd1bdc 3920e732 ffd3aa49 8c8c4228 3504afa3 221dc5be 36184fa5 3e2f5549 a7b144f5 54bc8a39 0323852a 6ea70ff2 4e255877 cb3f91d5 3920e732 a155f8c5 8c8c4228 d085fe97 221dc5be 36184fa5 a4ce5eb8 b2d2be40 cb23c1c3 cf104756 0ef2e8db a6aafb2e 796ba231 69316e5c cb3f91d5 3920e732 27e84ab6 8c8c4228 4e442b3e 221dc5be 36184fa5 4d716a65 3504afa3 c4bc0c2b cb3f91d5 3920e732 2ea034d4 8c8c4228 e15f0da0 221dc5be 36184fa5 a58565b2 1402ac08 4e442b3e 1a2f1157 d085fe97 abc56510
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |-
+    {{< doc-test paths="agent-harness" >}}
+    kubectl wait agent/codex-agent -n kagent --for=condition=Ready --timeout=900s
+    {{< /doc-test >}}
+- after:
+    block: 5
+    fingerprint: ea47a2e7bd394fde
+    lang: bash
+    lines: ea47a2e7
+    preview: export AGENT_IMAGE=<your-registry>/my-agent@sha256:<digest>
+  blank_before: []
+  content: |-
+    {{< doc-test paths="agent-harness" >}}
+    # No BYO image is published. Use the digest-pinned built-in runtime image so that
+    # the Harness passes admission. The image has no /my-agent entrypoint, so the
+    # check after the next step stops at Compatible and does not wait for Ready.
+    # On a nightly installation, the install test sets nightly_runtime_image.
+    export AGENT_IMAGE=${nightly_runtime_image:-{{< reuse "kagent-docs/versions/runtime-image.md" >}}}
+    {{< /doc-test >}}
+- after:
+    block: 6
+    fingerprint: d18364ced324855e
+    lang: yaml
+    lines: abbd1bdc 3920e732 a155f8c5 8c8c4228 6bd32810 221dc5be 36184fa5 4eeca7e6 b2d2be40 1cdce41d ea88b490 cf104756 0ef2e8db a6aafb2e 796ba231 69316e5c cb3f91d5 3920e732 27e84ab6 8c8c4228 daa57a87 221dc5be 36184fa5 1f37e712 cb3f91d5 3920e732 2ea034d4 8c8c4228 7a2a07c2 221dc5be 36184fa5 a58565b2 1402ac08 daa57a87 1a2f1157 6bd32810 abc56510
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |-
+    {{< doc-test paths="agent-harness" >}}
+    kubectl wait agent/byo-agent -n kagent --for=condition=ResolvedRefs --timeout=300s
+    kubectl wait agent/byo-agent -n kagent --for=condition=Compatible --timeout=300s
+    [ "$(kubectl get harness byo-harness -n kagent -o jsonpath='{.spec.workload.image}')" = "$AGENT_IMAGE" ]
+    {{< /doc-test >}}
+- after:
+    block: 8
+    fingerprint: 6d6d564f13fa946c
+    lang: bash
+    lines: 6d6d564f
+    preview: kubectl describe agent <agent-name> -n kagent
+  blank_before: []
+  content: |-
+    {{< doc-test paths="agent-harness" >}}
+    out=$(kubectl describe agent my-agent -n kagent)
+    echo "$out"
+    for c in ResolvedRefs Compatible Ready; do grep -q "$c" <<<"$out"; done
+    {{< /doc-test >}}

@@ -1,0 +1,64 @@
+format: 1
+source: assets/kagent-docs/pages/about/core-concepts.md
+blocks:
+- af78c910cf652485 mermaid
+- dd902bfa9b32afe0 yaml
+- 9b1e359a741ec85a bash
+tags:
+- paths: core-concepts
+  block: 2
+  fingerprint: 9b1e359a741ec85a
+  lang: bash
+  lines: 9b1e359a
+  preview: kagent agent session create --agent assistant -n kagent
+  form:
+    attr: paths="core-concepts"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 1
+    fingerprint: dd902bfa9b32afe0
+    lang: yaml
+    lines: 3920e732 2ea034d4 8c8c4228 05257cb6 221dc5be 36184fa5 a58565b2 1402ac08 d73e09c2 1a2f1157 166a4284
+    preview: 'apiVersion: api.kagent.dev/v1alpha3'
+  blank_before: []
+  content: |-
+    {{< doc-test paths="core-concepts" >}}
+    # The Agent above names a Harness `kagent` and an AgentTemplate `shared-context`.
+    # Copy both from the first-agent resources, then apply the Agent as shown.
+    kubectl get harness my-first-harness -n kagent -o json \
+      | jq '{apiVersion, kind, metadata: {name: "kagent", namespace: "kagent"}, spec}' \
+      | kubectl apply -f -
+    kubectl get agenttemplate my-first-template -n kagent -o json \
+      | jq '{apiVersion, kind, metadata: {name: "shared-context", namespace: "kagent"}, spec}' \
+      | kubectl apply -f -
+    kubectl apply -f - <<'EOF'
+    apiVersion: api.kagent.dev/v1alpha3
+    kind: Agent
+    metadata:
+      name: assistant
+      namespace: kagent
+    spec:
+      template:
+        ref:
+          name: shared-context
+      harnessRef:
+        name: kagent
+    EOF
+    kubectl wait agent/assistant -n kagent --for=condition=Ready --timeout=900s
+    kubectl get agent assistant -n kagent -o json \
+      | jq -e '[.status.conditions[] | select(.status == "True") | .type] | contains(["Accepted", "ResolvedRefs", "Compatible", "Ready"])'
+    {{< /doc-test >}}
+- after:
+    block: 2
+    fingerprint: 9b1e359a741ec85a
+    lang: bash
+    lines: 9b1e359a
+    preview: kagent agent session create --agent assistant -n kagent
+  blank_before: []
+  content: |-
+    {{< doc-test paths="core-concepts" >}}
+    # The Session exists and belongs to the assistant Agent.
+    kagent agent session list -o json | jq -e '[.sessions[] | select(.agent.ref.name == "assistant")] | length >= 1'
+    {{< /doc-test >}}

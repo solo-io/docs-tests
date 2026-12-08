@@ -1,0 +1,41 @@
+format: 1
+source: assets/kagent-docs/snippets/sandbox-config-step.md
+blocks:
+- c0b1dedbabecff2e bash
+- 0e3a67d5403e631d bash
+tags:
+- paths: sandbox-template,templates
+  block: 0
+  fingerprint: c0b1dedbabecff2e
+  lang: bash
+  lines: 87313f37 2180b199 4a19adaf 49e783d1 b284ce3c 9f71b027 24c86c65 9477e076 abc56510
+  preview: cat > sandbox-values.yaml <<'EOF'
+  form:
+    attr: paths="sandbox-template,templates"
+    only: true
+    lead: ' '
+- paths: sandbox-template,templates
+  block: 1
+  fingerprint: 0e3a67d5403e631d
+  lang: bash
+  lines: d0449f70 59274320 70f0b2d5 da8301de 8c78167d f52d97e1
+  preview: export KAGENT_CHART_VERSION=$(helm list -n kagent -o json \
+  form:
+    attr: paths="sandbox-template,templates"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 1
+    fingerprint: 0e3a67d5403e631d
+    lang: bash
+    lines: d0449f70 59274320 70f0b2d5 da8301de 8c78167d f52d97e1
+    preview: export KAGENT_CHART_VERSION=$(helm list -n kagent -o json \
+  blank_before: []
+  content: |-
+    {{< doc-test paths="sandbox-template,templates" >}}
+    # The upgrade changes the controller's configuration, so wait for the new
+    # controller, and check that the release now carries the guest image.
+    kubectl rollout status deployment/kagent-controller -n kagent --timeout=600s
+    helm get values kagent -n kagent --all -o json | jq -er '.config.sandboxes.guestImage | select(test("@sha256:[a-f0-9]{64}$"))'
+    {{< /doc-test >}}

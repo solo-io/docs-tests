@@ -1,0 +1,332 @@
+format: 1
+source: assets/kagent-docs/pages/agents/agent-memory.md
+blocks:
+- c7b28c2d0bc64dd4 sql
+- 5135f7a0cd995ea0 yaml
+- fbbd6fd5c49d8dba bash
+- 995f8dee11e3755a bash
+- 007855df965711f3 yaml
+- 42bf2db8a98e89b4 yaml
+- 30df081090e09a01 bash
+- f797011d8707a62f bash
+- 267e9b6963ce5911 console
+- 0fd4aaf6d9cde5b8 bash
+- 9fdd816df2e97814 bash
+- d7a1e7ae7bba52f7 bash
+- f6f41476c3f58eee bash
+- 6d08954ed6f92f4b console
+- 8430c255ca647f81 bash
+- d2e05a49f8d026f6 sql
+- 79d2916dce3d8e73 bash
+- 24c3c8287c480e89 bash
+- a56d0e0c5aaee165 bash
+tags:
+- paths: agent-memory
+  block: 1
+  fingerprint: 5135f7a0cd995ea0
+  lang: yaml
+  lines: 6d286b12 19bcae4b c62b8fcf 0404feb5 a7ef1060 fff3f15e 3696710a 5c48cb76 d2572a43 1c7b1ddf 975893af dee3fefe e4bc2178 2180b199 19bcae4b 2352044d a9d028eb 4c798fbe 31e7a163 c5c78ca2 633a42fd a713adc7 35a36e74 e774658a abc56510
+  preview: cat > kagent-memory-values.yaml <<EOF
+  form:
+    attr: paths="agent-memory"
+    only: true
+    lead: ' '
+- paths: agent-memory
+  block: 2
+  fingerprint: fbbd6fd5c49d8dba
+  lang: bash
+  lines: 70f0b2d5 da8301de 736eb2b9 5356d164 126af74c
+  preview: helm upgrade kagent \
+  form:
+    attr: paths="agent-memory"
+    only: true
+    lead: ' '
+- paths: agent-memory
+  block: 3
+  fingerprint: 995f8dee11e3755a
+  lang: bash
+  lines: 995f8dee
+  preview: kubectl rollout status deployment/kagent-controller -n kagent --timeout=300s
+  form:
+    attr: paths="agent-memory"
+    only: true
+    lead: ' '
+- paths: agent-memory
+  block: 5
+  fingerprint: 42bf2db8a98e89b4
+  lang: yaml
+  lines: abbd1bdc 3920e732 ffd3aa49 8c8c4228 2f898ccb 221dc5be 36184fa5 3e2f5549 a7b144f5 948b9c9f 0323852a bcea16b5 abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="agent-memory"
+    only: true
+    lead: ' '
+- paths: agent-memory
+  block: 6
+  fingerprint: 30df081090e09a01
+  lang: bash
+  lines: 7aaad979 36184fa5 01a383e1 b656fafe 7e3f09da 2f898ccb 6d4d96ca
+  preview: kubectl patch harness my-first-harness -n kagent --type merge -p '
+  form:
+    attr: paths="agent-memory"
+    only: true
+    lead: ' '
+- paths: agent-memory
+  block: 7
+  fingerprint: f797011d8707a62f
+  lang: bash
+  lines: f797011d
+  preview: kagent agent session create --agent my-first-agent
+  form:
+    attr: paths="agent-memory"
+    only: true
+    lead: ' '
+- paths: agent-memory
+  block: 9
+  fingerprint: 0fd4aaf6d9cde5b8
+  lang: bash
+  lines: 0fd4aaf6
+  preview: 'export FIRST_SESSION_ID=$(kagent agent session create --agent my-first-agent -o '
+  form:
+    attr: paths="agent-memory"
+    only: true
+    lead: ' '
+- paths: agent-memory
+  block: 10
+  fingerprint: 9fdd816df2e97814
+  lang: bash
+  lines: 755a3351 bbf3ad20
+  preview: kagent agent invoke --session $FIRST_SESSION_ID \
+  form:
+    attr: paths="agent-memory"
+    only: true
+    lead: ' '
+- paths: agent-memory
+  block: 11
+  fingerprint: d7a1e7ae7bba52f7
+  lang: bash
+  lines: d7a1e7ae
+  preview: export SECOND_SESSION_ID=$(kagent agent session create --agent my-first-agent -o
+  form:
+    attr: paths="agent-memory"
+    only: true
+    lead: ' '
+- paths: agent-memory
+  block: 12
+  fingerprint: f6f41476c3f58eee
+  lang: bash
+  lines: f6f41476
+  preview: kagent agent invoke --session $SECOND_SESSION_ID --task "When do I deploy to sta
+  form:
+    attr: paths="agent-memory"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 0
+    fingerprint: c7b28c2d0bc64dd4
+    lang: sql
+    lines: cb1f25d5 9a3405a0 08c15ae5
+    preview: CREATE SCHEMA IF NOT EXISTS extensions;
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-memory" >}}
+       # Step 1 points at another page. Do its steps 1 to 3 against an in-cluster
+       # PostgreSQL that ships pgvector, then run this step's SQL in that database.
+       kubectl apply -n kagent -f - <<EOF
+       apiVersion: apps/v1
+       kind: Deployment
+       metadata:
+         name: ext-postgres
+       spec:
+         selector:
+           matchLabels:
+             app: ext-postgres
+         template:
+           metadata:
+             labels:
+               app: ext-postgres
+           spec:
+             containers:
+             - name: postgres
+               image: pgvector/pgvector:pg17
+               env:
+               - name: POSTGRES_PASSWORD
+                 value: admin-password
+               - name: POSTGRES_DB
+                 value: kagent
+               ports:
+               - containerPort: 5432
+               readinessProbe:
+                 exec:
+                   command: ["pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "kagent"]
+                 periodSeconds: 2
+       ---
+       apiVersion: v1
+       kind: Service
+       metadata:
+         name: ext-postgres
+       spec:
+         selector:
+           app: ext-postgres
+         ports:
+         - port: 5432
+       EOF
+       kubectl rollout status deployment/ext-postgres -n kagent --timeout=300s
+       ok=0; for i in $(seq 1 30); do kubectl exec -n kagent deploy/ext-postgres -- psql -h 127.0.0.1 -U postgres -d kagent -tAc 'select 1' >/dev/null 2>&1 && { ok=1; break; }; sleep 5; done; [ "$ok" = 1 ]
+       curl -sSLo setup.sql https://raw.githubusercontent.com/kagent-dev/kagent/refs/tags/v{{< reuse "kagent-docs/versions/kagent.md" >}}/go/core/pkg/postgressetup/setup.sql
+       grep "kagent_owner_role" setup.sql >/dev/null
+       kubectl exec -i -n kagent deploy/ext-postgres -- env KAGENT_OWNER_PASSWORD=owner-password KAGENT_READWRITE_PASSWORD=readwrite-password \
+         psql -h 127.0.0.1 -U postgres -d kagent --no-psqlrc --set=ON_ERROR_STOP=1 --single-transaction \
+         --set=kagent_schema=kagent \
+         --set=kagent_owner_role=kagent_owner \
+         --set=kagent_owner_user=kagent_owner_user \
+         --set=kagent_readwrite_role=kagent_readwrite \
+         --set=kagent_readwrite_user=kagent_readwrite_user \
+         --command='\getenv kagent_owner_password KAGENT_OWNER_PASSWORD' \
+         --command='\getenv kagent_readwrite_password KAGENT_READWRITE_PASSWORD' \
+         --file=- < setup.sql
+       kubectl create secret generic my-postgres-owner \
+         --namespace kagent \
+         --from-literal=ownerConnectionString="postgresql://kagent_owner_user:owner-password@ext-postgres.kagent.svc.cluster.local:5432/kagent?sslmode=disable"
+       kubectl create secret generic my-postgres-readwrite \
+         --namespace kagent \
+         --from-literal=readWriteConnectionString="postgresql://kagent_readwrite_user:readwrite-password@ext-postgres.kagent.svc.cluster.local:5432/kagent?sslmode=disable"
+       # This step's SQL, as written on the page.
+       kubectl exec -i -n kagent deploy/ext-postgres -- psql -h 127.0.0.1 -U postgres -d kagent --no-psqlrc --set=ON_ERROR_STOP=1 <<'EOF'
+       CREATE SCHEMA IF NOT EXISTS extensions;
+       CREATE EXTENSION IF NOT EXISTS vector SCHEMA extensions;
+       GRANT USAGE ON SCHEMA extensions TO kagent_owner, kagent_readwrite;
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 3
+    fingerprint: 995f8dee11e3755a
+    lang: bash
+    lines: 995f8dee
+    preview: kubectl rollout status deployment/kagent-controller -n kagent --timeout=300s
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-memory" >}}
+       kubectl get deployment kagent-controller -n kagent -o yaml | grep "my-postgres-readwrite" >/dev/null
+       # The vector migration created the memory table in the new database.
+       ok=0; for i in $(seq 1 30); do [ "$(kubectl exec -n kagent deploy/ext-postgres -- psql -h 127.0.0.1 -U postgres -d kagent -tAc "select to_regclass('kagent.memory') is not null")" = t ] && { ok=1; break; }; sleep 10; done; [ "$ok" = 1 ]
+       kubectl wait agent/my-first-agent -n kagent --for=condition=Ready --timeout=900s
+       {{< /doc-test >}}
+- after:
+    block: 5
+    fingerprint: 42bf2db8a98e89b4
+    lang: yaml
+    lines: abbd1bdc 3920e732 ffd3aa49 8c8c4228 2f898ccb 221dc5be 36184fa5 3e2f5549 a7b144f5 948b9c9f 0323852a bcea16b5 abc56510
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-memory" >}}
+       export OLD_REVISION=$(kubectl get agent my-first-agent -n kagent -o jsonpath='{.status.latestSuccessfulRevision}')
+       {{< /doc-test >}}
+- after:
+    block: 6
+    fingerprint: 30df081090e09a01
+    lang: bash
+    lines: 7aaad979 36184fa5 01a383e1 b656fafe 7e3f09da 2f898ccb 6d4d96ca
+    preview: kubectl patch harness my-first-harness -n kagent --type merge -p '
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-memory" >}}
+       # Wait for the revision that carries the memory settings before starting a Session.
+       ok=0; for i in $(seq 1 60); do rev=$(kubectl get agent my-first-agent -n kagent -o jsonpath='{.status.latestSuccessfulRevision}'); [ -n "$rev" ] && [ "$rev" != "$OLD_REVISION" ] && { ok=1; break; }; sleep 10; done; [ "$ok" = 1 ]
+       kubectl wait agent/my-first-agent -n kagent --for=condition=Ready --timeout=900s
+       {{< /doc-test >}}
+- after:
+    block: 10
+    fingerprint: 9fdd816df2e97814
+    lang: bash
+    lines: 755a3351 bbf3ad20
+    preview: kagent agent invoke --session $FIRST_SESSION_ID \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-memory" >}}
+       # The agent stored at least one memory for this Agent.
+       ok=0; for i in $(seq 1 30); do n=$(kubectl exec -n kagent deploy/ext-postgres -- psql -h 127.0.0.1 -U postgres -d kagent -tAc "select count(*) from kagent.memory where agent_name = 'kagent/my-first-agent'"); [ "${n:-0}" -gt 0 ] && { ok=1; break; }; sleep 10; done; [ "$ok" = 1 ]
+       {{< /doc-test >}}
+- after:
+    block: 12
+    fingerprint: f6f41476c3f58eee
+    lang: bash
+    lines: f6f41476
+    preview: kagent agent invoke --session $SECOND_SESSION_ID --task "When do I deploy to sta
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-memory" >}}
+       # Ask again in Sessions that never saw the fact. Check for the day, not the wording.
+       ok=0; for i in 1 2 3; do sid=$(kagent agent session create --agent my-first-agent -o json | jq -r '.session.id'); reply=$(kagent agent invoke --session "$sid" --task "On which day of the week do I deploy to staging? Answer with the day only."); echo "$reply"; grep -qi friday <<<"$reply" && { ok=1; break; }; sleep 10; done; [ "$ok" = 1 ]
+       {{< /doc-test >}}
+- after:
+    block: 15
+    fingerprint: d2e05a49f8d026f6
+    lang: sql
+    lines: 26294d9a 966b0beb
+    preview: SELECT agent_name, user_id, content, created_at, expires_at
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-memory" >}}
+       # The page's psql command takes your own connection string. Run the query in the database pod.
+       rows=$(kubectl exec -i -n kagent deploy/ext-postgres -- psql -h 127.0.0.1 -U postgres -d kagent --no-psqlrc --set=ON_ERROR_STOP=1 -tA <<'EOF'
+       SET search_path TO kagent;
+       SELECT agent_name, user_id, content, created_at, expires_at
+       FROM memory ORDER BY created_at DESC LIMIT 10;
+       EOF
+       )
+       echo "$rows"
+       grep -q '^kagent/my-first-agent|' <<<"$rows"
+       {{< /doc-test >}}
+- after:
+    block: 16
+    fingerprint: 79d2916dce3d8e73
+    lang: bash
+    lines: 79d2916d
+    preview: kubectl port-forward -n kagent svc/kagent-controller 8083:8083
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-memory" >}}
+       # CI cannot keep a local tunnel open. Make the page's calls from a grpcurl pod in
+       # the cluster instead, against the controller Service on the same port.
+       dtgrpc() { kubectl get pod doctest-grpcurl -n kagent >/dev/null 2>&1 || { kubectl run doctest-grpcurl -n kagent --image=fullstorydev/grpcurl:v1.9.3-alpine --restart=Never --command -- sleep 86400 >/dev/null && kubectl wait pod/doctest-grpcurl -n kagent --for=condition=Ready --timeout=180s >/dev/null; }; kubectl exec -i -n kagent doctest-grpcurl -- grpcurl "$@"; }
+       CONTROLLER=kagent-controller.kagent.svc.cluster.local:8083
+       ok=0; for i in $(seq 1 30); do dtgrpc -plaintext "$CONTROLLER" list >/dev/null 2>&1 && { ok=1; break; }; sleep 5; done; [ "$ok" = 1 ]
+       dtgrpc -plaintext "$CONTROLLER" list | grep -qx kagent.runtime.v1.MemoryService
+       {{< /doc-test >}}
+- after:
+    block: 17
+    fingerprint: 24c3c8287c480e89
+    lang: bash
+    lines: 679ae87f cf8763d8 8917cfda
+    preview: grpcurl -plaintext -d '{
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-memory" >}}
+       # The page's List call, made from inside the cluster.
+       resp=$(dtgrpc -plaintext -d '{
+         "agent_name": "kagent/my-first-agent"
+       }' "$CONTROLLER" kagent.runtime.v1.MemoryService/List)
+       echo "$resp"
+       jq -e '(.memories | length) > 0 and (.memories[0].content | length) > 0' <<<"$resp" >/dev/null
+       {{< /doc-test >}}
+- after:
+    block: 18
+    fingerprint: a56d0e0c5aaee165
+    lang: bash
+    lines: 679ae87f cf8763d8 5ede7d04
+    preview: grpcurl -plaintext -d '{
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="agent-memory" >}}
+       # The page's Delete call, made from inside the cluster, then List again.
+       dtgrpc -plaintext -d '{
+         "agent_name": "kagent/my-first-agent"
+       }' "$CONTROLLER" kagent.runtime.v1.MemoryService/Delete
+       resp=$(dtgrpc -plaintext -d '{"agent_name": "kagent/my-first-agent"}' "$CONTROLLER" kagent.runtime.v1.MemoryService/List)
+       echo "$resp"
+       jq -e '(.memories // []) | length == 0' <<<"$resp" >/dev/null
+       [ "$(kubectl exec -n kagent deploy/ext-postgres -- psql -h 127.0.0.1 -U postgres -d kagent -tAc "select count(*) from kagent.memory where agent_name = 'kagent/my-first-agent'")" = 0 ]
+       {{< /doc-test >}}

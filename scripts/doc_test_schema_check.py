@@ -151,10 +151,52 @@ def _make_strict(node):
 _VALUE_VALIDATION_KEYS = ("oneOf", "anyOf", "allOf", "not")
 
 
+# POSIX bracket classes that the API server's Go (RE2) regex engine understands
+# inside a bracket expression and Python's `re` does not. Python reads
+# `[^[:space:]@]` as "none of `[:space`" followed by a literal `@]`, so a valid
+# image such as `ghcr.io/x@sha256:<64 hex>` failed for containing `s` or `c`
+# (kagent's Harness, SandboxTemplate, and AgentTemplate CRDs).
+_POSIX_CLASSES = {
+    "[:alnum:]": "0-9A-Za-z",
+    "[:alpha:]": "A-Za-z",
+    "[:ascii:]": "\\x00-\\x7F",
+    "[:blank:]": "\\t ",
+    "[:cntrl:]": "\\x00-\\x1F\\x7F",
+    "[:digit:]": "0-9",
+    "[:graph:]": "!-~",
+    "[:lower:]": "a-z",
+    "[:print:]": " -~",
+    "[:punct:]": "!-/:-@\\[-`{-~",
+    "[:space:]": "\\t\\n\\v\\f\\r ",
+    "[:upper:]": "A-Z",
+    "[:word:]": "0-9A-Za-z_",
+    "[:xdigit:]": "0-9A-Fa-f",
+}
+
+
+def _python_patterns(node):
+    """Rewrite RE2 POSIX classes in every `pattern` to what Python's `re` reads
+    the same way. A field NAMED `pattern` holds a schema (a dict), not a string,
+    so only string values are touched."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key == "pattern" and isinstance(value, str) and "[:" in value:
+                for posix, python in _POSIX_CLASSES.items():
+                    value = value.replace(posix, python)
+                node[key] = value
+            else:
+                _python_patterns(value)
+    elif isinstance(node, list):
+        for item in node:
+            _python_patterns(item)
+    return node
+
+
 def _validator(schema: dict):
     """A reusable validator. Building one per manifest re-checks the schema every time."""
     if jsonschema is None:
         raise RuntimeError("jsonschema is required. Install it with: pip install jsonschema")
+    schema = _python_patterns(schema)
     return jsonschema.validators.validator_for(schema)(schema)
 
 
