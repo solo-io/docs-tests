@@ -200,7 +200,9 @@ def load_config_schema(path: Path):
 # `$VAR` / `${VAR}`. In an unquoted heredoc the shell fills these in before the
 # resource reaches the API server, so `hostname: ${AUTH0_DOMAIN}` is a real
 # hostname by then. Its pattern, format, or type can't be judged from the page.
-SHELL_VAR_RE = re.compile(r"\$\{?[A-Za-z_][A-Za-z0-9_]*")
+# The same goes for a `<placeholder>` that the reader replaces, such as
+# `memory: <memory-request>`. Same pattern as doc_test_apiserver.PLACEHOLDER_RE.
+SHELL_VAR_RE = re.compile(r"\$\{?[A-Za-z_][A-Za-z0-9_]*|<[A-Za-z_][^<>]*>")
 
 
 def _is_placeholder(value: Any) -> bool:

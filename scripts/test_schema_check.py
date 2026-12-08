@@ -384,6 +384,17 @@ class MoreKindsTests(Base):
         code, tests = self.run_check(str(self.gw))
         self.assertIn("does not match", tests[key]["error"])
 
+    def test_angle_bracket_placeholder_is_not_judged(self):
+        key = self.write("main", route("gateway.networking.k8s.io/v1", "hostnames: [\"<your-domain>\"]"))
+        ROUTE = ROUTE_CRD.replace("items: {type: string}", "items: {type: string, pattern: '^[a-z.]+$'}")
+        self.gw.write_text(ROUTE)
+        code, tests = self.run_check(str(self.gw))
+        self.assertEqual(code, 0, tests)
+        # A comparison such as `a < b` is not a placeholder.
+        self.write("main", route("gateway.networking.k8s.io/v1", "hostnames: [\"a < b\"]"))
+        code, tests = self.run_check(str(self.gw))
+        self.assertIn("does not match", tests[key]["error"])
+
     def test_config_schema_is_per_version(self):
         code, result = self.run_config("latest", config_page("binds:\n- port: 3000"), f"--config-schema=main={self.config}")
         self.assertIn("found no recognizable", result["error"])
