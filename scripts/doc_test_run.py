@@ -1858,7 +1858,9 @@ def main() -> int:
 
     write_report(report_path, tested_documents, test_results, total_documents, total_by_version, skipped)
     logger.info("================= Test Results =================")
-    logger.info("Wrote report: %s", report_path.relative_to(repo_root))
+    # CI can write the report outside the site root (out/ beside docs-site).
+    shown_path = report_path.relative_to(repo_root) if report_path.is_relative_to(repo_root) else report_path
+    logger.info("Wrote report: %s", shown_path)
     passed_count = sum(1 for r in test_results.values() if r['status'] == 'passed')
     failed_count = sum(1 for r in test_results.values() if r['status'] != 'passed')
     logger.info("Test results: %d total, %d passed, %d failed, %d skipped (needs update)",

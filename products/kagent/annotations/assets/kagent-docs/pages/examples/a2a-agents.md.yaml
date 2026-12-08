@@ -451,12 +451,33 @@ hidden:
        helm get values kagent -n kagent -o json \
          | jq -e '.controller.push.signing.secretName == "kagent-push-signing" and .config.push.issuer == "https://kagent.example"'
        kubectl rollout status deployment/kagent-controller -n kagent --timeout=600s
+       # The old controller pod has a 180s grace period. Until it is gone, a new
+       # connection can still reach it and hang, so wait for one controller pod.
+       ok=0
+       for i in $(seq 1 80); do
+         [ "$(kubectl get pods -n kagent -l app.kubernetes.io/component=controller --no-headers 2>/dev/null | wc -l | tr -d ' ')" = 1 ] && { ok=1; break; }
+         sleep 3
+       done
+       [ "$ok" = 1 ]
        ok=0
        for i in $(seq 1 60); do
          grpcurl -plaintext -max-time 10 localhost:8083 list 2>/dev/null | grep -qx lf.a2a.v1.A2AService && { ok=1; break; }
          sleep 3
        done
        [ "$ok" = 1 ]
+       # The next page step runs curl with no timeout. Require three signed-key
+       # responses in a row first, so one stale route cannot hang that step.
+       streak=0
+       for i in $(seq 1 60); do
+         if curl -s --max-time 5 http://localhost:8083/.well-known/jwks.json 2>/dev/null \
+           | jq -e '.keys[0].kty == "OKP"' >/dev/null 2>&1; then
+           streak=$((streak + 1)); [ "$streak" -ge 3 ] && break
+         else
+           streak=0
+         fi
+         sleep 2
+       done
+       [ "$streak" -ge 3 ]
        {{< /doc-test >}}
 - after:
     block: 20
