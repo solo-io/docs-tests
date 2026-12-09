@@ -185,7 +185,8 @@ hidden:
        grep -q RESEARCHER <<<"$r1"
        r2=$(kagent agent invoke --session "$CHECK_SESSION" --task "Who are you? Answer with just your label.")
        echo "$r2"
-       grep -q RESEARCHER <<<"$r2"
+       # The model sometimes answers in lowercase, so match the label on a line of its own in any case.
+       grep -Eqi '^[[:space:]]*researcher:?[[:space:]]*$' <<<"$r2"
        kagent agent session delete "$CHECK_SESSION"
        {{< /doc-test >}}
 - after:
