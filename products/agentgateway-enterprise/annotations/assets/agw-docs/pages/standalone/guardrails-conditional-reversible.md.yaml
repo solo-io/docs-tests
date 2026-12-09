@@ -191,7 +191,8 @@ hidden:
       -d '{"model":"gpt-4o-mini","messages":[{"role":"user","content":"Repeat this address: jane.doe@example.com"}]}')
     echo "$resp"
     grep -q 'jane.doe@example.com' <<<"$resp" || { echo "client did not get the original address back"; exit 1; }
-    grep -q '<agw_' <<<"$resp" && { echo "placeholder leaked to the client"; exit 1; }
+    # Placeholder formats: <agw_<hex>_EMAIL_ADDRESS0> through 2026.11.x, agw_EMAIL_ADDRESS_<hex> from 2026.12.0.
+    grep -qE '<agw_|agw_EMAIL_ADDRESS_' <<<"$resp" && { echo "placeholder leaked to the client"; exit 1; }
     grep -q 'jane.doe@example.com' echo-llm-requests.log && { echo "the LLM received the original address"; exit 1; }
-    grep -q '<agw_[0-9a-f]*_EMAIL_ADDRESS0>' echo-llm-requests.log || { echo "the LLM did not receive a reversible placeholder"; cat echo-llm-requests.log; exit 1; }
+    grep -qE '<agw_[0-9a-f]*_EMAIL_ADDRESS0>|agw_EMAIL_ADDRESS_[0-9a-f]+' echo-llm-requests.log || { echo "the LLM did not receive a reversible placeholder"; cat echo-llm-requests.log; exit 1; }
     {{< /doc-test >}}

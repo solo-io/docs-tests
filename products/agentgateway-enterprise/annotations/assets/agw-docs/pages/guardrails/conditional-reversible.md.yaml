@@ -199,5 +199,5 @@ hidden:
        done
        echo "$RESP"
        [ "$(tail -n1 <<<"$RESP")" = "200" ] || { echo "expected HTTP 200"; exit 1; }
-       if grep -q '<agw_' <<<"$RESP"; then echo "a reversible placeholder reached the client"; exit 1; fi
+       if grep -qE '<agw_|agw_EMAIL_ADDRESS_' <<<"$RESP"; then echo "a reversible placeholder reached the client"; exit 1; fi
        {{< /doc-test >}}

@@ -200,7 +200,8 @@ hidden:
     # Hidden equivalent of the separate terminal: run the MCP server in the background.
     npx -y @modelcontextprotocol/server-everything@{{< reuse "agw-docs/versions/mcp-server-everything.md" >}} streamableHttp > "$DT_LOGS/mcp.log" 2>&1 &
     DT_PIDS="$DT_PIDS $!"
-    wait_for_log "$DT_LOGS/mcp.log" 'listening on port 3001'
+    # 2.4.0 logs "listening on 127.0.0.1:3001"; older versions logged "listening on port 3001".
+    wait_for_log "$DT_LOGS/mcp.log" '3001'
     {{< /doc-test >}}
 - after:
     block: 10
