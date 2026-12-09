@@ -2,16 +2,16 @@ format: 1
 source: assets/agw-docs/pages/security/obo.md
 previews: false
 blocks:
-- 9928ef33074554cf mermaid
-- 79009a18f7d450df sh
-- 6ebc17e8b7eba791 sh
+- a2996a0c90710844 mermaid
+- 306a27a474f87c67 sh
+- 20d62f07c8189a89 sh
 - 78c08dce451efeff
 - fc9d195d49419198 bash
 - 9b27fd32148befd5 yaml
 - a96dd6c9496e942c bash
 - 223db7a1f015fcb5 bash
 - 719fc0a94382d42e console
-- c39d09bb115ebb39 yaml
+- cdeb64fcc8bc8959 yaml
 - 77ad724c18b38649 sh
 - 5813df039601fdae bash
 - 0fddfb11ee89bb50 json
@@ -59,7 +59,6 @@ tags:
     only: true
     lead: ' '
 - paths: te-delegation
-  block: 9
   fingerprint: c39d09bb115ebb39
   lang: yaml
   lines: 16c71da1 00c69c65 5cad5c90 8c8c4228 b68b921b 36184fa5 588a5d84 b5a028c9 56bf9360 d2ace77c e4f6a86d a9110e4f d3cb008e a1343bf6 ab6b78ec 44ec9b74 30ea0224 abc56510
@@ -67,6 +66,7 @@ tags:
     attr: paths="te-delegation"
     only: true
     lead: ' '
+  status: needs-update
 hidden:
 - after:
     block: 4
@@ -143,7 +143,6 @@ hidden:
          || { echo "the control plane service has no STS port 7777"; exit 1; }
        {{< /doc-test >}}
 - after:
-    block: 9
     fingerprint: c39d09bb115ebb39
     lang: yaml
     lines: 16c71da1 00c69c65 5cad5c90 8c8c4228 b68b921b 36184fa5 588a5d84 b5a028c9 56bf9360 d2ace77c e4f6a86d a9110e4f d3cb008e a1343bf6 ab6b78ec 44ec9b74 30ea0224 abc56510
@@ -220,3 +219,4 @@ hidden:
          '.sub == $sub and .iss == $iss and .act.sub == $a' >/dev/null \
          || { echo "the delegated token does not carry the user's sub, the STS issuer, and the actor in act"; jwt_claims "$DELEGATED_TOKEN"; exit 1; }
        {{< /doc-test >}}
+  status: needs-update
