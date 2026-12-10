@@ -59,14 +59,14 @@ tags:
     only: true
     lead: ' '
 - paths: te-delegation
-  fingerprint: c39d09bb115ebb39
+  block: 9
+  fingerprint: cdeb64fcc8bc8959
   lang: yaml
-  lines: 16c71da1 00c69c65 5cad5c90 8c8c4228 b68b921b 36184fa5 588a5d84 b5a028c9 56bf9360 d2ace77c e4f6a86d a9110e4f d3cb008e a1343bf6 ab6b78ec 44ec9b74 30ea0224 abc56510
+  lines: 16c71da1 00c69c65 5cad5c90 8c8c4228 b68b921b 36184fa5 588a5d84 b5a028c9 56bf9360 d2ace77c e4f6a86d a9110e4f d3cb008e a1343bf6 c04b9b60 837dc1fd b739ac1e 44ec9b74 b93c9907 b92e3370 70c97555 9d5a3bb5 0d6480f0 10e5f624 bb604ffa bfa46079 abc56510
   form:
     attr: paths="te-delegation"
     only: true
     lead: ' '
-  status: needs-update
 hidden:
 - after:
     block: 4
@@ -139,13 +139,15 @@ hidden:
     lines: 89112877 c95847bc af1d09fa ce6976d2
   content: |2-
        {{< doc-test paths="te-delegation" >}}
+       export STS_AUDIENCE=my-mcp-server
        kubectl get svc {{< reuse "/agw-docs/snippets/helm-agentgateway.md" >}} -n {{< reuse "/agw-docs/snippets/namespace.md" >}} -o json | jq -e '[.spec.ports[].port] | index(7777) != null' >/dev/null \
          || { echo "the control plane service has no STS port 7777"; exit 1; }
        {{< /doc-test >}}
 - after:
-    fingerprint: c39d09bb115ebb39
+    block: 9
+    fingerprint: cdeb64fcc8bc8959
     lang: yaml
-    lines: 16c71da1 00c69c65 5cad5c90 8c8c4228 b68b921b 36184fa5 588a5d84 b5a028c9 56bf9360 d2ace77c e4f6a86d a9110e4f d3cb008e a1343bf6 ab6b78ec 44ec9b74 30ea0224 abc56510
+    lines: 16c71da1 00c69c65 5cad5c90 8c8c4228 b68b921b 36184fa5 588a5d84 b5a028c9 56bf9360 d2ace77c e4f6a86d a9110e4f d3cb008e a1343bf6 c04b9b60 837dc1fd b739ac1e 44ec9b74 b93c9907 b92e3370 70c97555 9d5a3bb5 0d6480f0 10e5f624 bb604ffa bfa46079 abc56510
   content: |2-
        {{< doc-test paths="te-delegation" >}}
        YAMLTest -f - <<'EOF'
@@ -219,4 +221,3 @@ hidden:
          '.sub == $sub and .iss == $iss and .act.sub == $a' >/dev/null \
          || { echo "the delegated token does not carry the user's sub, the STS issuer, and the actor in act"; jwt_claims "$DELEGATED_TOKEN"; exit 1; }
        {{< /doc-test >}}
-  status: needs-update
