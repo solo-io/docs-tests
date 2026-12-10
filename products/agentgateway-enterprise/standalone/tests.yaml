@@ -49,6 +49,7 @@ skip:
 - page: documentation/llm/batch/_index.md
 - page: documentation/llm/cost-controls/_index.md
 - page: documentation/llm/cost-controls/budget-limits/_index.md
+  reason: "Declined because the page shows budget status inspection but does not set up the required standalone runtime, database, API key, provider traffic, or known budget state needed for a deterministic assertion."
 - page: documentation/llm/playground.md
   reason: "The playground is a UI; the one command only starts agentgateway."
 - page: documentation/llm/prompt-guards/_index.md
@@ -496,6 +497,11 @@ scenarios:
     - functional
     path: costs
     page: documentation/llm/cost-controls/costs.md
+  crowdstrike-aidr-schema:
+    type: schema
+    page: documentation/llm/prompt-guards/crowdstrike-aidr.md
+    path: all
+    scaffolded: "2026-12-10"
   csrf:
     type:
     - schema
@@ -1042,6 +1048,11 @@ scenarios:
     page: documentation/configuration/security/authorization/network-authz.md
     path: all
     scaffolded: "2026-11-13"
+  no-matching-budget-schema:
+    type: schema
+    page: documentation/llm/cost-controls/budget-limits/no-matching-budget.md
+    path: all
+    scaffolded: "2026-12-10"
   non-agentic-http:
     type:
     - schema
