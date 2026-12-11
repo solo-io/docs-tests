@@ -1,0 +1,333 @@
+format: 1
+source: assets/agw-docs/pages/observability/clickhouse/byo.md
+blocks:
+- a8fe28ef2d886f67 sql
+- f8e2c373bb9e67df sql
+- 140cda02975c7546 sh
+- 27ef202720e46fcc console
+- a9f78aacc31c86f5 yaml
+- 43f4896968866500 yaml
+- a164484e59909716 yaml
+- 5c1884bacf669bde sh
+- aea2a83a42f0d755 yaml
+- 88b0bc5f4cc1965f sh
+- 30a1da336a772ac8 sh
+- 4facaf67e1170bf9 sh
+- 962b6749eb486a5a console
+- b60fb2ce2c5fcedd sh
+- 8d3834b1be9f29d2 console
+tags:
+- paths: enterprise-clickhouse-byo
+  block: 9
+  fingerprint: 88b0bc5f4cc1965f
+  lang: sh
+  lines: 2d065637 3a26b6d2 736e1ed1 f7ad5ab4 8e141c33
+  preview: helm upgrade -i {{< reuse "agw-docs/snippets/helm-agentgateway.md" >}} oci://{{<
+  form:
+    attr: paths="enterprise-clickhouse-byo"
+    only: true
+    lead: ' '
+- paths: enterprise-clickhouse-byo
+  block: 10
+  fingerprint: 30a1da336a772ac8
+  lang: sh
+  lines: 69b1dbd5 b272ba1a c4a503b4
+  preview: kubectl rollout restart deployment/{{< reuse "agw-docs/snippets/solo-ui/ui-servi
+  form:
+    attr: paths="enterprise-clickhouse-byo"
+    only: true
+    lead: ' '
+- paths: enterprise-clickhouse-byo
+  block: 11
+  fingerprint: 4facaf67e1170bf9
+  lang: sh
+  lines: 4facaf67
+  preview: kubectl rollout status deployment/{{< reuse "agw-docs/snippets/solo-ui/ui-servic
+  form:
+    attr: paths="enterprise-clickhouse-byo"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    section: Create the database and the user
+    line: 031a9339bd3975b7
+    occurrence: 0
+    words: 4612828a 85eab0f7 49d58935 6201111b a2cbd428 a3b142af b9776d7d 56e57ada 3549b002 99262a02 28391d3b f5c7cb87 935f6831 bb0347a4 1e142e62 7692c3ad 28391d3b b808e156 4612828a a3b142af 56e57ada 58296753 b9776d7d 3549b002 b9776d7d 73e665dc 6201111b b9776d7d b38d9d16 2bb80d53 ac0b52a2 254bb97b 251fecd5 b808e156 4612828a b1d6b91b f5c7cb87 a511aeee 151e58a8 fa8847b0 b9776d7d 2a51d354 df0ad6e4 58296753 2ad8a704 b9776d7d 33931160 a42d5197 28391d3b b9776d7d 2315397a 5ca4f385 520011ae ca978112 3549b002 8e7fc023 7692c3ad 28391d3b b808e156 4612828a 406effb1 15eaa752 bb0347a4 7fef9479 663ea1bf b9776d7d 5b72a757 2315397a 5ca4f385 a3ce0b61 45666d97 663ea1bf 7fef9479 b9776d7d d3ef7de5 b1b1bdb4 a0af9f86 caf9f906 74de07c4 7fef9479 3eab11ab 07358682
+    block_before: null
+  content: |-
+    {{< doc-test paths="enterprise-clickhouse-byo" >}}
+    # ============================================================================
+    # Doc test coverage for "Bring your own ClickHouse" (these comments are not rendered)
+    # ============================================================================
+    # WHAT THIS TEST VALIDATES:
+    #   * "Create the database and the user": the user, grant, and database, and the
+    #     privilege check from step 3, against a ClickHouse server that this test
+    #     runs in the cluster as the reader's own server.
+    #   * "Connect to your ClickHouse server" on an existing installation, twice:
+    #     first with the Single server tab and the Helm values tab, then with the
+    #     Kubernetes Secret tab. Each time the bundled server goes away, the pods
+    #     restart, the UI applies the schema to the own server, and the
+    #     k8sobjects collector writes rows to it.
+    # WHAT THIS TEST DOES NOT VALIDATE (and why):
+    #   * TLS, port 9440, and a private CA (tls.ca, ca.crt): the in-cluster server
+    #     listens on plaintext port 9000, and ClickHouse Cloud is an external service.
+    #   * The Replicated cluster tab: it needs ClickHouse Keeper and several
+    #     replicas, which do not fit on the 2-CPU CI node.
+    #   * The New installation tab: this cluster already runs the UI.
+    # The reader's own server: a single small ClickHouse server in its own namespace,
+    # with an admin user that can create users (SQL-driven access management).
+    export CH_ADMIN_PASSWORD="${CH_ADMIN_PASSWORD:-admin-test-pass}"
+    export CH_BYO_PASSWORD="${CH_BYO_PASSWORD:-agw-test-pass}"
+    export CH_BYO_HOST="${CH_BYO_HOST:-clickhouse.clickhouse.svc.cluster.local}"
+    kubectl create namespace clickhouse --dry-run=client -o yaml | kubectl apply -f -
+    kubectl apply -n clickhouse -f- <<EOF
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: clickhouse
+    spec:
+      replicas: 1
+      selector:
+        matchLabels:
+          app: clickhouse
+      template:
+        metadata:
+          labels:
+            app: clickhouse
+        spec:
+          containers:
+          - name: clickhouse
+            image: clickhouse/clickhouse-server:{{< reuse "agw-docs/versions/clickhouse-agentgateway.md" >}}
+            env:
+            - name: CLICKHOUSE_USER
+              value: admin
+            - name: CLICKHOUSE_PASSWORD
+              value: "${CH_ADMIN_PASSWORD}"
+            - name: CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT
+              value: "1"
+            ports:
+            - name: native
+              containerPort: 9000
+            - name: http
+              containerPort: 8123
+            readinessProbe:
+              httpGet:
+                path: /ping
+                port: 8123
+              initialDelaySeconds: 5
+              periodSeconds: 5
+            # Small requests: the CI kind node has 2 CPUs and is nearly full.
+            resources:
+              requests:
+                cpu: 50m
+                memory: 512Mi
+    ---
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: clickhouse
+    spec:
+      selector:
+        app: clickhouse
+      ports:
+      - name: native
+        port: 9000
+        targetPort: 9000
+      - name: http
+        port: 8123
+        targetPort: 8123
+    EOF
+    kubectl rollout status deployment/clickhouse -n clickhouse --timeout=600s
+    chadmin() { kubectl exec -n clickhouse deploy/clickhouse -- clickhouse-client --user admin --password "$CH_ADMIN_PASSWORD" --query "$1"; }
+    {{< /doc-test >}}
+- after:
+    block: 1
+    fingerprint: f8e2c373bb9e67df
+    lang: sql
+    lines: f8e2c373
+    preview: CREATE DATABASE {{< reuse "agw-docs/snippets/solo-ui/clickhouse-db.md" >}};
+  content: |2-
+       {{< doc-test paths="enterprise-clickhouse-byo" >}}
+       # Mirror of the SQL in steps 1 and 2, which the extractor does not run.
+       chadmin "CREATE USER agentgateway IDENTIFIED BY '${CH_BYO_PASSWORD}'"
+       chadmin "GRANT ALL ON {{< reuse "agw-docs/snippets/solo-ui/clickhouse-db.md" >}}.* TO agentgateway"
+       chadmin "CREATE DATABASE {{< reuse "agw-docs/snippets/solo-ui/clickhouse-db.md" >}}"
+       {{< /doc-test >}}
+- after:
+    block: 3
+    fingerprint: 27ef202720e46fcc
+    lang: console
+    lines: 27ef2027
+    preview: privileges ok
+  content: |2-
+       {{< doc-test paths="enterprise-clickhouse-byo" >}}
+       # Mirror of step 3 with the test server's host, port, and password. The server
+       # has no TLS, so the command leaves out --secure as the step says.
+       out=$(kubectl run ch-test --rm -i --restart=Never \
+         --image=clickhouse/clickhouse-server:{{< reuse "agw-docs/versions/clickhouse-agentgateway.md" >}} \
+         --namespace {{< reuse "agw-docs/snippets/namespace.md" >}} \
+         --command -- clickhouse-client \
+         --host="${CH_BYO_HOST}" --port=9000 \
+         --user=agentgateway --password="${CH_BYO_PASSWORD}" \
+         --database={{< reuse "agw-docs/snippets/solo-ui/clickhouse-db.md" >}} --multiquery \
+         --query="CREATE TABLE t (a UInt8) ENGINE=MergeTree ORDER BY a; ALTER TABLE t ADD COLUMN b String; DROP TABLE t; SELECT 'privileges ok'" 2>&1) || true
+       echo "$out"
+       [[ "$out" == *"privileges ok"* ]]
+       {{< /doc-test >}}
+- after:
+    section: Connect to your ClickHouse server
+    line: 600fe1bb59e46b50
+    occurrence: 1
+    words: 32d3feda
+    block_before:
+      block: 8
+      fingerprint: aea2a83a42f0d755
+      lang: yaml
+      lines: 6cda733c 5c478a81 e4bc2178 2827a166 ff7360cf d2134499 db38ccad 3195c5f5 ff7360cf bb85cefe 5c478a81 2f4e8978 dfbd594c 0f0c39df 5c478a81 2f4e8978 dfbd594c
+      preview: 'ui:'
+  content: |2-
+       {{< doc-test paths="enterprise-clickhouse-byo" >}}
+       # The values from the Single server tab of step 1 and the Helm values tab of
+       # step 2, with the test server's host, plaintext port, and credentials.
+       cat > your-values.yaml <<EOF
+       ui:
+         clickhouse:
+           enabled: false
+           external:
+             enabled: true
+             address: ${CH_BYO_HOST}
+             port: 9000
+             tls:
+               enabled: false
+               ca: ""
+         backend:
+           clickhouse:
+             generateConfig: true
+             username: agentgateway
+             password: ${CH_BYO_PASSWORD}
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 12
+    fingerprint: 962b6749eb486a5a
+    lang: console
+    lines: 962b6749
+    preview: deployment "enterprise-agentgateway-ui" successfully rolled out
+  content: |2-
+       {{< doc-test paths="enterprise-clickhouse-byo" >}}
+       # The collectors restarted too, and the upgrade removed the bundled server.
+       kubectl rollout status deployment/{{< reuse "agw-docs/snippets/solo-ui/telemetry-collector.md" >}} -n {{< reuse "agw-docs/snippets/namespace.md" >}} --timeout=300s
+       kubectl rollout status deployment/enterprise-agentgateway-ui-k8sobjects-collector -n {{< reuse "agw-docs/snippets/namespace.md" >}} --timeout=300s
+       sts=$(kubectl get statefulset -n {{< reuse "agw-docs/snippets/namespace.md" >}} -o name)
+       echo "StatefulSets left: ${sts:-none}"
+       [[ "$sts" != *clickhouse* ]]
+       {{< /doc-test >}}
+- after:
+    section: Connect to your ClickHouse server
+    line: 81bcd58f619173ef
+    occurrence: 0
+    words: b9776d7d e0ee8bb5 4c14c4a4 b9776d7d d98a034f 8e7fc023 b9776d7d d58efc4e 406effb1 a5c935d1 f4bf9f7f d6daea26 6201111b 7855cdd1 10c22bcf b9776d7d a18b869b a330395c aa9e9b5c d98a034f fa42bed0 a0af9f86 caf9f906 58ee0007 7e099f39 d98a034f
+    block_before:
+      block: 14
+      fingerprint: 8d3834b1be9f29d2
+      lang: console
+      lines: 1b37d0b8 209e4161 7855cdd1 d72b29bc 836bf926 238ac891 e1295b71 5d95f761 ab5df625
+      preview: agw_backend_summaries
+  content: |-
+    {{< doc-test paths="enterprise-clickhouse-byo" >}}
+    # Mirror of step 5 with the test server's values, and a check that the
+    # collectors write to the server: the k8sobjects collector sends every object
+    # when it starts.
+    tables=""
+    objects=0
+    for i in $(seq 1 36); do
+      tables=$(kubectl run ch-list-$RANDOM --rm -i --restart=Never --quiet \
+        --image=clickhouse/clickhouse-server:{{< reuse "agw-docs/versions/clickhouse-agentgateway.md" >}} \
+        --namespace {{< reuse "agw-docs/snippets/namespace.md" >}} \
+        --command -- clickhouse-client \
+        --host="${CH_BYO_HOST}" --port=9000 \
+        --user=agentgateway --password="${CH_BYO_PASSWORD}" \
+        --database={{< reuse "agw-docs/snippets/solo-ui/clickhouse-db.md" >}} --query="SHOW TABLES" 2>/dev/null) || true
+      objects=$(chadmin "SELECT count() FROM {{< reuse "agw-docs/snippets/solo-ui/clickhouse-db.md" >}}.otel_k8sobjects_json" 2>/dev/null) || true
+      if [[ "$tables" == *agw_chat_spans* ]] && [ "${objects:-0}" -gt 0 ] 2>/dev/null; then break; fi
+      sleep 5
+    done
+    echo "$tables"
+    echo "k8s object rows: ${objects:-0}"
+    grep -qx otel_traces_json <<<"$tables"
+    grep -qx agw_chat_spans <<<"$tables"
+    [ "${objects:-0}" -gt 0 ]
+
+    # Second pass: the Kubernetes Secret tab of step 2. Mirror of its step 1. The
+    # server has no TLS, so the Secret leaves out the tls and ca.crt keys, as the
+    # step says.
+    kubectl create secret generic clickhouse-config \
+      --namespace {{< reuse "agw-docs/snippets/namespace.md" >}} \
+      --from-literal=address="${CH_BYO_HOST}" \
+      --from-literal=port=9000 \
+      --from-literal=database={{< reuse "agw-docs/snippets/solo-ui/clickhouse-db.md" >}} \
+      --from-literal=username=agentgateway \
+      --from-literal=password="${CH_BYO_PASSWORD}"
+    # Mirror of its step 2, with the test server's host and plaintext port.
+    cat > your-values.yaml <<EOF
+    ui:
+      clickhouse:
+        enabled: false
+        external:
+          enabled: true
+          address: ${CH_BYO_HOST}
+          port: 9000
+          tls:
+            enabled: false
+      backend:
+        clickhouse:
+          generateConfig: false
+          secretRef: clickhouse-config
+      telemetry:
+        clickhouse:
+          generateConfig: false
+          secretRef: clickhouse-config
+    EOF
+    # Steps 3 and 4 again, as on the page.
+    helm upgrade -i {{< reuse "agw-docs/snippets/helm-agentgateway.md" >}} oci://{{< reuse "agw-docs/snippets/helm-path.md" >}}/charts/{{< reuse "agw-docs/snippets/helm-agentgateway.md" >}} \
+      --namespace {{< reuse "agw-docs/snippets/namespace.md" >}} \
+      --version {{< reuse "agw-docs/versions/helm-version-flag.md" >}} \
+      --reset-then-reuse-values \
+      -f your-values.yaml
+    # The chart no longer generates its connection Secret.
+    gen=$(kubectl get secret {{< reuse "agw-docs/snippets/solo-ui/clickhouse-connection-secret.md" >}} -n {{< reuse "agw-docs/snippets/namespace.md" >}} -o name 2>/dev/null) || true
+    [ -z "$gen" ]
+    kubectl rollout restart deployment/{{< reuse "agw-docs/snippets/solo-ui/ui-service.md" >}} -n {{< reuse "agw-docs/snippets/namespace.md" >}}
+    kubectl rollout restart deployment/{{< reuse "agw-docs/snippets/solo-ui/telemetry-collector.md" >}} -n {{< reuse "agw-docs/snippets/namespace.md" >}}
+    kubectl rollout restart deployment/enterprise-agentgateway-ui-k8sobjects-collector -n {{< reuse "agw-docs/snippets/namespace.md" >}}
+    kubectl rollout status deployment/{{< reuse "agw-docs/snippets/solo-ui/ui-service.md" >}} -n {{< reuse "agw-docs/snippets/namespace.md" >}} --timeout=300s
+    kubectl rollout status deployment/{{< reuse "agw-docs/snippets/solo-ui/telemetry-collector.md" >}} -n {{< reuse "agw-docs/snippets/namespace.md" >}} --timeout=300s
+    kubectl rollout status deployment/enterprise-agentgateway-ui-k8sobjects-collector -n {{< reuse "agw-docs/snippets/namespace.md" >}} --timeout=300s
+    sts=$(kubectl get statefulset -n {{< reuse "agw-docs/snippets/namespace.md" >}} -o name)
+    echo "StatefulSets left: ${sts:-none}"
+    [[ "$sts" != *clickhouse* ]]
+    # Clear the object rows, so that the check proves the collector wrote again
+    # with the credentials from the Secret.
+    chadmin "TRUNCATE TABLE {{< reuse "agw-docs/snippets/solo-ui/clickhouse-db.md" >}}.otel_k8sobjects_json"
+    kubectl rollout restart deployment/enterprise-agentgateway-ui-k8sobjects-collector -n {{< reuse "agw-docs/snippets/namespace.md" >}}
+    kubectl rollout status deployment/enterprise-agentgateway-ui-k8sobjects-collector -n {{< reuse "agw-docs/snippets/namespace.md" >}} --timeout=300s
+    tables=""
+    objects=0
+    for i in $(seq 1 36); do
+      tables=$(kubectl run ch-list-$RANDOM --rm -i --restart=Never --quiet \
+        --image=clickhouse/clickhouse-server:{{< reuse "agw-docs/versions/clickhouse-agentgateway.md" >}} \
+        --namespace {{< reuse "agw-docs/snippets/namespace.md" >}} \
+        --command -- clickhouse-client \
+        --host="${CH_BYO_HOST}" --port=9000 \
+        --user=agentgateway --password="${CH_BYO_PASSWORD}" \
+        --database={{< reuse "agw-docs/snippets/solo-ui/clickhouse-db.md" >}} --query="SHOW TABLES" 2>/dev/null) || true
+      objects=$(chadmin "SELECT count() FROM {{< reuse "agw-docs/snippets/solo-ui/clickhouse-db.md" >}}.otel_k8sobjects_json" 2>/dev/null) || true
+      if [[ "$tables" == *agw_chat_spans* ]] && [ "${objects:-0}" -gt 0 ] 2>/dev/null; then break; fi
+      sleep 5
+    done
+    echo "$tables"
+    echo "k8s object rows: ${objects:-0}"
+    grep -qx otel_traces_json <<<"$tables"
+    grep -qx agw_chat_spans <<<"$tables"
+    [ "${objects:-0}" -gt 0 ]
+    {{< /doc-test >}}

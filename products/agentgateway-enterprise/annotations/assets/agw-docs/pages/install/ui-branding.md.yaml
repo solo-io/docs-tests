@@ -1,0 +1,110 @@
+format: 1
+source: assets/agw-docs/pages/install/ui-branding.md
+blocks:
+- 25380f5bc2d6f187 yaml
+- 383127a36df7c025 sh
+- 12420a5ba88c7e98 sh
+- 2af9ffd23b49d8c1 sh
+tags:
+- paths: ui-branding
+  block: 0
+  fingerprint: 25380f5bc2d6f187
+  lang: yaml
+  lines: 2da12c9e 6cda733c 959f4a62 3b96d8d6 d4920179 b8ef8d0b 85bf7c0e d123c056 e80beeaa f1937dcc 9117810b abc56510
+  preview: cat <<'EOF' > branding-values.yaml
+  form:
+    attr: paths="ui-branding"
+    only: true
+    lead: ' '
+- paths: ui-branding
+  block: 1
+  fingerprint: 383127a36df7c025
+  lang: sh
+  lines: 2d065637 3a26b6d2 736e1ed1 f7ad5ab4 7e63a125
+  preview: helm upgrade -i {{< reuse "agw-docs/snippets/helm-agentgateway.md" >}} oci://{{<
+  form:
+    attr: paths="ui-branding"
+    only: true
+    lead: ' '
+- paths: ui-branding
+  block: 2
+  fingerprint: 12420a5ba88c7e98
+  lang: sh
+  lines: 12420a5b
+  preview: kubectl get pods -n {{< reuse "agw-docs/snippets/namespace.md" >}} -l app=enterp
+  form:
+    attr: paths="ui-branding"
+    only: true
+    lead: ' '
+- paths: ui-branding
+  block: 3
+  fingerprint: 2af9ffd23b49d8c1
+  lang: sh
+  lines: 2d065637 3a26b6d2 736e1ed1 f7ad5ab4 218fb8ea
+  preview: helm upgrade -i {{< reuse "agw-docs/snippets/helm-agentgateway.md" >}} oci://{{<
+  form:
+    attr: paths="ui-branding"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 1
+    fingerprint: 383127a36df7c025
+    lang: sh
+    lines: 2d065637 3a26b6d2 736e1ed1 f7ad5ab4 7e63a125
+    preview: helm upgrade -i {{< reuse "agw-docs/snippets/helm-agentgateway.md" >}} oci://{{<
+  content: |2-
+       {{< doc-test paths="ui-branding" >}}
+       # ============================================================================
+       # Doc test coverage for "Brand the UI" (these comments are not rendered)
+       # ============================================================================
+       # WHAT THIS TEST VALIDATES:
+       #   * The values file from step 1 upgrades the release, and the UI rolls out.
+       #   * The chart passes every branding value to the ui-backend container as
+       #     the COMPANY_* environment variables the UI reads.
+       #   * The verify command in step 3 selects the UI pod.
+       #   * "Remove the branding": `--set ui.branding=null` removes the variables.
+       # WHAT THIS TEST DOES NOT VALIDATE (and why):
+       #   * Step 4, the branding in the browser: the CI runner has no browser.
+       #   * The 100000-byte limit error: the chart's own unit tests cover it.
+       kubectl rollout status deployment/{{< reuse "agw-docs/snippets/solo-ui/ui-service.md" >}} -n {{< reuse "agw-docs/snippets/namespace.md" >}} --timeout=600s
+       ui_env() {
+         kubectl get deployment {{< reuse "agw-docs/snippets/solo-ui/ui-service.md" >}} -n {{< reuse "agw-docs/snippets/namespace.md" >}} \
+           -o jsonpath="{.spec.template.spec.containers[?(@.name==\"ui-backend\")].env[?(@.name==\"$1\")].value}"
+       }
+       test "$(ui_env COMPANY_NAME)" = "Acme"
+       test "$(ui_env COMPANY_LOGO_ON_LIGHT_BG)" = "https://static.example.com/acme-logo-light.svg"
+       test "$(ui_env COMPANY_LOGO_ON_DARK_BG)" = "https://static.example.com/acme-logo-dark.svg"
+       test "$(ui_env COMPANY_FAVICON)" = "https://static.example.com/favicon.svg"
+       ui_env COMPANY_MESSAGE | grep -qF "Welcome to the **Acme** AI gateway."
+       ui_env COMPANY_CSS | grep -qF '[data-region="sidebar-brand"]'
+       {{< /doc-test >}}
+- after:
+    block: 2
+    fingerprint: 12420a5ba88c7e98
+    lang: sh
+    lines: 12420a5b
+    preview: kubectl get pods -n {{< reuse "agw-docs/snippets/namespace.md" >}} -l app=enterp
+  content: |2-
+       {{< doc-test paths="ui-branding" >}}
+       # kubectl prints "No resources found" and exits 0 when the selector matches
+       # nothing, so check that the selector from step 3 finds a Running UI pod.
+       kubectl get pods -n {{< reuse "agw-docs/snippets/namespace.md" >}} -l app=enterprise-agentgateway-ui \
+         -o jsonpath='{.items[*].status.phase}' | grep -qw Running
+       {{< /doc-test >}}
+- after:
+    block: 3
+    fingerprint: 2af9ffd23b49d8c1
+    lang: sh
+    lines: 2d065637 3a26b6d2 736e1ed1 f7ad5ab4 218fb8ea
+    preview: helm upgrade -i {{< reuse "agw-docs/snippets/helm-agentgateway.md" >}} oci://{{<
+  content: |-
+    {{< doc-test paths="ui-branding" >}}
+    kubectl rollout status deployment/{{< reuse "agw-docs/snippets/solo-ui/ui-service.md" >}} -n {{< reuse "agw-docs/snippets/namespace.md" >}} --timeout=600s
+    for var in COMPANY_NAME COMPANY_LOGO_ON_LIGHT_BG COMPANY_LOGO_ON_DARK_BG COMPANY_FAVICON COMPANY_MESSAGE COMPANY_CSS; do
+      value=$(kubectl get deployment {{< reuse "agw-docs/snippets/solo-ui/ui-service.md" >}} -n {{< reuse "agw-docs/snippets/namespace.md" >}} \
+        -o jsonpath="{.spec.template.spec.containers[?(@.name==\"ui-backend\")].env[?(@.name==\"$var\")].value}")
+      if [ -n "$value" ]; then echo "$var is still set after the branding was removed"; exit 1; fi
+    done
+    rm -f branding-values.yaml
+    {{< /doc-test >}}

@@ -111,7 +111,7 @@ hidden:
     for p in admins team-a-routes finops team-a-keys; do
       status=""
       for i in $(seq 1 60); do
-        status=$(kubectl get enterpriseagentgatewayrbacpolicy "$p" -n {{< reuse "agw-docs/snippets/namespace.md" >}} -o jsonpath='{.status.conditions[?(@.type=="Accepted")].status}')
+        status=$(kubectl get enterpriseagentgatewayrbacpolicy "$p" -n {{< reuse "agw-docs/snippets/namespace.md" >}} -o jsonpath='{.status.conditions[?(@.type=="Accepted")].status}') || true
         [ "$status" = "True" ] && break
         sleep 3
       done

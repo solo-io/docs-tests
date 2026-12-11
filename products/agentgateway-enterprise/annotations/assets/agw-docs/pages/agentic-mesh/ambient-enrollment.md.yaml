@@ -1,0 +1,149 @@
+format: 1
+source: assets/agw-docs/pages/agentic-mesh/ambient-enrollment.md
+blocks:
+- 5eb911e52e8f9a27 yaml
+- 3fd78cb68c0b01c7 sh
+- c4199ab6f5577f0a sh
+- 04d58b2b86d310f4 yaml
+- 9f8527329d149028 sh
+- c4199ab6f5577f0a sh
+tags:
+- paths: ambient-enrollment
+  block: 0
+  fingerprint: 5eb911e52e8f9a27
+  lang: yaml
+  lines: ca843538 fa7eb6b9 b30b9286 abc56510
+  preview: cat <<'EOF' > control-plane-ambient-values.yaml
+  form:
+    attr: paths="ambient-enrollment"
+    only: true
+    lead: ' '
+- paths: ambient-enrollment
+  block: 1
+  fingerprint: 3fd78cb68c0b01c7
+  lang: sh
+  lines: 977dc2d8 fde80217 96064311 47f2eb71 cd85f142
+  preview: helm upgrade -i enterprise-agentgateway oci://us-docker.pkg.dev/solo-public/ente
+  form:
+    attr: paths="ambient-enrollment"
+    only: true
+    lead: ' '
+- paths: ambient-enrollment
+  block: 2
+  fingerprint: c4199ab6f5577f0a
+  lang: sh
+  lines: c4199ab6
+  preview: kubectl get pods -n {{< reuse "agw-docs/snippets/namespace.md" >}} -L istio.io/d
+  form:
+    attr: paths="ambient-enrollment"
+    only: true
+    lead: ' '
+- paths: ambient-enrollment
+  block: 3
+  fingerprint: 04d58b2b86d310f4
+  lang: yaml
+  lines: 3b0fad64 d8168cbb a543e233 c794a396 d227022d 4698a51b a543e233 c794a396 50c8590e 6cda733c c14c1813 a543e233 c794a396 d227022d abc56510
+  preview: cat <<'EOF' > ambient-values.yaml
+  form:
+    attr: paths="ambient-enrollment"
+    only: true
+    lead: ' '
+- paths: ambient-enrollment
+  block: 4
+  fingerprint: 9f8527329d149028
+  lang: sh
+  lines: 977dc2d8 fde80217 96064311 faf86e67 cd85f142
+  preview: helm upgrade -i enterprise-agentgateway oci://us-docker.pkg.dev/solo-public/ente
+  form:
+    attr: paths="ambient-enrollment"
+    only: true
+    lead: ' '
+- paths: ambient-enrollment
+  block: 5
+  fingerprint: c4199ab6f5577f0a
+  lang: sh
+  lines: c4199ab6
+  preview: kubectl get pods -n {{< reuse "agw-docs/snippets/namespace.md" >}} -L istio.io/d
+  form:
+    attr: paths="ambient-enrollment"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    section: Control plane enrollment
+    line: 3da673ecb83d9f05
+    occurrence: 0
+    words: 935f6831 bb0347a4 b01b74b7 4d040d3f 0fcd568a fad90028 9359f3bb 58296753 b9776d7d 31d18c0d d30ca7a7 b9776d7d 0fcd568a fad90028 425c89ed 5ed0a10b b9776d7d d30ca7a7 15eaa752 bb0347a4 7fef9479 663ea1bf ca978112 5ca4f385 8e7fc023 9150c74c 1eb79602 1aca80e8 20f65c28 3509fd89 4d040d3f d30ca7a7 5b3a02e5 a5c935d1 f4bf9f7f ca978112 f1982854 7175517a ea325d76 79216f6b 77f2f036 b9776d7d 0fcd568a fad90028 663ea1bf 46599c5b 58296753 b9776d7d d30ca7a7 935f6831 a1d98908 eebbf645 b9776d7d 8d0288f4 b7595e2a 58296753 b9776d7d 0967115f 7fef9479
+    block_before: null
+  content: |-
+    {{< doc-test paths="ambient-enrollment" >}}
+    # ============================================================================
+    # Doc test coverage for "Control ambient enrollment" (these comments are not rendered)
+    # ============================================================================
+    # WHAT THIS TEST VALIDATES:
+    #   * The control plane pod has the istio.io/dataplane-mode=none label by default.
+    #   * podLabels replaces that label with ambient.
+    #   * proxy, rateLimiter, and ui.global modes reach the pod templates of the
+    #     gateway proxy, the rate limiter, and the UI.
+    # WHAT THIS TEST DOES NOT VALIDATE (and why):
+    #   * Ambient capture itself: the kind cluster has no Istio. The label is the
+    #     whole contract between the chart and ztunnel, so the test checks labels.
+    #   * extAuth, extCache, and waf: they use the same chart template as rateLimiter.
+    # The mode label on a Deployment's pod template, or "" when it has none.
+    mode_of() {
+      kubectl get "$1" -n {{< reuse "agw-docs/snippets/namespace.md" >}} -o jsonpath='{.spec.template.metadata.labels.istio\.io/dataplane-mode}' 2>/dev/null || true
+    }
+    # Waits up to 5 minutes, because the control plane updates the Deployments
+    # that it owns, the proxy and the rate limiter, after the Helm upgrade.
+    expect_mode() {
+      for attempt in $(seq 1 60); do
+        if [ "$(mode_of "$1")" = "$2" ]; then echo "$1: $2"; return 0; fi
+        sleep 5
+      done
+      echo "$1 has mode '$(mode_of "$1")', expected '$2'"; exit 1
+    }
+    expect_mode deployment/enterprise-agentgateway none
+    {{< /doc-test >}}
+- after:
+    block: 1
+    fingerprint: 3fd78cb68c0b01c7
+    lang: sh
+    lines: 977dc2d8 fde80217 96064311 47f2eb71 cd85f142
+    preview: helm upgrade -i enterprise-agentgateway oci://us-docker.pkg.dev/solo-public/ente
+  content: |2-
+       {{< doc-test paths="ambient-enrollment" >}}
+       kubectl rollout status deployment/enterprise-agentgateway -n {{< reuse "agw-docs/snippets/namespace.md" >}} --timeout=300s
+       expect_mode deployment/enterprise-agentgateway ambient
+       {{< /doc-test >}}
+- after:
+    block: 4
+    fingerprint: 9f8527329d149028
+    lang: sh
+    lines: 977dc2d8 fde80217 96064311 faf86e67 cd85f142
+    preview: helm upgrade -i enterprise-agentgateway oci://us-docker.pkg.dev/solo-public/ente
+  content: |2-
+       {{< doc-test paths="ambient-enrollment" >}}
+       kubectl rollout status deployment/enterprise-agentgateway -n {{< reuse "agw-docs/snippets/namespace.md" >}} --timeout=300s
+       # The values file from step 1 replaced nothing else: --reuse-values kept podLabels.
+       expect_mode deployment/enterprise-agentgateway ambient
+       expect_mode deployment/agentgateway-proxy none
+       rl=""
+       for attempt in $(seq 1 36); do
+         rl=$(kubectl get deployment -n {{< reuse "agw-docs/snippets/namespace.md" >}} -l app=rate-limiter -o name | head -n 1)
+         [ -n "$rl" ] && break
+         sleep 5
+       done
+       if [ -z "$rl" ]; then echo "no rate limiter Deployment in {{< reuse "agw-docs/snippets/namespace.md" >}}"; exit 1; fi
+       expect_mode "$rl" ambient
+       expect_mode deployment/{{< reuse "agw-docs/snippets/solo-ui/ui-service.md" >}} none
+       {{< /doc-test >}}
+- after:
+    block: 5
+    fingerprint: c4199ab6f5577f0a
+    lang: sh
+    lines: c4199ab6
+    preview: kubectl get pods -n {{< reuse "agw-docs/snippets/namespace.md" >}} -L istio.io/d
+  content: |2-
+       {{< doc-test paths="ambient-enrollment" >}}
+       rm -f control-plane-ambient-values.yaml ambient-values.yaml
+       {{< /doc-test >}}

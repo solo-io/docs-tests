@@ -102,11 +102,15 @@ skip:
 - page: documentation/llm/inference/_index.md
 - page: documentation/llm/models/_index.md
 - page: documentation/llm/providers.md
+- page: documentation/llm/workload-identity-federation/_index.md
+- page: documentation/llm/workload-identity-federation/about.md
 - page: documentation/mcp/_index.md
 - page: documentation/mcp/about.md
 - page: documentation/mcp/apps.md
 - page: documentation/mcp/auth/_index.md
 - page: documentation/mcp/auth/about.md
+- page: documentation/mcp/connectors/use.md
+  reason: "The connect, revoke, and admin steps need a grant, which exists only after a browser sign-in at a third-party OAuth provider. The steps before a grant need the backends from the configure guide, which has no functional test yet."
 - page: documentation/mcp/elicitation/_index.md
 - page: documentation/mcp/elicitation/brokered/_index.md
 - page: documentation/mcp/elicitation/brokered/about.md
@@ -156,7 +160,6 @@ skip:
 - page: documentation/security/extauth/jwt/_index.md
 - page: documentation/security/extauth/jwt/about.md
 - page: documentation/security/extauth/jwt/mcp.md
-- page: documentation/security/ui-access-control/_index.md
 - page: documentation/security/waf/_index.md
 - page: documentation/setup/_index.md
 - page: documentation/setup/customize/_index.md
@@ -317,6 +320,15 @@ scenarios:
     type: schema
     page: integrations/agent-runtimes/kagent.md
     path: agent-runtimes-kagent
+  ambient-enrollment:
+    needs:
+    - install-standard
+    - gateway
+    before:
+    - page: documentation/install/ui/setup.md
+      path: enterprise-ui-setup
+    page: integrations/agentic-mesh/ambient-enrollment.md
+    path: ambient-enrollment
   anthropic-schema:
     type: schema
     page: documentation/llm/workload-identity-federation/anthropic.md
@@ -347,7 +359,7 @@ scenarios:
     - install-experimental
     - gateway
     - httpbin
-    page: documentation/security/apikey.md
+    page: documentation/security/extauth/apikey.md
     path: apikey-auth
   apikey-schema:
     type: schema
@@ -377,9 +389,9 @@ scenarios:
     - gateway
     - httpbin
     before:
-    - page: documentation/security/authorization.md
+    - page: documentation/security/authorization/jwt.md
       path: authorization
-    page: documentation/security/authorization.md
+    page: documentation/security/authorization/jwt.md
     path: backend-authorization
   aws-assume-role-chain:
     type:
@@ -471,6 +483,18 @@ scenarios:
     page: integrations/llm/observability/braintrust.md
     path: all
     scaffolded: "2026-11-05"
+  budget-customize:
+    type:
+    - schema
+    - functional
+    needs:
+    - install-standard
+    - gateway
+    before:
+    - page: documentation/llm/cost-controls/budget-limits/setup.md
+      path: budget-setup
+    page: documentation/llm/cost-controls/budget-limits/customize.md
+    path: budget-customize
   budget-limits-enterprise:
     type:
     - schema
@@ -478,7 +502,7 @@ scenarios:
     needs:
     - install-standard
     - gateway
-    page: documentation/llm/cost-controls/budget-limits.md
+    page: documentation/llm/cost-controls/budget-limits/setup.md
     path: budget-limits-enterprise
   budget-limits-schema:
     type: schema
@@ -490,6 +514,30 @@ scenarios:
     page: documentation/llm/cost-controls/budget-limits/setup.md
     path: all
     scaffolded: "2026-11-05"
+  budget-no-matching-budget:
+    type:
+    - schema
+    - functional
+    needs:
+    - install-standard
+    - gateway
+    before:
+    - page: documentation/llm/cost-controls/budget-limits/setup.md
+      path: budget-setup
+    page: documentation/llm/cost-controls/budget-limits/no-matching-budget.md
+    path: no-matching-budget
+  budget-notifications:
+    type:
+    - schema
+    - functional
+    needs:
+    - install-standard
+    - gateway
+    before:
+    - page: documentation/llm/cost-controls/budget-limits/setup.md
+      path: budget-setup
+    page: documentation/llm/cost-controls/budget-limits/notifications.md
+    path: budget-notifications
   buffer-schema:
     type: schema
     page: documentation/traffic-management/buffer.md
@@ -532,7 +580,7 @@ scenarios:
     - install-standard
     - gateway
     - httpbin
-    page: documentation/security/rate-limit-http.md
+    page: documentation/security/rate-limit/local.md
     path: claim-level-rate-limit
   claude-code-k8s:
     type:
@@ -736,10 +784,6 @@ scenarios:
     page: documentation/llm/cost-controls/budget-limits/customize.md
     path: all
     scaffolded: "2026-11-05"
-  datadog-schema:
-    type: schema
-    page: documentation/observability/traces/configs/datadog.md
-    path: all
   dataplane-metrics-schema:
     type: schema
     page: documentation/observability/metrics/dataplane.md
@@ -835,8 +879,17 @@ scenarios:
     before:
     - page: documentation/install/ui/setup.md
       path: enterprise-ui-setup
-    page: documentation/observability/clickhouse.md
+    page: documentation/observability/clickhouse/bundled.md
     path: enterprise-clickhouse
+  enterprise-clickhouse-byo:
+    needs:
+    - install-standard
+    - gateway
+    before:
+    - page: documentation/install/ui/setup.md
+      path: enterprise-ui-setup
+    page: documentation/observability/clickhouse/byo.md
+    path: enterprise-clickhouse-byo
   enterprise-cost-dashboard:
     needs:
     - install-standard
@@ -951,9 +1004,9 @@ scenarios:
     before:
     - page: documentation/install/ui/setup.md
       path: enterprise-ui-setup
-    - page: documentation/security/ui-access-control/setup.md
+    - page: documentation/install/ui/access-control/identity-providers/generic-oidc.md
       path: enterprise-ui-access-control-setup
-    page: documentation/security/ui-access-control/about.md
+    page: documentation/install/ui/access-control/about.md
     path: enterprise-ui-access-control-about
   enterprise-ui-access-control-setup:
     type:
@@ -965,7 +1018,7 @@ scenarios:
     before:
     - page: documentation/install/ui/setup.md
       path: enterprise-ui-setup
-    page: documentation/security/ui-access-control/setup.md
+    page: documentation/install/ui/access-control/identity-providers/generic-oidc.md
     path: enterprise-ui-access-control-setup
   enterprise-ui-https:
     needs:
@@ -984,7 +1037,7 @@ scenarios:
     path: enterprise-ui-setup
   enterprise-upgrade:
     needs: []
-    page: documentation/operations/upgrade.md
+    page: documentation/operations/upgrade/_index.md
     path: enterprise-upgrade
   entra-schema:
     type: schema
@@ -1121,7 +1174,7 @@ scenarios:
     before:
     - page: integrations/llm/providers/openai.md
       path: openai-setup
-    page: documentation/security/rate-limit-global.md
+    page: documentation/security/rate-limit/global.md
     path: global-rate-limit-enterprise
   global-schema:
     type: schema
@@ -1319,6 +1372,32 @@ scenarios:
     - httpbin
     page: documentation/traffic-management/redirect/https.md
     path: https-redirect
+  identity-service-operate:
+    type:
+    - schema
+    - functional
+    needs:
+    - install-standard
+    - gateway
+    before:
+    - page: documentation/mcp/elicitation/interactive/setup.md
+      path: mcp-elicitation-interactive-setup
+    - page: documentation/install/identity-service/setup.md
+      path: identity-service-setup
+    page: documentation/install/identity-service/operate.md
+    path: identity-service-operate
+  identity-service-setup:
+    type:
+    - schema
+    - functional
+    needs:
+    - install-standard
+    - gateway
+    before:
+    - page: documentation/mcp/elicitation/interactive/setup.md
+      path: mcp-elicitation-interactive-setup
+    page: documentation/install/identity-service/setup.md
+    path: identity-service-setup
   identity-service-setup-schema:
     type: schema
     page: documentation/install/identity-service/setup.md
@@ -1451,9 +1530,9 @@ scenarios:
     - gateway
     - httpbin
     before:
-    - page: documentation/security/jwt/setup.md
+    - page: documentation/security/extauth/jwt/setup.md
       path: setup-keycloak
-    page: documentation/security/jwt/setup.md
+    page: documentation/security/extauth/jwt/setup.md
     path: jwt-claims
   jwt-schema:
     type: schema
@@ -1742,7 +1821,7 @@ scenarios:
     - install-standard
     - gateway
     - httpbin
-    page: documentation/security/rate-limit-http.md
+    page: documentation/security/rate-limit/local.md
     path: local-rate-limit
   local-schema:
     type: schema
@@ -2204,6 +2283,10 @@ scenarios:
     page: integrations/llm/providers/perplexity.md
     path: all
     scaffolded: "2026-11-11"
+  pingfederate-schema:
+    type: schema
+    page: documentation/mcp/auth/pingfederate.md
+    path: all
   providers-anthropic-schema:
     type: schema
     page: integrations/llm/providers/anthropic.md
@@ -2410,11 +2493,6 @@ scenarios:
     type: schema
     page: integrations/llm/routing/kserve.md
     path: routing-kserve
-  security-apikey-schema:
-    type: schema
-    needs: []
-    page: documentation/security/apikey.md
-    path: security-apikey
   security-external-secrets-schema:
     type: schema
     page: documentation/security/external-secrets/_index.md
@@ -2499,11 +2577,6 @@ scenarios:
     - gateway
     page: documentation/mcp/static-mcp.md
     path: setup-mcp-server
-  setup-schema:
-    type: schema
-    page: documentation/install/ui/access-control/setup.md
-    path: all
-    scaffolded: "2026-11-05"
   shared-connection-settings:
     type:
     - schema
@@ -2705,6 +2778,15 @@ scenarios:
       path: route-delegation-prereq
     page: documentation/traffic-management/route-delegation/inheritance/trafficpolicies.md
     path: trafficpolicies
+  ui-branding:
+    needs:
+    - install-standard
+    - gateway
+    before:
+    - page: documentation/install/ui/setup.md
+      path: enterprise-ui-setup
+    page: documentation/install/ui/branding.md
+    path: ui-branding
   ui-observability-schema:
     type: schema
     page: documentation/about/architecture/ui-observability.md
@@ -2769,8 +2851,6 @@ scenarios:
     before:
     - page: integrations/llm/providers/httpbun.md
       path: setup-httpbun-llm
-    - page: documentation/security/rate-limit-global.md
-      path: deploy-rate-limit-server
     - page: documentation/llm/cost-controls/virtual-keys.md
       path: virtual-keys
     - page: documentation/llm/cost-controls/virtual-keys.md

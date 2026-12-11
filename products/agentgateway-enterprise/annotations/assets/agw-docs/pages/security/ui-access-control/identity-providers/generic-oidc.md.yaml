@@ -1,0 +1,134 @@
+format: 1
+source: assets/agw-docs/pages/security/ui-access-control/identity-providers/generic-oidc.md
+blocks:
+- 99a1fbf96f8dfa60 yaml
+- d3c9e379b450adbe sh
+- 6bd4429e3ebcfe40 sh
+- 86369ad5cddb3dc6 yaml
+tags:
+- paths: enterprise-ui-access-control-setup
+  block: 0
+  fingerprint: 99a1fbf96f8dfa60
+  lang: yaml
+  lines: 16c71da1 00c69c65 d458a0a9 8c8c4228 c8287c69 8af957d1 36184fa5 b430e67f 90efcf47 b820e4fb db95f873 2f62dda9 d1c8af1c 233e460f 3b5f91f3 65e8ed0b abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="enterprise-ui-access-control-setup"
+    only: true
+    lead: ' '
+- paths: enterprise-ui-access-control-setup
+  block: 1
+  fingerprint: d3c9e379b450adbe
+  lang: sh
+  lines: aa1a739b 6cda733c 84c31baf c719fdf4 d9502b78 a743b36d 7697cedf abc56510 2d065637 3a26b6d2 736e1ed1 f7ad5ab4 4870ed60
+  preview: cat > fine-grained-values.yaml <<EOF
+  form:
+    attr: paths="enterprise-ui-access-control-setup"
+    only: true
+    lead: ' '
+- paths: enterprise-ui-access-control-setup
+  block: 2
+  fingerprint: 6bd4429e3ebcfe40
+  lang: sh
+  lines: 6bd4429e
+  preview: kubectl get enterpriseagentgatewayrbacpolicies -A
+  form:
+    attr: paths="enterprise-ui-access-control-setup"
+    only: true
+    lead: ' '
+- paths: enterprise-ui-access-control-setup
+  block: 3
+  fingerprint: 86369ad5cddb3dc6
+  lang: yaml
+  lines: 16c71da1 00c69c65 d458a0a9 8c8c4228 3c6591c9 8af957d1 36184fa5 b430e67f 90efcf47 b820e4fb db95f873 f68453aa d1c8af1c 8e06efdc a935af65 680e93de d6212102 90efcf47 ecff1b88 db95f873 da6e4323 d9745e6e 83be18e2 680e93de abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="enterprise-ui-access-control-setup"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 0
+    fingerprint: 99a1fbf96f8dfa60
+    lang: yaml
+    lines: 16c71da1 00c69c65 d458a0a9 8c8c4228 c8287c69 8af957d1 36184fa5 b430e67f 90efcf47 b820e4fb db95f873 2f62dda9 d1c8af1c 233e460f 3b5f91f3 65e8ed0b abc56510
+    preview: kubectl apply -f- <<EOF
+  content: |2-
+       {{< doc-test paths="enterprise-ui-access-control-setup" >}}
+       # ============================================================================
+       # Doc test coverage for "Set up a generic OIDC identity provider" (these comments are not rendered)
+       # ============================================================================
+       # WHAT THIS TEST VALIDATES:
+       #   * "Use the groups in fine-grained policies": the visible admins policy
+       #     applies; the visible helm upgrade writes fine-grained-values.yaml and
+       #     turns on fine-grained mode with the groups claim; the UI rolls out with
+       #     those settings and keeps the CPU overrides from the UI install
+       #     (--reset-then-reuse-values); the visible kubectl get runs; the admins and
+       #     developers policies both report Accepted True.
+       # WHAT THIS TEST DOES NOT VALIDATE (and why):
+       #   * "Set up the IdP" and "Connect the IdP to the UI": they need a real OIDC
+       #     IdP with clients and group claims, which the kind cluster does not have.
+       #     The test runs with the built-in IdP (no ui.oidc.issuer).
+       #   * ui.rbac.subjectMapping.userClaim: with the built-in IdP the chart always
+       #     sets the user claim to sub, so the email value cannot be checked.
+       #   * The sign-in steps (4 and 6): they need a browser and real IdP groups.
+       kubectl get enterpriseagentgatewayrbacpolicy admins -n {{< reuse "agw-docs/snippets/namespace.md" >}}
+       {{< /doc-test >}}
+- after:
+    block: 1
+    fingerprint: d3c9e379b450adbe
+    lang: sh
+    lines: aa1a739b 6cda733c 84c31baf c719fdf4 d9502b78 a743b36d 7697cedf abc56510 2d065637 3a26b6d2 736e1ed1 f7ad5ab4 4870ed60
+    preview: cat > fine-grained-values.yaml <<EOF
+  content: |2-
+       {{< doc-test paths="enterprise-ui-access-control-setup" >}}
+       kubectl rollout status deployment/{{< reuse "agw-docs/snippets/solo-ui/ui-service.md" >}} -n {{< reuse "agw-docs/snippets/namespace.md" >}} --timeout=300s
+       mode=$(kubectl get deploy {{< reuse "agw-docs/snippets/solo-ui/ui-service.md" >}} -n {{< reuse "agw-docs/snippets/namespace.md" >}} -o jsonpath='{.spec.template.spec.containers[*].env[?(@.name=="MANAGEMENT_RBAC_MODE")].value}') || true
+       [ "$mode" = "fine-grained" ] || { echo "UI RBAC mode is '$mode', expected fine-grained"; exit 1; }
+       groups_claim=$(kubectl get deploy {{< reuse "agw-docs/snippets/solo-ui/ui-service.md" >}} -n {{< reuse "agw-docs/snippets/namespace.md" >}} -o jsonpath='{.spec.template.spec.containers[*].env[?(@.name=="MANAGEMENT_RBAC_GROUPS_CLAIM")].value}') || true
+       [ "$groups_claim" = "groups" ] || { echo "groups claim is '$groups_claim', expected groups"; exit 1; }
+       YAMLTest -f - <<'EOF'
+       - name: the admins policy is accepted in fine-grained mode
+         wait:
+           target:
+             kind: EnterpriseAgentgatewayRBACPolicy
+             metadata:
+               namespace: agentgateway-system
+               name: admins
+           jsonPath: "$.status.conditions[?(@.type=='Accepted')].status"
+           jsonPathExpectation:
+             comparator: equals
+             value: "True"
+           polling:
+             timeoutSeconds: 180
+             intervalSeconds: 3
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 3
+    fingerprint: 86369ad5cddb3dc6
+    lang: yaml
+    lines: 16c71da1 00c69c65 d458a0a9 8c8c4228 3c6591c9 8af957d1 36184fa5 b430e67f 90efcf47 b820e4fb db95f873 f68453aa d1c8af1c 8e06efdc a935af65 680e93de d6212102 90efcf47 ecff1b88 db95f873 da6e4323 d9745e6e 83be18e2 680e93de abc56510
+    preview: kubectl apply -f- <<EOF
+  content: |2-
+       {{< doc-test paths="enterprise-ui-access-control-setup" >}}
+       YAMLTest -f - <<'EOF'
+       - name: the developers policy is accepted
+         wait:
+           target:
+             kind: EnterpriseAgentgatewayRBACPolicy
+             metadata:
+               namespace: agentgateway-system
+               name: developers
+           jsonPath: "$.status.conditions[?(@.type=='Accepted')].status"
+           jsonPathExpectation:
+             comparator: equals
+             value: "True"
+           polling:
+             timeoutSeconds: 180
+             intervalSeconds: 3
+       EOF
+       # Cleanup: remove the developers policy. Keep fine-grained mode and the admins
+       # policy, because the about scenario runs this path first and needs both.
+       kubectl delete enterpriseagentgatewayrbacpolicy developers -n {{< reuse "agw-docs/snippets/namespace.md" >}} --ignore-not-found
+       {{< /doc-test >}}

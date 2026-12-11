@@ -1,0 +1,193 @@
+format: 1
+source: assets/agw-docs/pages/install/identity-service-operate.md
+blocks:
+- 692ee8e20466f126 sh
+- 6cf9f490ae8ed81f sh
+- a752c4d691c4c22b
+- ab38585a9bacd21f sh
+- 80933b7d8a41799c
+- 053c88dbc59ffbac sql
+- 8dcd2ab0a2ef2570 yaml
+tags:
+- paths: identity-service-operate
+  block: 0
+  fingerprint: 692ee8e20466f126
+  lang: sh
+  lines: 692ee8e2
+  preview: kubectl get secret enterprise-agentgateway-identity-kek -n {{< reuse "agw-docs/s
+  form:
+    attr: paths="identity-service-operate"
+    only: true
+    lead: ' '
+- paths: identity-service-operate
+  block: 1
+  fingerprint: 6cf9f490ae8ed81f
+  lang: sh
+  lines: 6cf9f490
+  preview: kubectl get enterpriseidentityconfig default -n {{< reuse "agw-docs/snippets/nam
+  form:
+    attr: paths="identity-service-operate"
+    only: true
+    lead: ' '
+- paths: identity-service-operate
+  block: 3
+  fingerprint: ab38585a9bacd21f
+  lang: sh
+  lines: ab38585a
+  preview: kubectl logs deploy/enterprise-agentgateway-identity -n {{< reuse "agw-docs/snip
+  form:
+    attr: paths="identity-service-operate"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 0
+    fingerprint: 692ee8e20466f126
+    lang: sh
+    lines: 692ee8e2
+    preview: kubectl get secret enterprise-agentgateway-identity-kek -n {{< reuse "agw-docs/s
+  content: |2-
+       {{< doc-test paths="identity-service-operate" >}}
+       # ============================================================================
+       # Doc test coverage for "Operate the identity service" (comments not rendered)
+       # ============================================================================
+       # Runs after identity-service-setup, so PostgreSQL, the identity service,
+       # Keycloak user1, and the UI with the Connectors page exist.
+       # WHAT THIS TEST VALIDATES:
+       #   * Back up the KEK: the backup file has the keyset, and the documented
+       #     restore (`kubectl apply --server-side`) leaves no last-applied annotation
+       #     and keeps CryptoReady True.
+       #   * Custody: status.custody is <kube-system UID>/<namespace>, and the
+       #     "identity store opened" log line names the same custody.
+       #   * Remove an old custody: the three DELETE statements run against the real
+       #     schema (table and column names), with a custody that has no rows.
+       #   * Tune maintenance: the example spec.maintenance values are accepted and
+       #     stored, and the config stays Accepted.
+       #   * Change trusted issuers: subjectClaim preferred_username makes /me return
+       #     {"claim":"preferred_username","value":"user1"}, and removing it returns
+       #     the sub claim again.
+       #   * Troubleshoot: the admission messages for a name other than default,
+       #     mismatched publicBaseUrl and ui.baseUrl hosts, an admins issuer that is
+       #     not in trust.issuers, and an edit to the immutable database field
+       #     (server-side dry runs, so nothing changes).
+       # WHAT THIS TEST DOES NOT VALIDATE (and why):
+       #   * Moving the identity service to another cluster, a second installation
+       #     on a shared database, and the upgrade: each needs a second cluster,
+       #     namespace install, or release that the CI kind cluster does not have.
+       #   * Grant effects (unauthorized token exchanges, revoked or unreadable
+       #     grants, maintenance deletions): creating a grant needs a real OAuth
+       #     sign-in at a third-party provider in a browser.
+       #   * Removing an issuer, PublicBaseURLUnset, /healthz, and the StoreReady
+       #     database-change row: each takes the service out of a working state that
+       #     later checks need, or needs a port-forward.
+       grep -q 'keyset.json' identity-kek-backup.yaml || { echo "FAIL: backup has no keyset.json" >&2; exit 1; }
+       kubectl apply --server-side -f identity-kek-backup.yaml
+       LAST=$(kubectl get secret enterprise-agentgateway-identity-kek -n {{< reuse "agw-docs/snippets/namespace.md" >}} -o jsonpath='{.metadata.annotations.kubectl\.kubernetes\.io/last-applied-configuration}')
+       [ -z "$LAST" ] || { echo "FAIL: restore left a last-applied annotation" >&2; exit 1; }
+       kubectl wait enterpriseidentityconfig/default -n {{< reuse "agw-docs/snippets/namespace.md" >}} --for=condition=CryptoReady --timeout=60s
+       {{< /doc-test >}}
+- after:
+    block: 1
+    fingerprint: 6cf9f490ae8ed81f
+    lang: sh
+    lines: 6cf9f490
+    preview: kubectl get enterpriseidentityconfig default -n {{< reuse "agw-docs/snippets/nam
+  content: |2-
+       {{< doc-test paths="identity-service-operate" >}}
+       CUSTODY=$(kubectl get enterpriseidentityconfig default -n {{< reuse "agw-docs/snippets/namespace.md" >}} -o jsonpath='{.status.custody}')
+       KS_UID=$(kubectl get namespace kube-system -o jsonpath='{.metadata.uid}')
+       [ "$CUSTODY" = "$KS_UID/{{< reuse "agw-docs/snippets/namespace.md" >}}" ] || { echo "FAIL: custody '$CUSTODY', want '$KS_UID/{{< reuse "agw-docs/snippets/namespace.md" >}}'" >&2; exit 1; }
+       {{< /doc-test >}}
+- after:
+    block: 3
+    fingerprint: ab38585a9bacd21f
+    lang: sh
+    lines: ab38585a
+    preview: kubectl logs deploy/enterprise-agentgateway-identity -n {{< reuse "agw-docs/snip
+  content: |2-
+       {{< doc-test paths="identity-service-operate" >}}
+       OPENED=$(kubectl logs deploy/enterprise-agentgateway-identity -n {{< reuse "agw-docs/snippets/namespace.md" >}} | grep "identity store opened" | tail -n1) || true
+       [ "$(jq -r .custody <<<"$OPENED")" = "$CUSTODY" ] || { echo "FAIL: log line: $OPENED" >&2; exit 1; }
+       jq -e '.custodies_present | type == "object"' <<<"$OPENED" >/dev/null
+       {{< /doc-test >}}
+- after:
+    block: 5
+    fingerprint: 053c88dbc59ffbac
+    lang: sql
+    lines: 72d07e15 6a72a783 97fce318
+    preview: DELETE FROM connector_grants WHERE custody = '<old custody>';
+  content: |2-
+       {{< doc-test paths="identity-service-operate" >}}
+       # Mirror of the SQL above, against the test PostgreSQL from the setup guide,
+       # with a custody that has no rows.
+       SQL_OUT=$(kubectl exec -n default deploy/postgres -- psql -U agentgateway -d identity -v ON_ERROR_STOP=1 \
+         -c "DELETE FROM connector_grants WHERE custody = 'doc-test-old-custody/none';" \
+         -c "DELETE FROM connector_audit WHERE custody = 'doc-test-old-custody/none';" \
+         -c "DELETE FROM connector_auth_sessions WHERE custody = 'doc-test-old-custody/none';")
+       [ "$(grep -c '^DELETE 0$' <<<"$SQL_OUT")" = "3" ] || { echo "FAIL: SQL output: $SQL_OUT" >&2; exit 1; }
+       {{< /doc-test >}}
+- after:
+    block: 6
+    fingerprint: 8dcd2ab0a2ef2570
+    lang: yaml
+    lines: 36184fa5 a823082e 0eeed004 6f812063 65a6496e
+    preview: 'spec:'
+  content: |-
+    {{< doc-test paths="identity-service-operate" >}}
+    # Mirror of the spec.maintenance fragment above.
+    kubectl patch enterpriseidentityconfig default -n {{< reuse "agw-docs/snippets/namespace.md" >}} --type merge -p '{"spec":{"maintenance":{"interval":"10m","expiredRetention":"720h","auditRetention":"2160h"}}}'
+    MAINT=$(kubectl get enterpriseidentityconfig default -n {{< reuse "agw-docs/snippets/namespace.md" >}} -o jsonpath='{.spec.maintenance.interval} {.spec.maintenance.expiredRetention} {.spec.maintenance.auditRetention}')
+    [ "$MAINT" = "10m 720h 2160h" ] || { echo "FAIL: maintenance '$MAINT'" >&2; exit 1; }
+    kubectl wait enterpriseidentityconfig/default -n {{< reuse "agw-docs/snippets/namespace.md" >}} --for=condition=Accepted --timeout=60s
+    {{< /doc-test >}}
+- after:
+    section: Troubleshoot the identity service
+    line: 7e4e1cdf6e6d50d2
+    occurrence: 0
+    words: b9776d7d 689f6a62 9df6b026 f480ffb2 b9776d7d cba06b57 3549b002 4720f81c d3e13763 fcbcf165 3549b002 34a04005 d67e2e94 073c1634 8753d170 cba06b57 2bb80d53 8753d170 11507a0e f329e3a3 b9776d7d 6da06335 3549b002 28e5ebab 58296753 b9776d7d 3549b002 2bb80d53 b9776d7d 689f6a62 9df6b026 961eb436 254bb97b 683a62ce 663ea1bf ae448ac8 3549b002
+    block_before:
+      block: 6
+      fingerprint: 8dcd2ab0a2ef2570
+      lang: yaml
+      lines: 36184fa5 a823082e 0eeed004 6f812063 65a6496e
+      preview: 'spec:'
+  content: |-
+    {{< doc-test paths="identity-service-operate" >}}
+    # Change trusted issuers: subjectClaim. The change applies without a restart.
+    kubectl patch enterpriseidentityconfig default -n {{< reuse "agw-docs/snippets/namespace.md" >}} --type json -p '[{"op":"add","path":"/spec/trust/issuers/0/subjectClaim","value":"preferred_username"}]'
+    USER_TOKEN=$(curl -s -X POST "${KEYCLOAK_URL}/realms/agentgateway/protocol/openid-connect/token" \
+      -d 'grant_type=password' -d 'client_id=fe-client-1' \
+      -d 'username=user1' -d 'password=Password1!' | jq -r .access_token)
+    ME=""
+    for i in $(seq 1 24); do
+      ME=$(kubectl run me-check-$RANDOM -n {{< reuse "agw-docs/snippets/namespace.md" >}} --rm -i --restart=Never --quiet --image=curlimages/curl:8.11.1 -- \
+        curl -s -m 10 -H "Authorization: Bearer $USER_TOKEN" http://enterprise-agentgateway-ui.{{< reuse "agw-docs/snippets/namespace.md" >}}.svc.cluster.local/api/connectors/v1/me) || true
+      [ "$(jq -r '.subject.claim + "=" + .subject.value' <<<"$ME" 2>/dev/null || true)" = "preferred_username=user1" ] && break
+      sleep 5
+    done
+    [ "$(jq -r '.subject.claim + "=" + .subject.value' <<<"$ME")" = "preferred_username=user1" ] || { echo "FAIL: /me with subjectClaim preferred_username: $ME" >&2; exit 1; }
+
+    kubectl patch enterpriseidentityconfig default -n {{< reuse "agw-docs/snippets/namespace.md" >}} --type json -p '[{"op":"remove","path":"/spec/trust/issuers/0/subjectClaim"}]'
+    USER_TOKEN=$(curl -s -X POST "${KEYCLOAK_URL}/realms/agentgateway/protocol/openid-connect/token" \
+      -d 'grant_type=password' -d 'client_id=fe-client-1' \
+      -d 'username=user1' -d 'password=Password1!' | jq -r .access_token)
+    ME=""
+    for i in $(seq 1 24); do
+      ME=$(kubectl run me-check-$RANDOM -n {{< reuse "agw-docs/snippets/namespace.md" >}} --rm -i --restart=Never --quiet --image=curlimages/curl:8.11.1 -- \
+        curl -s -m 10 -H "Authorization: Bearer $USER_TOKEN" http://enterprise-agentgateway-ui.{{< reuse "agw-docs/snippets/namespace.md" >}}.svc.cluster.local/api/connectors/v1/me) || true
+      [ "$(jq -r '.subject.claim' <<<"$ME" 2>/dev/null || true)" = "sub" ] && break
+      sleep 5
+    done
+    [ "$(jq -r '.subject.claim' <<<"$ME")" = "sub" ] || { echo "FAIL: /me after removing subjectClaim: $ME" >&2; exit 1; }
+
+    # Troubleshoot: admission messages, as server-side dry runs.
+    OTHER=$(kubectl get enterpriseidentityconfig default -n {{< reuse "agw-docs/snippets/namespace.md" >}} -o json | jq '{apiVersion, kind, metadata: {name: "other", namespace: .metadata.namespace}, spec}')
+    if OUT=$(kubectl create --dry-run=server -f - <<<"$OTHER" 2>&1); then echo "FAIL: name other than default was accepted" >&2; exit 1; fi
+    case "$OUT" in *"metadata.name must be default"*) ;; *) echo "FAIL: name other than default: $OUT" >&2; exit 1;; esac
+    if OUT=$(kubectl patch enterpriseidentityconfig default -n {{< reuse "agw-docs/snippets/namespace.md" >}} --dry-run=server --type merge -p '{"spec":{"connectors":{"publicBaseUrl":"http://other.example.com/api"}}}' 2>&1); then echo "FAIL: mismatched hosts was accepted" >&2; exit 1; fi
+    case "$OUT" in *"publicBaseUrl and ui.baseUrl must share a scheme and host"*) ;; *) echo "FAIL: mismatched hosts: $OUT" >&2; exit 1;; esac
+    if OUT=$(kubectl patch enterpriseidentityconfig default -n {{< reuse "agw-docs/snippets/namespace.md" >}} --dry-run=server --type merge -p '{"spec":{"trust":{"admins":[{"issuer":"http://not-an-issuer.example.com","claim":"Groups","values":["admins"]}]}}}' 2>&1); then echo "FAIL: admins issuer was accepted" >&2; exit 1; fi
+    case "$OUT" in *"admins[].issuer must name an inline issuers entry"*) ;; *) echo "FAIL: admins issuer: $OUT" >&2; exit 1;; esac
+    if OUT=$(kubectl patch enterpriseidentityconfig default -n {{< reuse "agw-docs/snippets/namespace.md" >}} --dry-run=server --type merge -p '{"spec":{"database":{"postgres":{"secretRef":{"name":"other-db"}}}}}' 2>&1); then echo "FAIL: database edit was accepted" >&2; exit 1; fi
+    case "$OUT" in *"database is immutable; delete and recreate the object"*) ;; *) echo "FAIL: database edit: $OUT" >&2; exit 1;; esac
+    {{< /doc-test >}}

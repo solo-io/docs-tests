@@ -1096,6 +1096,12 @@ def cmd_refresh(args) -> int:
             if dest and dest != path:
                 path.unlink()
         state_file.write_text(dump_annotation({"commit": head}), encoding="utf-8")
+    # The scenarios that name a moved page live in tests.yaml, which the
+    # annotation move above does not touch. Without this, a scenario whose
+    # page moved silently stops running (see manifest_moves.py).
+    from manifest_moves import follow_manifest_moves
+    manifest_moves = follow_manifest_moves(repo, adir.parent, moved, dry_run=args.dry_run)
+
     total = write_report(results, [], args.report, repo)
     stats = set_stats(adir, results)
     if args.report:
@@ -1103,7 +1109,8 @@ def cmd_refresh(args) -> int:
         report.update({"commit": head, "pages_refreshed": len(writes), **stats,
                        "moved": [{"from": a, "to": b} for a, b in moves],
                        "close": [r for r in report["changed"] if r["state"] == CLOSE],
-                       "front_matter_changed": fm_changed})
+                       "front_matter_changed": fm_changed,
+                       "manifest_moves": manifest_moves})
         Path(args.report).write_text(json.dumps(report, indent=1))
     print(f"refresh to {head[:12]}: {len(writes)} pages re-attached, {len(moves)} moved; "
           f"{total[EXACT]} exact, {total[CLOSE]} close, {total[NEEDS_UPDATE]} needs update")
@@ -1112,6 +1119,11 @@ def cmd_refresh(args) -> int:
         print(f"moved: {a} -> {b}")
     for s in fm_changed:
         print(f"front matter test: changed on the page, update tests.yaml: {s}")
+    for m in manifest_moves:
+        if m["new"]:
+            print(f"manifest page moved ({m['how']}): {m['manifest']}: {m['page']} -> {m['new']}")
+        else:
+            print(f"manifest page missing, update tests.yaml by hand: {m['manifest']}: {m['page']}")
     for src, ps in sorted(results.items()):
         for p in ps:
             if p.state != EXACT:

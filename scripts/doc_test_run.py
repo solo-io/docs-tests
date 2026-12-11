@@ -636,9 +636,19 @@ def build_test_cases_from_manifests(
                     f"{mpath}: scenario '{name}' has `type: {', '.join(unknown)}`; use {' or '.join(TEST_TYPES)}."
                 )
 
+            # A ref absent from one version root is normal (see below), but a
+            # ref absent from EVERY tested root names a page that moved or was
+            # deleted, and the scenario would silently stop running.
+            ref_found = [False] * len(refs)
+            any_root = False
             for version in tested_versions(data, repo_root, versions):
                 if not (repo_root / version_root(content_root, mode, version)).is_dir():
                     continue
+                any_root = True
+                for i, ref in enumerate(refs):
+                    if not ref_found[i]:
+                        r = _resolve_manifest_ref(ref, mode, version, reverse_index, mpath, name, content_root)
+                        ref_found[i] = r is not None and (repo_root / r).is_file()
                 sources: List[Dict[str, Any]] = []
                 incomplete = False
                 for ref in refs:
@@ -681,6 +691,11 @@ def build_test_cases_from_manifests(
                         )
                     )
 
+            if any_root:
+                for ref, found in zip(refs, ref_found):
+                    if not found:
+                        _warn_stale_ref(mpath, docs_tests_root, f"scenario '{name}'", ref)
+
         # `skip:` names pages that deliberately have no test (a section index,
         # a concept page), the manifest form of front matter `test: skip`. They
         # count as covered, so coverage measures pages someone decided about.
@@ -689,20 +704,56 @@ def build_test_cases_from_manifests(
         for ref in data.get("skip") or []:
             if not isinstance(ref, dict):
                 raise RuntimeError(f"{mpath}: each `skip:` entry needs `page:`, `source:` or `dir:`.")
+            found = any_root = False
             for version in tested_versions(data, repo_root, versions):
                 if not (repo_root / version_root(content_root, mode, version)).is_dir():
                     continue
+                any_root = True
                 if "dir" in ref:
                     folder = repo_root / version_root(content_root, mode, version) / str(ref["dir"]).strip("/")
+                    found = found or folder.is_dir()
                     tested_documents.extend(
                         p.relative_to(repo_root).as_posix() for p in folder.rglob("*.md")
                     )
                     continue
                 resolved = _resolve_manifest_ref(ref, mode, version, reverse_index, mpath, "skip", content_root)
                 if resolved and (repo_root / resolved).is_file():
+                    found = True
                     tested_documents.append(resolved)
+            if any_root and not found:
+                _warn_stale_ref(mpath, docs_tests_root, "skip", ref)
 
     return test_cases, claimed, sorted(set(tested_documents))
+
+
+_STALE_REFS_WARNED: Set[Tuple[str, str, str, str]] = set()
+
+
+def _warn_stale_ref(manifest_path: Path, docs_tests_root: Optional[Path], where: str, ref: Dict[str, Any]) -> None:
+    """Report a manifest ref that resolves in no tested version root.
+
+    The runner drops such a scenario without failing, because a page missing
+    from ONE root is normal (added after a release). Missing from all of them
+    means the page moved or was deleted, so the test quietly stopped running
+    while coverage still counted its new path as tested by something else.
+    The `::warning` form shows up as an annotation on the workflow run.
+    """
+    try:
+        shown = manifest_path.relative_to(docs_tests_root).as_posix() if docs_tests_root else str(manifest_path)
+    except ValueError:
+        shown = str(manifest_path)
+    target = ref.get("page") or ref.get("source") or ref.get("dir")
+    kind = "page" if "page" in ref else "source" if "source" in ref else "dir"
+    # Discovery runs more than once per invocation; say it once.
+    key = (shown, where, kind, str(target))
+    if key in _STALE_REFS_WARNED:
+        return
+    _STALE_REFS_WARNED.add(key)
+    print(
+        f"::warning file={shown}::{where}: {kind} '{target}' exists in no tested version root, "
+        f"so it never runs. Point it at the page's new path, or remove it.",
+        file=sys.stderr,
+    )
 
 
 def build_test_cases(

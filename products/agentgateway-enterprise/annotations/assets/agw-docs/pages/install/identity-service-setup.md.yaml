@@ -1,0 +1,348 @@
+format: 1
+source: assets/agw-docs/pages/install/identity-service-setup.md
+blocks:
+- e29c30179c4a7882 sh
+- 48ba2d9e2cc1a459 sh
+- 0cd050d8d4779aa6 sh
+- 25e7fe349f444971 sh
+- 29a21fd99d7480d0 console
+- a3468cdd5336e21d yaml
+- 4c928147aeae50a0 sh
+- 23bd70c9534dc487 console
+- fb7339a1d1149883 sh
+- ed1742ce4ad4b27e sh
+- 47b9021c52c3cd94 sh
+- 0244aefe89c70df4 yaml
+- 3e976c93fbc9ea24 console
+- 350d7d07de9951e0 sh
+- 220503428ab51ef9 console
+- d334079bdb95ce28 sh
+- d1b7ff6beaa1372a console
+- ea263782d89bbd16 sh
+- 900c0c6b31ea322a console
+- 692ee8e20466f126 sh
+- ca4d79d44120d3d6 sh
+- 6faa333591784023 sh
+- 3835e2e51194aa7f sh
+- 72672f445989036e sh
+- 0ba9af03c3c16961 json
+- 3b27a19128bcf993 bash
+- 8eace3fdeb996aba yaml
+- 15bfbaa98c5e259d sh
+- e6e3514b4ae9cc04 console
+tags:
+- paths: identity-service-setup
+  block: 0
+  fingerprint: e29c30179c4a7882
+  lang: sh
+  lines: e29c3017
+  preview: export UI_URL=http://localhost:8090
+  form:
+    attr: paths="identity-service-setup"
+    only: true
+    lead: ' '
+- paths: identity-service-setup
+  block: 1
+  fingerprint: 48ba2d9e2cc1a459
+  lang: sh
+  lines: 48ba2d9e
+  preview: 'export KEYCLOAK_TOKEN=$(curl -s -d "client_id=admin-cli" -d "username=admin" -d '
+  form:
+    attr: paths="identity-service-setup"
+    only: true
+    lead: ' '
+- paths: identity-service-setup
+  block: 2
+  fingerprint: 0cd050d8d4779aa6
+  lang: sh
+  lines: caf3e3cd 062bb050 3564707d dedd6f55 51c2e5e2 67c5a3ac b0cead6d 5d83d58b ce0f29fe fc075a9d a4c3ed04
+  preview: for CLIENT in fe-client-1 agw-ui-frontend; do
+  form:
+    attr: paths="identity-service-setup"
+    only: true
+    lead: ' '
+- paths: identity-service-setup
+  block: 3
+  fingerprint: 25e7fe349f444971
+  lang: sh
+  lines: 8833ad46 913aae8e 9fe3305e 6850d3e9 d7651c06 a2a5ce76 23396309 156676df 69a356cc b2e29117 8a331fdd
+  preview: curl -s -X POST "${KEYCLOAK_URL}/realms/agentgateway/protocol/openid-connect/tok
+  form:
+    attr: paths="identity-service-setup"
+    only: true
+    lead: ' '
+- paths: identity-service-setup
+  block: 5
+  fingerprint: a3468cdd5336e21d
+  lang: yaml
+  lines: fa03f663 f1540154 0d6480f0 8c8c4228 aeebe8f5 0ccc8edc 36184fa5 8432e015 d8600fba 0ff65a1a ff3502b9 c94ad23d 47211d6b cb3f91d5 58584366 ab78925c 8c8c4228 aeebe8f5 0ccc8edc 36184fa5 97bcd5e0 8432e015 839a5cac d8600fba a58565b2 8c8c4228 fa1e8330 d8600fba 36184fa5 04968f51 ff3502b9 18776240 8db70061 2674ca4e d36a7392 451a4587 d36a7392 79c439db d36a7392 0ff65a1a dedf5d54 82f2bc7e 6de15936 e20d67ec 8f33a14d fcd8c64a 774a6a49 35f5d48c c5d7714b 774a6a49 4e907963 abc56510 3d5970a4
+  preview: kubectl apply -f- <<'EOF'
+  form:
+    attr: paths="identity-service-setup"
+    only: true
+    lead: ' '
+- paths: identity-service-setup
+  block: 6
+  fingerprint: 4c928147aeae50a0
+  lang: sh
+  lines: a4042abc 7310f8a7 aa2e9f85
+  preview: 'kubectl exec -n default deploy/postgres -- psql -U agentgateway -d agentgateway '
+  form:
+    attr: paths="identity-service-setup"
+    only: true
+    lead: ' '
+- paths: identity-service-setup
+  block: 8
+  fingerprint: fb7339a1d1149883
+  lang: sh
+  lines: 1d4058a1 fde80217 7cf8e613
+  preview: kubectl create secret generic enterprise-agentgateway-identity-db \
+  form:
+    attr: paths="identity-service-setup"
+    only: true
+    lead: ' '
+- paths: identity-service-setup
+  block: 9
+  fingerprint: ed1742ce4ad4b27e
+  lang: sh
+  lines: af1b7b6c 3a26b6d2 736e1ed1 f7ad5ab4 60a0d9fa 51f8bfea
+  preview: 'helm upgrade -i {{< reuse "agw-docs/snippets/helm-agentgateway-crds.md" >}} oci:'
+  form:
+    attr: paths="identity-service-setup"
+    only: true
+    lead: ' '
+- paths: identity-service-setup
+  block: 10
+  fingerprint: 47b9021c52c3cd94
+  lang: sh
+  lines: ae67a99c 9e983bcc ff7360cf abc56510 2d065637 3a26b6d2 736e1ed1 f7ad5ab4 87333764 02689a14
+  preview: cat > identity-values.yaml <<EOF
+  form:
+    attr: paths="identity-service-setup"
+    only: true
+    lead: ' '
+- paths: identity-service-setup
+  block: 11
+  fingerprint: 0244aefe89c70df4
+  lang: yaml
+  lines: 16c71da1 00c69c65 e398e0d0 8c8c4228 71c92c89 8af957d1 36184fa5 19bcae4b c62b8fcf 9ebc4789 ac0a528c 2c75ac39 a2045c65 af9e7cba 9ebc4789 142b2537 e6369b5a fb36d264 5c13f96a 44ec9b74 b93c9907 11d1bd9c 44f9f2d0 36359d78 5c13f96a 7588cb9a b5f56917 be9276fc 3d36a81a 6cda733c c8e01ad9 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="identity-service-setup"
+    only: true
+    lead: ' '
+- paths: identity-service-setup
+  block: 13
+  fingerprint: 350d7d07de9951e0
+  lang: sh
+  lines: 350d7d07
+  preview: kubectl get enterpriseidentityconfig default -n {{< reuse "agw-docs/snippets/nam
+  form:
+    attr: paths="identity-service-setup"
+    only: true
+    lead: ' '
+- paths: identity-service-setup
+  block: 15
+  fingerprint: d334079bdb95ce28
+  lang: sh
+  lines: d334079b
+  preview: kubectl get enterpriseidentityconfig default -n {{< reuse "agw-docs/snippets/nam
+  form:
+    attr: paths="identity-service-setup"
+    only: true
+    lead: ' '
+- paths: identity-service-setup
+  block: 17
+  fingerprint: ea263782d89bbd16
+  lang: sh
+  lines: 11084156 66698a7e
+  preview: kubectl get secret enterprise-agentgateway-identity-kek -n {{< reuse "agw-docs/s
+  form:
+    attr: paths="identity-service-setup"
+    only: true
+    lead: ' '
+- paths: identity-service-setup
+  block: 19
+  fingerprint: 692ee8e20466f126
+  lang: sh
+  lines: 692ee8e2
+  preview: kubectl get secret enterprise-agentgateway-identity-kek -n {{< reuse "agw-docs/s
+  form:
+    attr: paths="identity-service-setup"
+    only: true
+    lead: ' '
+- paths: identity-service-setup
+  block: 20
+  fingerprint: ca4d79d44120d3d6
+  lang: sh
+  lines: 14f08d0a 6cda733c ff7360cf f1ef853f 20670a86 d97d7dd2 bb85cefe f1ef853f fb923a6e 8dd3c7c0 2c2885f7 a9f7ca22 abc56510
+  preview: cat > connectors-ui-values.yaml <<EOF
+  form:
+    attr: paths="identity-service-setup"
+    only: true
+    lead: ' '
+- paths: identity-service-setup
+  block: 21
+  fingerprint: 6faa333591784023
+  lang: sh
+  lines: 2d065637 3a26b6d2 736e1ed1 f7ad5ab4 84722626
+  preview: helm upgrade -i {{< reuse "agw-docs/snippets/helm-agentgateway.md" >}} oci://{{<
+  form:
+    attr: paths="identity-service-setup"
+    only: true
+    lead: ' '
+- paths: identity-service-setup
+  block: 26
+  fingerprint: 8eace3fdeb996aba
+  lang: yaml
+  lines: fa03f663 4912a691 90ec7fed 8c8c4228 b1d8f798 8af957d1 36184fa5 d1f3c764 839a5cac 76a24943 03d4dbef e136a42a 4432ba74 f4478ed9 4577a5e0 d1f3c764 839a5cac 5cb14b2f 0aa3330b 839a5cac 39989c99 0ff65a1a e48d4269 9693ecf1 a7e040d3 fe625c3d 9693ecf1 45151b24 9693ecf1 abc56510
+  preview: kubectl apply -f- <<'EOF'
+  form:
+    attr: paths="identity-service-setup"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 3
+    fingerprint: 25e7fe349f444971
+    lang: sh
+    lines: 8833ad46 913aae8e 9fe3305e 6850d3e9 d7651c06 a2a5ce76 23396309 156676df 69a356cc b2e29117 8a331fdd
+    preview: curl -s -X POST "${KEYCLOAK_URL}/realms/agentgateway/protocol/openid-connect/tok
+  content: |2-
+       {{< doc-test paths="identity-service-setup" >}}
+       # ============================================================================
+       # Doc test coverage for "Set up the identity service" (comments not rendered)
+       # ============================================================================
+       # WHAT THIS TEST VALIDATES:
+       #   * Keycloak, the realm, user1, and the UI clients come from the `before:`
+       #     scenario mcp-elicitation-interactive-setup, which runs the same two
+       #     Keycloak snippets that this page reuses (their tags live in the snippet
+       #     annotations). This page adds the agentgateway-connectors audience mapper,
+       #     checked in a decoded user1 token.
+       #   * Step 2: the test PostgreSQL Deployment, the identity database and user,
+       #     and the database Secret.
+       #   * Step 3: the CRD chart with installIdentityConfigCRD, the identity
+       #     Deployment rollout, the EnterpriseIdentityConfig with Accepted,
+       #     StoreReady, CryptoReady, and ConnectorsReady all True, the recorded
+       #     databaseTarget, and the KEK Secret with its keyset.json key.
+       #   * Step 4: the UI upgrade with the Connectors feature, and the /me call
+       #     through the UI backend (subject claim sub, admin true for user1).
+       #   * Step 5: the NetworkPolicy exists, and the UI backend still reaches the
+       #     identity service through it.
+       # WHAT THIS TEST DOES NOT VALIDATE (and why):
+       #   * The UI port-forward, `open`, and the browser login: no port-forward or
+       #     browser in CI. The /me call goes to the UI Service from a pod instead.
+       #   * The np-test probe that expects a timeout: whether the kind CNI enforces
+       #     NetworkPolicies depends on the kind version in CI, so a timeout is not a
+       #     stable assertion.
+       AUD=$(curl -s -X POST "${KEYCLOAK_URL}/realms/agentgateway/protocol/openid-connect/token" \
+         -d 'grant_type=password' -d 'client_id=fe-client-1' -d 'username=user1' -d 'password=Password1!' \
+         | jq -r .access_token | cut -d. -f2 | python3 -c "
+       import sys, json, base64
+       p = sys.stdin.read().strip(); p += '=' * (-len(p) % 4)
+       a = json.loads(base64.urlsafe_b64decode(p))['aud']
+       print(' '.join(a if isinstance(a, list) else [a]))
+       ")
+       case " $AUD " in *" agentgateway-connectors "*) ;; *) echo "FAIL: aud is '$AUD'" >&2; exit 1;; esac
+       {{< /doc-test >}}
+- after:
+    block: 6
+    fingerprint: 4c928147aeae50a0
+    lang: sh
+    lines: a4042abc 7310f8a7 aa2e9f85
+    preview: 'kubectl exec -n default deploy/postgres -- psql -U agentgateway -d agentgateway '
+  content: |2-
+       {{< doc-test paths="identity-service-setup" >}}
+       kubectl exec -n default deploy/postgres -- psql -U agentgateway -d agentgateway -tAc \
+         "SELECT datname FROM pg_database WHERE datname='identity'" | grep -x identity >/dev/null
+       {{< /doc-test >}}
+- after:
+    block: 11
+    fingerprint: 0244aefe89c70df4
+    lang: yaml
+    lines: 16c71da1 00c69c65 e398e0d0 8c8c4228 71c92c89 8af957d1 36184fa5 19bcae4b c62b8fcf 9ebc4789 ac0a528c 2c75ac39 a2045c65 af9e7cba 9ebc4789 142b2537 e6369b5a fb36d264 5c13f96a 44ec9b74 b93c9907 11d1bd9c 44f9f2d0 36359d78 5c13f96a 7588cb9a b5f56917 be9276fc 3d36a81a 6cda733c c8e01ad9 abc56510
+    preview: kubectl apply -f- <<EOF
+  content: |2-
+       {{< doc-test paths="identity-service-setup" >}}
+       for c in Accepted StoreReady CryptoReady ConnectorsReady; do
+         kubectl wait enterpriseidentityconfig/default -n {{< reuse "agw-docs/snippets/namespace.md" >}} --for=condition=$c --timeout=180s
+       done
+       {{< /doc-test >}}
+- after:
+    block: 15
+    fingerprint: d334079bdb95ce28
+    lang: sh
+    lines: d334079b
+    preview: kubectl get enterpriseidentityconfig default -n {{< reuse "agw-docs/snippets/nam
+  content: |2-
+       {{< doc-test paths="identity-service-setup" >}}
+       DBT=$(kubectl get enterpriseidentityconfig default -n {{< reuse "agw-docs/snippets/namespace.md" >}} -o jsonpath='{.status.databaseTarget}')
+       [ "$DBT" = "postgres.default.svc.cluster.local:5432/identity" ] || { echo "FAIL: databaseTarget '$DBT'" >&2; exit 1; }
+       {{< /doc-test >}}
+- after:
+    block: 17
+    fingerprint: ea263782d89bbd16
+    lang: sh
+    lines: 11084156 66698a7e
+    preview: kubectl get secret enterprise-agentgateway-identity-kek -n {{< reuse "agw-docs/s
+  content: |2-
+       {{< doc-test paths="identity-service-setup" >}}
+       KEYSET=$(kubectl get secret enterprise-agentgateway-identity-kek -n {{< reuse "agw-docs/snippets/namespace.md" >}} -o jsonpath='{.data.keyset\.json}')
+       [ -n "$KEYSET" ] || { echo "FAIL: KEK Secret has no keyset.json" >&2; exit 1; }
+       {{< /doc-test >}}
+- after:
+    block: 21
+    fingerprint: 6faa333591784023
+    lang: sh
+    lines: 2d065637 3a26b6d2 736e1ed1 f7ad5ab4 84722626
+    preview: helm upgrade -i {{< reuse "agw-docs/snippets/helm-agentgateway.md" >}} oci://{{<
+  content: |2-
+       {{< doc-test paths="identity-service-setup" >}}
+       kubectl rollout status deployment/enterprise-agentgateway-ui -n {{< reuse "agw-docs/snippets/namespace.md" >}} --timeout=600s
+       kubectl rollout status deployment/enterprise-agentgateway-identity -n {{< reuse "agw-docs/snippets/namespace.md" >}} --timeout=180s
+       {{< /doc-test >}}
+- after:
+    block: 23
+    fingerprint: 72672f445989036e
+    lang: sh
+    lines: 983056dc d56a9ba4 473d855e 6d3bfafb
+    preview: export USER_TOKEN=$(curl -s -X POST "${KEYCLOAK_URL}/realms/agentgateway/protoco
+  content: |2-
+       {{< doc-test paths="identity-service-setup" >}}
+       # Mirror of the /me call: UI_URL is a local port-forward that CI does not have,
+       # so call the UI Service from a pod with user1's token.
+       USER_TOKEN=$(curl -s -X POST "${KEYCLOAK_URL}/realms/agentgateway/protocol/openid-connect/token" \
+         -d 'grant_type=password' -d 'client_id=fe-client-1' \
+         -d 'username=user1' -d 'password=Password1!' | jq -r .access_token)
+       ME=""
+       for i in $(seq 1 30); do
+         ME=$(kubectl run me-check-$RANDOM -n {{< reuse "agw-docs/snippets/namespace.md" >}} --rm -i --restart=Never --quiet --image=curlimages/curl:8.11.1 -- \
+           curl -s -H "Authorization: Bearer $USER_TOKEN" http://enterprise-agentgateway-ui.{{< reuse "agw-docs/snippets/namespace.md" >}}.svc.cluster.local/api/connectors/v1/me) || true
+         [ "$(jq -r '.admin' <<<"$ME" 2>/dev/null || true)" = "true" ] && break
+         sleep 5
+       done
+       [ "$(jq -r '.admin' <<<"$ME")" = "true" ] || { echo "FAIL: /me: $ME" >&2; exit 1; }
+       [ "$(jq -r '.subject.claim' <<<"$ME")" = "sub" ] || { echo "FAIL: /me claim: $ME" >&2; exit 1; }
+       {{< /doc-test >}}
+- after:
+    block: 26
+    fingerprint: 8eace3fdeb996aba
+    lang: yaml
+    lines: fa03f663 4912a691 90ec7fed 8c8c4228 b1d8f798 8af957d1 36184fa5 d1f3c764 839a5cac 76a24943 03d4dbef e136a42a 4432ba74 f4478ed9 4577a5e0 d1f3c764 839a5cac 5cb14b2f 0aa3330b 839a5cac 39989c99 0ff65a1a e48d4269 9693ecf1 a7e040d3 fe625c3d 9693ecf1 45151b24 9693ecf1 abc56510
+    preview: kubectl apply -f- <<'EOF'
+  content: |2-
+       {{< doc-test paths="identity-service-setup" >}}
+       kubectl get networkpolicy enterprise-agentgateway-identity -n {{< reuse "agw-docs/snippets/namespace.md" >}} >/dev/null
+       # The UI backend must still reach the identity service through the policy.
+       USER_TOKEN=$(curl -s -X POST "${KEYCLOAK_URL}/realms/agentgateway/protocol/openid-connect/token" \
+         -d 'grant_type=password' -d 'client_id=fe-client-1' \
+         -d 'username=user1' -d 'password=Password1!' | jq -r .access_token)
+       ME=""
+       for i in $(seq 1 12); do
+         ME=$(kubectl run me-check-$RANDOM -n {{< reuse "agw-docs/snippets/namespace.md" >}} --rm -i --restart=Never --quiet --image=curlimages/curl:8.11.1 -- \
+           curl -s -m 10 -H "Authorization: Bearer $USER_TOKEN" http://enterprise-agentgateway-ui.{{< reuse "agw-docs/snippets/namespace.md" >}}.svc.cluster.local/api/connectors/v1/me) || true
+         [ "$(jq -r '.admin' <<<"$ME" 2>/dev/null || true)" = "true" ] && break
+         sleep 5
+       done
+       [ "$(jq -r '.admin' <<<"$ME")" = "true" ] || { echo "FAIL: /me after NetworkPolicy: $ME" >&2; exit 1; }
+       {{< /doc-test >}}
