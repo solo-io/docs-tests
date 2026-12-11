@@ -37,7 +37,9 @@ hidden:
     #     the next run.
     #   * "Run agentgateway" with `-f config.yaml`: a file with no `ui` section serves the
     #     UI only on the admin interface (http://localhost:15000/ui), and agentgateway
-    #     reloads the file when it changes, without a restart.
+    #     reloads the file when it changes, without a restart. In 1.9 and later, the admin
+    #     interface serves the UI only with ADMIN_UI_ENABLED=true, as the gated sentence on
+    #     the page says. The test sets the variable, which earlier versions ignore.
     #
     # WHAT THIS TEST DOES NOT VALIDATE (and why):
     #   * "Download and install" (install script, specific version, nightly `gh run
@@ -147,6 +149,7 @@ hidden:
           body: "before-reload"
           status: 200
     EOF
+    export ADMIN_UI_ENABLED=true
     start_gateway config.yaml
     wait_http http://localhost:15000/ui/ 30
     # Without a `ui` section, the UI is served on the admin interface only.

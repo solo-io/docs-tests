@@ -100,6 +100,8 @@ hidden:
              status: 200
        EOF
        trap 'stop_gateway' EXIT
+       # The admin interface serves the UI only when ADMIN_UI_ENABLED is set, as the page says.
+       export ADMIN_UI_ENABLED=true
        start_gateway config.yaml
        wait_http http://localhost:15000/ui/ 30
        [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:15000/ui/cel/)" = "200" ]
