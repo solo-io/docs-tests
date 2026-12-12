@@ -129,6 +129,7 @@ scenarios:
     page: documentation/configuration/security/authentication/apikey-authn.md
     path: all
     scaffolded: "2026-11-13"
+    functional: "Declined because the page documents configuration forms rather than a complete runnable authentication flow with a deterministic backend assertion."
   arize-schema:
     type: schema
     page: integrations/llm/observability/arize.md
@@ -169,6 +170,7 @@ scenarios:
     page: documentation/configuration/security/authentication/basic-authn.md
     path: all
     scaffolded: "2026-11-13"
+    functional: "Declined because this page already has the basic-authn functional scenario, which validates the executable configuration forms; adding a second functional scenario for the scaffolded schema row would duplicate existing coverage."
   bedrock-guardrails:
     type:
     - schema
@@ -383,9 +385,11 @@ scenarios:
     path: all
     scaffolded: "2026-11-13"
   keycloak-schema:
-    type: schema
+    type:
+    - schema
+    - functional
     source: agw-docs/pages/security/backend-authn-te-keycloak-standalone.md
-    path: all
+    path: te-keycloak
     scaffolded: "2026-11-13"
   langfuse-validate:
     type:
@@ -572,6 +576,7 @@ scenarios:
     page: documentation/configuration/security/authentication/oidc.md
     path: all
     scaffolded: "2026-11-13"
+    functional: "Declined because this page already has the oidc-browser functional scenario, which runs the local OIDC provider flow and bearer-token checks; adding a second functional scenario for the scaffolded schema row would duplicate existing coverage."
   okta-schema:
     type: schema
     source: agw-docs/pages/security/backend-authn-te-okta-standalone.md
