@@ -250,9 +250,11 @@ scenarios:
     page: documentation/operations/config-resources.md
     path: all
   connection-limits-schema:
-    type: schema
+    type:
+    - schema
+    - functional
     source: agw-docs/pages/resiliency/connection-limits.md
-    path: all
+    path: connection-limits
     scaffolded: "2026-11-17"
   copilot-validate:
     type:
@@ -582,6 +584,7 @@ scenarios:
     source: agw-docs/pages/security/backend-authn-te-okta-standalone.md
     path: all
     scaffolded: "2026-11-13"
+    functional: "Needs an Okta org with the NHI Authentication Tokens SKU, custom authorization server resources, real client credentials, and a user access token."
   open-webui:
     type:
     - schema

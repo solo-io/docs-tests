@@ -1203,9 +1203,15 @@ scenarios:
     source: agw-docs/pages/traffic-management/transformations/path-method.md
     path: path-method
   path-normalization-schema:
-    type: schema
+    needs:
+    - install-standard
+    - gateway
+    - httpbin
+    type:
+    - schema
+    - functional
     source: agw-docs/pages/security/path-normalization.md
-    path: all
+    path: path-normalization
     scaffolded: "2026-11-17"
   path-redirect-full:
     type:

@@ -1,0 +1,210 @@
+format: 1
+source: assets/agw-docs/pages/resiliency/connection-limits.md
+blocks:
+- b13a39b0be4be96c yaml
+- 777c384b1b492b48 sh
+- 763868d178f16bff sh
+- e960cc49e633b107 console
+- 3174fe5729241475 yaml
+- f21284a38dd91095 sh
+- b33b265e0fb66a95 sh
+- f0218381b279109c console
+- e6f29baf0030bc17 sh
+- 46ee9e6efbeaab5d console
+- 714f2d5845a420da sh
+- 65d308439540a642 sh
+- 0173469cd93524b0 yaml
+- f6931a7b2e59dbc5 sh
+- d3edfe50536d9a83 sh
+- e960cc49e633b107 console
+- 13fcb4217adca6c0 yaml
+- cddface9ffefa374 sh
+- f0218381b279109c console
+- ebfadf3adfd368eb sh
+- 142ddb306b53b231 console
+- 4aff7e1f4b83fe57 sh
+tags:
+- paths: connection-limits
+  block: 11
+  fingerprint: 65d308439540a642
+  lang: sh
+  lines: 65d30843
+  preview: docker run -d --name httpbin -p 8000:8080 mccutchen/go-httpbin:v2.17.0
+  form:
+    attr: paths="connection-limits"
+    only: true
+    lead: ' '
+- paths: connection-limits
+  block: 12
+  fingerprint: 0173469cd93524b0
+  lang: yaml
+  lines: 5953c068 f4a9035a 1b6c26b3 1c31dda0 c6beaf4c 943d11d8 0b02fb9c 2b6bc07a d67b54bf d897654b 41e65779 abc56510
+  preview: cat > config.yaml <<EOF
+  form:
+    attr: paths="connection-limits"
+    only: true
+    lead: ' '
+- paths: connection-limits
+  block: 14
+  fingerprint: d3edfe50536d9a83
+  lang: sh
+  lines: 40e174a2 9f4607f2 5fbce559 99b6fbb3
+  preview: for i in 1 2 3; do
+  form:
+    attr: paths="connection-limits"
+    only: true
+    lead: ' '
+- paths: connection-limits
+  block: 19
+  fingerprint: ebfadf3adfd368eb
+  lang: sh
+  lines: ebfadf3a
+  preview: curl -s localhost:15020/metrics | grep -E '^agentgateway_(requests|downstream_co
+  form:
+    attr: paths="connection-limits"
+    only: true
+    lead: ' '
+- paths: connection-limits
+  block: 21
+  fingerprint: 4aff7e1f4b83fe57
+  lang: sh
+  lines: f1dfdfb1 32ba5d98
+  preview: docker rm -f httpbin
+  form:
+    attr: paths="connection-limits"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    section: Limit requests and connections
+    line: 1909a0a1c6cd81c3
+    occurrence: 0
+    words: 6b86b273 cced28c6 b9776d7d abbea20e af2bdbe1 a172cedc 58296753 d548c5b8 b9776d7d a172cedc b277885e b8d31e85 f8d397a3 ad5f9478 b8d31e85 4d040d3f bc020a35
+    block_before:
+      block: 10
+      fingerprint: 714f2d5845a420da
+      lang: sh
+      lines: 714f2d58
+      preview: 'kubectl delete {{< reuse "agw-docs/snippets/policy.md" >}} connection-limits -n '
+  content: |2-
+       {{< doc-test paths="connection-limits" >}}
+       # WHAT THIS TEST VALIDATES:
+       #   * The standalone config accepts maxConcurrentRequests and maxConnections.
+       #   * More simultaneous requests or connections than the configured limits are rejected.
+       #   * The request-shed and connection-shed metrics are incremented.
+       {{< reuse "agw-docs/snippets/install-agentgateway-binary.md" >}}
+       AGW_PID=""
+       stop_agw() {
+         [ -n "${AGW_PID:-}" ] || return 0
+         kill "$AGW_PID" 2>/dev/null || true
+         wait "$AGW_PID" 2>/dev/null || true
+         AGW_PID=""
+       }
+       cleanup() {
+         stop_agw
+         docker rm -f httpbin >/dev/null 2>&1 || true
+         rm -f config.yaml
+       }
+       trap cleanup EXIT
+       cleanup
+       wait_http() {
+         url=$1
+         for _ in $(seq 1 30); do
+           code=$(curl -s -o /dev/null -w '%{http_code}' -m 3 "$url" 2>/dev/null || true)
+           [ -n "$code" ] && [ "$code" != "000" ] && return 0
+           sleep 1
+         done
+         echo "$url did not answer"
+         return 1
+       }
+       {{< /doc-test >}}
+- after:
+    block: 12
+    fingerprint: 0173469cd93524b0
+    lang: yaml
+    lines: 5953c068 f4a9035a 1b6c26b3 1c31dda0 c6beaf4c 943d11d8 0b02fb9c 2b6bc07a d67b54bf d897654b 41e65779 abc56510
+    preview: cat > config.yaml <<EOF
+  content: |2-
+       {{< doc-test paths="connection-limits" >}}
+       agentgateway -f config.yaml --validate-only
+       agentgateway -f config.yaml >/tmp/doc-test-connection-limits.log 2>&1 &
+       AGW_PID=$!
+       wait_http http://localhost:3000/headers
+       {{< /doc-test >}}
+- after:
+    block: 15
+    fingerprint: e960cc49e633b107
+    lang: console
+    lines: c12af9e7 7af6eb00 94ddab78
+    preview: 'request 3: 503'
+  content: |2-
+       {{< doc-test paths="connection-limits" >}}
+       rm -f /tmp/doc-test-connection-limit-requests
+       for i in 1 2 3; do
+         curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/delay/3 >> /tmp/doc-test-connection-limit-requests &
+         sleep 0.2
+       done
+       wait
+       request_200=$(grep -c '^200$' /tmp/doc-test-connection-limit-requests || true)
+       request_503=$(grep -c '^503$' /tmp/doc-test-connection-limit-requests || true)
+       if [ "$request_200" != "2" ] || [ "$request_503" != "1" ]; then
+         echo "expected two 200 responses and one 503 response with maxConcurrentRequests=2"
+         cat /tmp/doc-test-connection-limit-requests
+         exit 1
+       fi
+       {{< /doc-test >}}
+- after:
+    block: 16
+    fingerprint: 13fcb4217adca6c0
+    lang: yaml
+    lines: 1b6c26b3 c126c71d 1f1e7868
+    preview: 'frontendPolicies:'
+  content: |2-
+       {{< doc-test paths="connection-limits" >}}
+       cat > config.yaml <<EOF
+       # yaml-language-server: \$schema=https://agentgateway.dev/schema/config
+       frontendPolicies:
+         tcp:
+           maxConnections: 1
+       gateways:
+         default:
+           port: 3000
+       routes:
+       - backends:
+         - host: localhost:8000
+       EOF
+       agentgateway -f config.yaml --validate-only
+       sleep 2
+       {{< /doc-test >}}
+- after:
+    block: 18
+    fingerprint: f0218381b279109c
+    lang: console
+    lines: 223ef3e0 af9c151d f1e7e57a
+    preview: 'curl: (56) Recv failure: Connection reset by peer'
+  content: |2-
+       {{< doc-test paths="connection-limits" >}}
+       curl -s -o /tmp/doc-test-connection-one-code -w "%{http_code}" http://localhost:3000/delay/3 &
+       first_pid=$!
+       sleep 0.5
+       second_code=$(curl -sS -o /dev/null -w "%{http_code}" http://localhost:3000/headers 2>/tmp/doc-test-connection-two-error || true)
+       wait "$first_pid"
+       first_code=$(cat /tmp/doc-test-connection-one-code)
+       if [ "$first_code" != "200" ] || [ "$second_code" != "000" ]; then
+         echo "expected first connection=200 and second connection=000 with maxConnections=1, got first=$first_code second=$second_code"
+         cat /tmp/doc-test-connection-two-error || true
+         exit 1
+       fi
+       {{< /doc-test >}}
+- after:
+    block: 19
+    fingerprint: ebfadf3adfd368eb
+    lang: sh
+    lines: ebfadf3a
+    preview: curl -s localhost:15020/metrics | grep -E '^agentgateway_(requests|downstream_co
+  content: |2-
+       {{< doc-test paths="connection-limits" >}}
+       metrics=$(curl -sf localhost:15020/metrics)
+       printf '%s\n' "$metrics" | grep -E '^agentgateway_requests_shed_total\{.*\} [1-9][0-9]*(\.0)?$'
+       printf '%s\n' "$metrics" | grep -E '^agentgateway_downstream_connections_shed_total\{.*\} [1-9][0-9]*(\.0)?$'
+       {{< /doc-test >}}
