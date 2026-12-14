@@ -129,6 +129,7 @@ scenarios:
     page: documentation/configuration/security/authentication/apikey-authn.md
     path: all
     scaffolded: "2026-11-13"
+    functional: "Declined because the page documents configuration forms rather than a complete runnable authentication flow with a deterministic backend assertion."
   arize-schema:
     type: schema
     page: integrations/llm/observability/arize.md
@@ -169,6 +170,7 @@ scenarios:
     page: documentation/configuration/security/authentication/basic-authn.md
     path: all
     scaffolded: "2026-11-13"
+    functional: "Declined because this page already has the basic-authn functional scenario, which validates the executable configuration forms; adding a second functional scenario for the scaffolded schema row would duplicate existing coverage."
   bedrock-guardrails:
     type:
     - schema
@@ -248,9 +250,11 @@ scenarios:
     page: documentation/operations/config-resources.md
     path: all
   connection-limits-schema:
-    type: schema
+    type:
+    - schema
+    - functional
     source: agw-docs/pages/resiliency/connection-limits.md
-    path: all
+    path: connection-limits
     scaffolded: "2026-11-17"
   copilot-validate:
     type:
@@ -263,6 +267,7 @@ scenarios:
     page: integrations/llm/providers/coreweave.md
     path: all
     scaffolded: "2026-11-30"
+    functional: "Declined because the workflow requires a real CoreWeave API key and hosted CoreWeave Serverless Inference, and the LoRA steps require uploaded artifacts; the standalone prerequisites cannot provide those external credentials or services."
   database-schema:
     type: schema
     page: documentation/observability/access-logs/database.md
@@ -383,9 +388,11 @@ scenarios:
     path: all
     scaffolded: "2026-11-13"
   keycloak-schema:
-    type: schema
+    type:
+    - schema
+    - functional
     source: agw-docs/pages/security/backend-authn-te-keycloak-standalone.md
-    path: all
+    path: te-keycloak
     scaffolded: "2026-11-13"
   langfuse-validate:
     type:
@@ -565,18 +572,20 @@ scenarios:
     type:
     - schema
     - functional
-    page: documentation/configuration/security/oidc.md
+    page: documentation/configuration/security/authentication/oidc.md
     path: oidc-browser
   oidc-schema:
     type: schema
     page: documentation/configuration/security/authentication/oidc.md
     path: all
     scaffolded: "2026-11-13"
+    functional: "Declined because this page already has the oidc-browser functional scenario, which runs the local OIDC provider flow and bearer-token checks; adding a second functional scenario for the scaffolded schema row would duplicate existing coverage."
   okta-schema:
     type: schema
     source: agw-docs/pages/security/backend-authn-te-okta-standalone.md
     path: all
     scaffolded: "2026-11-13"
+    functional: "Needs an Okta org with the NHI Authentication Tokens SKU, custom authorization server resources, real client credentials, and a user access token."
   open-webui:
     type:
     - schema
@@ -604,9 +613,11 @@ scenarios:
     page: documentation/llm/api-types/passthrough.md
     path: all
   path-normalization-schema:
-    type: schema
+    type:
+    - schema
+    - functional
     source: agw-docs/pages/security/path-normalization.md
-    path: all
+    path: path-normalization-standalone
     scaffolded: "2026-11-17"
   perplexity:
     type:
@@ -798,7 +809,7 @@ scenarios:
     type:
     - schema
     - functional
-    page: documentation/configuration/security/apikey-authn.md
+    page: documentation/configuration/security/authentication/apikey-authn.md
     path: apikey-authn
   backend-authn-aws:
     source: agw-docs/pages/security/backend-authn-aws-standalone.md
@@ -834,7 +845,7 @@ scenarios:
     type:
     - schema
     - functional
-    page: documentation/configuration/security/basic-authn.md
+    page: documentation/configuration/security/authentication/basic-authn.md
     path: basic-authn
   client-auth:
     source: agw-docs/pages/security/backend-authn-te-standard-standalone.md
@@ -855,37 +866,37 @@ scenarios:
     type:
     - schema
     - functional
-    page: documentation/configuration/security/external-authz.md
+    page: documentation/configuration/security/authorization/external-authz.md
     path: external-authz
   http-authz:
     type:
     - schema
     - functional
-    page: documentation/configuration/security/http-authz.md
+    page: documentation/configuration/security/authorization/http-authz.md
     path: http-authz
   jwt-authn:
     type:
     - schema
     - functional
-    page: documentation/configuration/security/jwt-authn.md
+    page: documentation/configuration/security/authentication/jwt-authn.md
     path: jwt-authn
   mcp-authn:
     type:
     - schema
     - functional
-    page: documentation/configuration/security/mcp-authn.md
+    page: documentation/configuration/security/authentication/mcp-authn.md
     path: mcp-authn
   mcp-authz-config:
     type:
     - schema
     - functional
-    page: documentation/configuration/security/mcp-authz.md
+    page: documentation/configuration/security/authorization/mcp-authz.md
     path: mcp-authz-config
   network-authz:
     type:
     - schema
     - functional
-    page: documentation/configuration/security/network-authz.md
+    page: documentation/configuration/security/authorization/network-authz.md
     path: network-authz
   te-jwt-bearer-standalone:
     source: agw-docs/pages/security/backend-authn-te-jwt-bearer-standalone.md

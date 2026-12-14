@@ -1,0 +1,274 @@
+format: 1
+source: assets/agw-docs/pages/security/path-normalization.md
+blocks:
+- 81f2cac8935ec4ef yaml
+- c3a831f4bdc7aa09 sh
+- 03432fad21a7851a sh
+- b69bd70eacec155c console
+- d26cb386ded93e16 yaml
+- c3f7e631df69aed9 sh
+- 2ebee35de47caa48 sh
+- dbe2af3604d16efc console
+- b56fc1d55ef7fbe3 sh
+- 65d308439540a642 sh
+- f0e28d63e3a82b70 yaml
+- f6931a7b2e59dbc5 sh
+- 88c3054d481ede8a sh
+- b69bd70eacec155c console
+- c7dfb5888e5259ee yaml
+- ffd3b67af03dfd14 sh
+- dbe2af3604d16efc console
+- 4aff7e1f4b83fe57 sh
+tags:
+- paths: path-normalization
+  block: 0
+  fingerprint: 81f2cac8935ec4ef
+  lang: yaml
+  lines: 16c71da1 fbc30693 7f57603a 8c8c4228 60b355c5 0f10c5bc 36184fa5 588a5d84 b5a028c9 56bf9360 d217c891 e4f6a86d d48a6346 c37ea488 1188488c 0a06a173 65afd4dd abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="path-normalization"
+    only: true
+    lead: ' '
+- paths: path-normalization
+  block: 1
+  fingerprint: c3a831f4bdc7aa09
+  lang: sh
+  lines: 068f0e68 dbbe51f1 a4c3ed04
+  preview: for p in /headers /%68eaders; do
+  form:
+    attr: paths="path-normalization"
+    only: true
+    lead: ' '
+- paths: path-normalization
+  block: 4
+  fingerprint: d26cb386ded93e16
+  lang: yaml
+  lines: 16c71da1 fbc30693 7f57603a 8c8c4228 bc3e489a 8af957d1 36184fa5 588a5d84 b5a028c9 cd44d8cd 89b06424 30901338 1c31dda0 371cf82c ab16ad5a f7c1a317 9401866a e9fb37f0 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="path-normalization"
+    only: true
+    lead: ' '
+- paths: path-normalization
+  block: 5
+  fingerprint: c3f7e631df69aed9
+  lang: sh
+  lines: b2e7447b dbbe51f1 a4c3ed04
+  preview: for p in /headers /%68eaders //headers /anything/../headers /anything/..%2Fheade
+  form:
+    attr: paths="path-normalization"
+    only: true
+    lead: ' '
+- paths: path-normalization
+  block: 8
+  fingerprint: b56fc1d55ef7fbe3
+  lang: sh
+  lines: aa0a4700 b9bdb327
+  preview: kubectl delete {{< reuse "agw-docs/snippets/policy.md" >}} deny-headers -n httpb
+  form:
+    attr: paths="path-normalization"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    section: About path normalization
+    line: 6d97e8c413e472ed
+    occurrence: 0
+    words: b9776d7d 7369949b aeb24056 ba78973d 58296753 640e1a66 58296753 94abcb2d 41d311a6 a5c935d1 f4bf9f7f f8342160 6201111b 58296753 075ef620 58296753 b9776d7d 5b565a33 b7d64a92 3b9c358f a5c935d1 f4bf9f7f f8342160 ca978112 7369949b 82a3537f 58296753 b9776d7d 8810ad58 bbfcd416 c1481e2e 98c41dcd
+    block_before: null
+  content: |-
+    {{< doc-test paths="path-normalization-standalone" >}}
+    # WHAT THIS TEST VALIDATES:
+    #   * The standalone config accepts the path normalization rules.
+    #   * Before normalization, an encoded path bypasses the authorization rule.
+    #   * After normalization, equivalent path forms hit the same authorization rule.
+    #   * Encoded slash and null-byte paths are rejected.
+    {{< reuse "agw-docs/snippets/install-agentgateway-binary.md" >}}
+    AGW_PID=""
+    stop_gateway() {
+      [ -n "${AGW_PID:-}" ] || return 0
+      kill "$AGW_PID" 2>/dev/null || true
+      wait "$AGW_PID" 2>/dev/null || true
+      AGW_PID=""
+    }
+    cleanup() {
+      stop_gateway
+      docker rm -f httpbin >/dev/null 2>&1 || true
+      rm -f config.yaml
+    }
+    trap cleanup EXIT
+    cleanup
+    wait_http() {
+      url=$1
+      for _ in $(seq 1 30); do
+        code=$(curl -s -o /dev/null -w '%{http_code}' -m 3 "$url" 2>/dev/null || true)
+        [ -n "$code" ] && [ "$code" != "000" ] && return 0
+        sleep 1
+      done
+      echo "$url did not answer"
+      return 1
+    }
+    path_code() {
+      curl -s --path-as-is -o /dev/null -w '%{http_code}' --max-time 10 "http://localhost:3000$1" 2>/dev/null || true
+    }
+    expect_path_code() {
+      path=$1
+      expected=$2
+      phase=$3
+      code=$(path_code "$path")
+      if [ "$code" != "$expected" ]; then
+        echo "expected $path to return $expected $phase, got $code"
+        exit 1
+      fi
+    }
+    wait_path_code() {
+      path=$1
+      expected=$2
+      phase=$3
+      for _ in $(seq 1 30); do
+        code=$(path_code "$path")
+        [ "$code" = "$expected" ] && return 0
+        sleep 1
+      done
+      echo "expected $path to return $expected $phase, got $code"
+      exit 1
+    }
+    docker run -d --name httpbin -p 8000:8080 mccutchen/go-httpbin:v2.17.0
+    cat > config.yaml <<EOF
+    # yaml-language-server: \$schema=https://agentgateway.dev/schema/config
+    gateways:
+      default:
+        port: 3000
+    routes:
+    - backends:
+      - host: localhost:8000
+      policies:
+        authorization:
+          rules:
+          - deny: 'request.path.startsWith("/headers")'
+    EOF
+    agentgateway -f config.yaml --validate-only
+    agentgateway -f config.yaml >/tmp/doc-test-path-normalization.log 2>&1 &
+    AGW_PID=$!
+    wait_http http://localhost:3000/headers
+    expect_path_code /headers 403 "before normalization"
+    expect_path_code /%68eaders 200 "before normalization"
+    cat > config.yaml <<EOF
+    # yaml-language-server: \$schema=https://agentgateway.dev/schema/config
+    frontendPolicies:
+      http:
+        normalize: [mergeSlash, dotSegment, decodeUnreserved, rejectEscapedSlash]
+    gateways:
+      default:
+        port: 3000
+    routes:
+    - backends:
+      - host: localhost:8000
+      policies:
+        authorization:
+          rules:
+          - deny: 'request.path.startsWith("/headers")'
+    EOF
+    agentgateway -f config.yaml --validate-only
+    wait_path_code /%68eaders 403 "after normalization"
+    expect_path_code /headers 403 "after normalization"
+    expect_path_code /%68eaders 403 "after normalization"
+    expect_path_code //headers 403 "after normalization"
+    expect_path_code /anything/../headers 403 "after normalization"
+    expect_path_code /anything/..%2Fheaders 400 "after normalization"
+    expect_path_code /head%00ers 400 "after normalization"
+    {{< /doc-test >}}
+- after:
+    block: 0
+    fingerprint: 81f2cac8935ec4ef
+    lang: yaml
+    lines: 16c71da1 fbc30693 7f57603a 8c8c4228 60b355c5 0f10c5bc 36184fa5 588a5d84 b5a028c9 56bf9360 d217c891 e4f6a86d d48a6346 c37ea488 1188488c 0a06a173 65afd4dd abc56510
+    preview: kubectl apply -f- <<EOF
+  content: |2-
+       {{< doc-test paths="path-normalization" >}}
+       YAMLTest -f - <<'EOF'
+       - name: wait for deny-headers policy to be accepted
+         wait:
+           target:
+             kind: {{< reuse "agw-docs/snippets/policy.md" >}}
+             metadata:
+               namespace: httpbin
+               name: deny-headers
+           jsonPath: "$.status.ancestors[0].conditions[?(@.type=='Accepted')].status"
+           jsonPathExpectation:
+             comparator: equals
+             value: "True"
+           polling:
+             timeoutSeconds: 300
+             intervalSeconds: 5
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 3
+    fingerprint: b69bd70eacec155c
+    lang: console
+    lines: 634cf962 1d8f0226
+    preview: /headers 403
+  content: |2-
+       {{< doc-test paths="path-normalization" >}}
+       path_code() {
+         curl -s --path-as-is -o /dev/null -w '%{http_code}' --max-time 10 \
+           "http://${INGRESS_GW_ADDRESS}:80$1" -H 'host: www.example.com:80'
+       }
+       headers_code=$(path_code /headers)
+       encoded_code=$(path_code /%68eaders)
+       if [ "$headers_code" != "403" ] || [ "$encoded_code" != "200" ]; then
+         echo "expected /headers=403 and /%68eaders=200 before normalization, got /headers=$headers_code /%68eaders=$encoded_code"
+         exit 1
+       fi
+       {{< /doc-test >}}
+- after:
+    block: 4
+    fingerprint: d26cb386ded93e16
+    lang: yaml
+    lines: 16c71da1 fbc30693 7f57603a 8c8c4228 bc3e489a 8af957d1 36184fa5 588a5d84 b5a028c9 cd44d8cd 89b06424 30901338 1c31dda0 371cf82c ab16ad5a f7c1a317 9401866a e9fb37f0 abc56510
+    preview: kubectl apply -f- <<EOF
+  content: |2-
+       {{< doc-test paths="path-normalization" >}}
+       YAMLTest -f - <<'EOF'
+       - name: wait for path-normalization policy to be accepted
+         wait:
+           target:
+             kind: {{< reuse "agw-docs/snippets/policy.md" >}}
+             metadata:
+               namespace: agentgateway-system
+               name: path-normalization
+           jsonPath: "$.status.ancestors[0].conditions[?(@.type=='Accepted')].status"
+           jsonPathExpectation:
+             comparator: equals
+             value: "True"
+           polling:
+             timeoutSeconds: 300
+             intervalSeconds: 5
+       EOF
+       {{< /doc-test >}}
+- after:
+    block: 7
+    fingerprint: dbe2af3604d16efc
+    lang: console
+    lines: 634cf962 dacb5269 db449bff c3443a43 7a9df1d3 2a006759
+    preview: /headers 403
+  content: |2-
+       {{< doc-test paths="path-normalization" >}}
+       assert_path_code() {
+         path=$1
+         expected=$2
+         code=$(path_code "$path")
+         if [ "$code" != "$expected" ]; then
+           echo "expected $path to return $expected after normalization, got $code"
+           exit 1
+         fi
+       }
+       assert_path_code /headers 403
+       assert_path_code /%68eaders 403
+       assert_path_code //headers 403
+       assert_path_code /anything/../headers 403
+       assert_path_code /anything/..%2Fheaders 400
+       assert_path_code /head%00ers 400
+       {{< /doc-test >}}

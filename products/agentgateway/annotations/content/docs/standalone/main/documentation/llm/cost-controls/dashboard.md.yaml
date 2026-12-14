@@ -58,7 +58,8 @@ hidden:
     EOF
     agentgateway -f config.yaml --validate-only
 
-    agentgateway -f config.yaml &
+    # The admin interface serves the UI only when ADMIN_UI_ENABLED is set, as the page says.
+    ADMIN_UI_ENABLED=true agentgateway -f config.yaml &
     AGW_PID=$!
     trap 'kill $AGW_PID 2>/dev/null' EXIT
     sleep 4

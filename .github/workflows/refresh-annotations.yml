@@ -92,15 +92,19 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # The refresh also rewrites `page:` in the product's tests.yaml when a
+      # page moved, so the manifests are committed with the annotations.
       - name: Commit
+        env:
+          MANIFESTS: products/${{ matrix.product }}/*/tests.yaml
         run: |
-          if [ -z "$(git status --porcelain -- "$ANNOTATIONS")" ]; then
+          if [ -z "$(git status --porcelain -- "$ANNOTATIONS" $MANIFESTS)" ]; then
             echo "No annotation changes."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- "$ANNOTATIONS"
+          git add -A -- "$ANNOTATIONS" $MANIFESTS
           git commit -q -F - <<EOF
           Refresh ${{ matrix.product }} annotations
 

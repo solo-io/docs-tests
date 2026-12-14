@@ -1,0 +1,91 @@
+format: 1
+source: assets/kgw-docs/pages/ai-assistant.md
+blocks:
+- bb7fe3b2d8ca9d57 sh
+- 3fddbe0195a191c4 sh
+- 9d11c980d1a9e10e text
+- e5ba758d7713c0af text
+- 0717600722a3b23e text
+- 0ef9fe83435b78a0 text
+- e18ea4f763f91556 text
+- 9341170d6a88e638 text
+- 7200e3dc4fc45057 text
+- 56bedf2747754092 text
+- ac3c8e857f4db5ea sh
+tags:
+- paths: ai-assistant
+  block: 0
+  fingerprint: bb7fe3b2d8ca9d57
+  lang: sh
+  lines: bb7fe3b2
+  preview: npx skills add https://github.com/solo-io/doc-examples --skill kgateway-oss-kube
+  form:
+    attr: paths="ai-assistant"
+    only: true
+    lead: ' '
+- paths: ai-assistant
+  block: 1
+  fingerprint: 3fddbe0195a191c4
+  lang: sh
+  lines: 3fddbe01
+  preview: npx skills add https://github.com/solo-io/doc-examples --skill kgateway-oss-kube
+  form:
+    attr: paths="ai-assistant"
+    only: true
+    lead: ' '
+- paths: ai-assistant
+  block: 10
+  fingerprint: ac3c8e857f4db5ea
+  lang: sh
+  lines: ac3c8e85
+  preview: npx skills update kgateway-oss-kubernetes --project
+  form:
+    attr: paths="ai-assistant"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    section: Install the skill
+    line: 764e994f2858a430
+    occurrence: 0
+    words: 6b86b273 75857a45 4d040d3f 244210e4 33317878 1e142e62 b9776d7d 9c53c074 0695b563 b9776d7d 32c1cf49 9c0d294c 3e194352 3aeb0024 92a831ee 32c1cf49 b9776d7d 10f5f77e 1e142e62 b9776d7d 9c53c074 6b847a0e b9776d7d 97b05602 244210e4 663ea1bf 1e142e62 b9776d7d 9c53c074 10c22bcf 4d040d3f 04f8996d 58296753 5ef5ef03 2577c0f5 99262a02 7e9e5ac3 cd0aa985
+    block_before: null
+  content: |2-
+       {{< doc-test paths="ai-assistant" >}}
+       # No assistant or LLM needed: the test installs the skill files and checks them.
+       # Work in an empty project folder, and let npx install the skills CLI without a prompt.
+       DOC_TEST_DIR=$(mktemp -d)
+       cd "$DOC_TEST_DIR"
+       export npm_config_yes=true
+       {{< /doc-test >}}
+- after:
+    section: Install the skill
+    line: 600fe1bb59e46b50
+    occurrence: 0
+    words: 32d3feda
+    block_before:
+      block: 1
+      fingerprint: 3fddbe0195a191c4
+      lang: sh
+      lines: 3fddbe01
+      preview: npx skills add https://github.com/solo-io/doc-examples --skill kgateway-oss-kube
+  content: |2-
+       {{< doc-test paths="ai-assistant" >}}
+       # Each agent's project skill folder has the skill, under the name the page invokes.
+       for dir in .claude/skills .agents/skills; do
+         test -f "$dir/kgateway-oss-kubernetes/SKILL.md" || { echo "missing $dir/kgateway-oss-kubernetes/SKILL.md"; exit 1; }
+         grep -qx "name: kgateway-oss-kubernetes" "$dir/kgateway-oss-kubernetes/SKILL.md" || { echo "$dir SKILL.md has the wrong name"; exit 1; }
+       done
+       {{< /doc-test >}}
+- after:
+    block: 10
+    fingerprint: ac3c8e857f4db5ea
+    lang: sh
+    lines: ac3c8e85
+    preview: npx skills update kgateway-oss-kubernetes --project
+  content: |2-
+       {{< doc-test paths="ai-assistant" >}}
+       test -f .claude/skills/kgateway-oss-kubernetes/SKILL.md || { echo "update removed the skill"; exit 1; }
+       cd /
+       rm -rf "$DOC_TEST_DIR"
+       {{< /doc-test >}}

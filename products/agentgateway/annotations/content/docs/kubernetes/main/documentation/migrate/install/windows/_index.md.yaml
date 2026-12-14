@@ -14,6 +14,7 @@ blocks:
 - c2131c477b0b71de bash
 - 2afd674343fdfe5d bash
 - 8717cb3ca5cb7d02 console
+- 94fd1576a5c3e2d5 bash
 - e6f742a2871a50f3 bash
 - 09a2afb0e299be2e bash
 - 896b20f5145ad524 bash
@@ -130,16 +131,16 @@ tags:
     lead: ' '
 - paths: migrate-install-windows-bash
   block: 13
-  fingerprint: e6f742a2871a50f3
+  fingerprint: 94fd1576a5c3e2d5
   lang: bash
-  lines: e6f742a2
-  preview: unzip -o "ingress2gateway_${OS}_${ARCH}.zip" -d ingress2gateway
+  lines: 94fd1576
+  preview: powershell.exe -NoProfile -Command "Expand-Archive -Force -Path 'ingress2gateway
   form:
     attr: paths="migrate-install-windows-bash"
     only: true
     lead: ' '
 - paths: migrate-install-windows-bash
-  block: 14
+  block: 15
   fingerprint: 09a2afb0e299be2e
   lang: bash
   lines: 09a2afb0
@@ -149,7 +150,7 @@ tags:
     only: true
     lead: ' '
 - paths: migrate-install-windows-bash
-  block: 15
+  block: 16
   fingerprint: 896b20f5145ad524
   lang: bash
   lines: 896b20f5
@@ -215,7 +216,7 @@ hidden:
         cd "$DOC_TEST_DIR"
         {{< /doc-test >}}
 - after:
-    block: 15
+    block: 16
     fingerprint: 896b20f5145ad524
     lang: bash
     lines: 896b20f5
