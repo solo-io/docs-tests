@@ -1,7 +1,6 @@
 format: 1
 source: assets/kagent-docs/pages/examples/skills.md
 blocks:
-- 5586fb9fe074b6c7 yaml
 - 66dcf892ae8edfa1 bash
 - cfba9d9d9e04c1d2 bash
 - f9045e1dd7a7cc59 bash
@@ -9,7 +8,7 @@ blocks:
 - 2721bffa3c129752 bash
 - 0c134b96a6b95450 console
 - c0d556ab4028456f bash
-- 34f1a06a428e920d bash
+- 817eef19911b3505 bash
 - cb05cd729750778c bash
 - cd7272fb53ecbfae console
 - 59eb227965b39f2c bash
@@ -18,9 +17,9 @@ blocks:
 - 272db3536640a0ed bash
 - 0c134b96a6b95450 console
 - b38fad7b5c703784 bash
-- 1e77b54f922e26cf bash
+- ed6d5aa884daec5c bash
 - 2d9f957e08bfd46d bash
-- 3299c421ee551bd6 bash
+- fbd2b68a947d883a bash
 - 31f1900a2adcfb87 bash
 - 07852a7101faa349 bash
 - 3a4d33847f6d9580 bash
@@ -32,7 +31,7 @@ blocks:
 - 5b672e2f8e04a5d3 bash
 tags:
 - paths: skills
-  block: 2
+  block: 1
   fingerprint: cfba9d9d9e04c1d2
   lang: bash
   lines: 90c6313a c383e4ae
@@ -42,7 +41,7 @@ tags:
     only: true
     lead: ' '
 - paths: skills
-  block: 3
+  block: 2
   fingerprint: f9045e1dd7a7cc59
   lang: bash
   lines: 12008e66 cb3f91d5 addc24a6 6acae6f8 cb3f91d5 111d2494 bb19401d 2fdc8f85 1bf42b14 7c547b7f 1e78d32d 70b20302 63e13e87 febe1be3 1292c657 abc56510
@@ -52,7 +51,7 @@ tags:
     only: true
     lead: ' '
 - paths: skills
-  block: 4
+  block: 3
   fingerprint: 26f961b0457c4606
   lang: bash
   lines: f04631e9 e2b37d0f fe302e5f 95a07214 31baac6d 5523c60a 87354c91 e2190e50 2f03a820 0700d52b 114e0a30 d10b36aa 9253c866 517985f5 d10b36aa c3902f46 2a90bc00 672509d8 abc56510 9d8e6c62
@@ -62,7 +61,7 @@ tags:
     only: true
     lead: ' '
 - paths: skills
-  block: 5
+  block: 4
   fingerprint: 2721bffa3c129752
   lang: bash
   lines: a39ec5c9 90a7cb18
@@ -72,7 +71,7 @@ tags:
     only: true
     lead: ' '
 - paths: skills
-  block: 7
+  block: 6
   fingerprint: c0d556ab4028456f
   lang: bash
   lines: 7dd99fb0 67c4282c a814403a abc56510
@@ -82,17 +81,17 @@ tags:
     only: true
     lead: ' '
 - paths: skills
-  block: 8
-  fingerprint: 34f1a06a428e920d
+  block: 7
+  fingerprint: 817eef19911b3505
   lang: bash
-  lines: 34f1a06a
-  preview: docker buildx build --push --platform linux/amd64 -t "$SKILL_REPO:1.0.0" .
+  lines: cad64b00 1714ef85
+  preview: export NODE_ARCH=$(kubectl get nodes -o jsonpath='{.items[0].status.nodeInfo.arc
   form:
     attr: paths="skills"
     only: true
     lead: ' '
 - paths: skills
-  block: 9
+  block: 8
   fingerprint: cb05cd729750778c
   lang: bash
   lines: 6f7a9bae c5fc14da
@@ -102,7 +101,7 @@ tags:
     only: true
     lead: ' '
 - paths: skills
-  block: 11
+  block: 10
   fingerprint: 59eb227965b39f2c
   lang: bash
   lines: abbd1bdc 3920e732 27e84ab6 8c8c4228 0cb91e89 221dc5be 36184fa5 4d716a65 b950b0a1 c43df290 5ca9e45b 2adcb215 08a26c37 26ffdce3 55368fe8 cb3f91d5 3920e732 2ea034d4 8c8c4228 0cb91e89 221dc5be 36184fa5 a58565b2 1402ac08 0cb91e89 1a2f1157 46506ca5 abc56510
@@ -112,7 +111,7 @@ tags:
     only: true
     lead: ' '
 - paths: skills
-  block: 12
+  block: 11
   fingerprint: d08052021670dff7
   lang: bash
   lines: a12dbc8a 5e390f20
@@ -122,7 +121,7 @@ tags:
     only: true
     lead: ' '
 - paths: skills
-  block: 13
+  block: 12
   fingerprint: 3cf9210c97b75c09
   lang: bash
   lines: fd57df19 4d0e5721
@@ -132,7 +131,7 @@ tags:
     only: true
     lead: ' '
 - paths: skills
-  block: 14
+  block: 13
   fingerprint: 272db3536640a0ed
   lang: bash
   lines: 400ddaae a0363926
@@ -142,7 +141,7 @@ tags:
     only: true
     lead: ' '
 - paths: skills
-  block: 16
+  block: 15
   fingerprint: b38fad7b5c703784
   lang: bash
   lines: b38fad7b
@@ -152,17 +151,17 @@ tags:
     only: true
     lead: ' '
 - paths: skills
-  block: 17
-  fingerprint: 1e77b54f922e26cf
+  block: 16
+  fingerprint: ed6d5aa884daec5c
   lang: bash
-  lines: 4608b658 f9d57a0b
-  preview: docker buildx build --push --platform linux/amd64 -t "$SKILL_REPO:1.1.0" .
+  lines: d8f0e942 f9d57a0b
+  preview: 'docker buildx build --push --platform "linux/$NODE_ARCH" -t "$SKILL_REPO:1.1.0" '
   form:
     attr: paths="skills"
     only: true
     lead: ' '
 - paths: skills
-  block: 18
+  block: 17
   fingerprint: 2d9f957e08bfd46d
   lang: bash
   lines: ecc78bda 012e9117 554ba08b bca8f739 c59bb4f5 021fb596 259b5243 ec62e179 d10b36aa abc56510
@@ -172,7 +171,7 @@ tags:
     only: true
     lead: ' '
 - paths: skills
-  block: 20
+  block: 19
   fingerprint: 31f1900a2adcfb87
   lang: bash
   lines: abbd1bdc 3920e732 27e84ab6 8c8c4228 0cb91e89 221dc5be 36184fa5 4d716a65 b950b0a1 c43df290 5ca9e45b e8f47598 6ac1075c e30bebea 2adcb215 0639d2a3 abc56510
@@ -182,7 +181,7 @@ tags:
     only: true
     lead: ' '
 - paths: skills
-  block: 21
+  block: 20
   fingerprint: 07852a7101faa349
   lang: bash
   lines: cfc01c04 9eb599af
@@ -192,7 +191,7 @@ tags:
     only: true
     lead: ' '
 - paths: skills
-  block: 22
+  block: 21
   fingerprint: 3a4d33847f6d9580
   lang: bash
   lines: a12dbc8a 1ce49de1
@@ -202,7 +201,7 @@ tags:
     only: true
     lead: ' '
 - paths: skills
-  block: 26
+  block: 25
   fingerprint: 17d8ed550ba33c45
   lang: bash
   lines: 1b645bdf cccb9b20
@@ -212,7 +211,7 @@ tags:
     only: true
     lead: ' '
 - paths: skills
-  block: 27
+  block: 26
   fingerprint: 04fbe201df89c0d3
   lang: bash
   lines: 254d5117 577e31e3
@@ -222,7 +221,7 @@ tags:
     only: true
     lead: ' '
 - paths: skills
-  block: 28
+  block: 27
   fingerprint: 5b672e2f8e04a5d3
   lang: bash
   lines: ecc78bda 4d56889c
@@ -233,7 +232,7 @@ tags:
     lead: ' '
 hidden:
 - after:
-    block: 1
+    block: 0
     fingerprint: 66dcf892ae8edfa1
     lang: bash
     lines: 66dcf892
@@ -267,7 +266,7 @@ hidden:
        docker buildx version
        {{< /doc-test >}}
 - after:
-    block: 5
+    block: 4
     fingerprint: 2721bffa3c129752
     lang: bash
     lines: a39ec5c9 90a7cb18
@@ -281,7 +280,7 @@ hidden:
        [ "$out" = "$expected" ] || { echo "group.sh output differs from the page's example output"; exit 1; }
        {{< /doc-test >}}
 - after:
-    block: 9
+    block: 8
     fingerprint: cb05cd729750778c
     lang: bash
     lines: 6f7a9bae c5fc14da
@@ -292,7 +291,7 @@ hidden:
        [[ "$SKILL_OCI" =~ ^"$SKILL_REPO"@sha256:[0-9a-f]{64}$ ]] || { echo "unexpected reference: $SKILL_OCI"; exit 1; }
        {{< /doc-test >}}
 - after:
-    block: 11
+    block: 10
     fingerprint: 59eb227965b39f2c
     lang: bash
     lines: abbd1bdc 3920e732 27e84ab6 8c8c4228 0cb91e89 221dc5be 36184fa5 4d716a65 b950b0a1 c43df290 5ca9e45b 2adcb215 08a26c37 26ffdce3 55368fe8 cb3f91d5 3920e732 2ea034d4 8c8c4228 0cb91e89 221dc5be 36184fa5 a58565b2 1402ac08 0cb91e89 1a2f1157 46506ca5 abc56510
@@ -303,7 +302,7 @@ hidden:
        kubectl wait agent/release-writer -n kagent --for=condition=Ready --timeout=900s
        {{< /doc-test >}}
 - after:
-    block: 12
+    block: 11
     fingerprint: d08052021670dff7
     lang: bash
     lines: a12dbc8a 5e390f20
@@ -318,7 +317,7 @@ hidden:
        export DOCTEST_SKILL_REVISION="$desired"
        {{< /doc-test >}}
 - after:
-    block: 13
+    block: 12
     fingerprint: 3cf9210c97b75c09
     lang: bash
     lines: fd57df19 4d0e5721
@@ -329,7 +328,7 @@ hidden:
        [[ "$SESSION_ID" =~ ^[0-9a-f-]{36}$ ]] || { echo "unexpected session id: $SESSION_ID"; exit 1; }
        {{< /doc-test >}}
 - after:
-    block: 14
+    block: 13
     fingerprint: 272db3536640a0ed
     lang: bash
     lines: 400ddaae a0363926
@@ -344,7 +343,7 @@ hidden:
        grep -q -- '- correct revision digest' <<<"$reply"
        {{< /doc-test >}}
 - after:
-    block: 16
+    block: 15
     fingerprint: b38fad7b5c703784
     lang: bash
     lines: b38fad7b
@@ -357,10 +356,10 @@ hidden:
        grep -q 'release-notes' <<<"$reply"
        {{< /doc-test >}}
 - after:
-    block: 19
-    fingerprint: 3299c421ee551bd6
+    block: 18
+    fingerprint: fbd2b68a947d883a
     lang: bash
-    lines: ea7082cd 5ccefea6 e5dcaa63 1d62d275
+    lines: ea7082cd 5ccefea6 f7b2ee7f 1d62d275
     preview: export PLUGIN_REPO=ghcr.io/<your-org>/release-tools
   blank_before: []
   content: |2-
@@ -374,7 +373,7 @@ hidden:
        [[ "$PLUGIN_OCI" =~ @sha256:[0-9a-f]{64}$ ]] || { echo "unexpected reference: $PLUGIN_OCI"; exit 1; }
        {{< /doc-test >}}
 - after:
-    block: 20
+    block: 19
     fingerprint: 31f1900a2adcfb87
     lang: bash
     lines: abbd1bdc 3920e732 27e84ab6 8c8c4228 0cb91e89 221dc5be 36184fa5 4d716a65 b950b0a1 c43df290 5ca9e45b e8f47598 6ac1075c e30bebea 2adcb215 0639d2a3 abc56510
@@ -391,7 +390,7 @@ hidden:
        kubectl wait agent/release-writer -n kagent --for=condition=Ready --timeout=900s
        {{< /doc-test >}}
 - after:
-    block: 21
+    block: 20
     fingerprint: 07852a7101faa349
     lang: bash
     lines: cfc01c04 9eb599af
@@ -404,7 +403,7 @@ hidden:
        grep -q 'release-notes' <<<"$reply"
        {{< /doc-test >}}
 - after:
-    block: 22
+    block: 21
     fingerprint: 3a4d33847f6d9580
     lang: bash
     lines: a12dbc8a 1ce49de1

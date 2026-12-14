@@ -1,0 +1,29 @@
+format: 1
+source: assets/kagent-docs/snippets/first-agent/yaml-session.md
+blocks:
+- 9526ff187ce93051 bash
+- 267e9b6963ce5911 console
+tags:
+- paths: your-first-agent
+  block: 0
+  fingerprint: 9526ff187ce93051
+  lang: bash
+  lines: 03c91671 4d0e5721
+  preview: export SESSION_ID=$(kagent agent session create --agent my-first-agent -o json |
+  form:
+    attr: paths="your-first-agent"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 0
+    fingerprint: 9526ff187ce93051
+    lang: bash
+    lines: 03c91671 4d0e5721
+    preview: export SESSION_ID=$(kagent agent session create --agent my-first-agent -o json |
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="your-first-agent" >}}
+       # The Session ID is a UUID.
+       [[ "$SESSION_ID" =~ ^[0-9a-f-]{36}$ ]] || { echo "unexpected session id: $SESSION_ID"; exit 1; }
+       {{< /doc-test >}}

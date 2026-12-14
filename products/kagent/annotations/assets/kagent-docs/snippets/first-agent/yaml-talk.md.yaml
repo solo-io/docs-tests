@@ -1,0 +1,43 @@
+format: 1
+source: assets/kagent-docs/snippets/first-agent/yaml-talk.md
+blocks:
+- 2ff65f6a2637b659 bash
+- a54fe368ce973a03 console
+- f8cf3534ff7e0785 bash
+- 40bbe02d051dcb31 console
+tags:
+- paths: your-first-agent
+  block: 0
+  fingerprint: 2ff65f6a2637b659
+  lang: bash
+  lines: 2ff65f6a
+  preview: kagent agent invoke --session $SESSION_ID --task "What is 2+2?"
+  form:
+    attr: paths="your-first-agent"
+    only: true
+    lead: ' '
+- paths: your-first-agent
+  block: 2
+  fingerprint: f8cf3534ff7e0785
+  lang: bash
+  lines: f8cf3534
+  preview: kagent agent invoke --session $SESSION_ID --task "What did I just ask you?"
+  form:
+    attr: paths="your-first-agent"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 0
+    fingerprint: 2ff65f6a2637b659
+    lang: bash
+    lines: 2ff65f6a
+    preview: kagent agent invoke --session $SESSION_ID --task "What is 2+2?"
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="your-first-agent" >}}
+       # The wording of a reply varies, so check only that it contains 4.
+       reply=$(kagent agent invoke --session $SESSION_ID --task "What is 2+2? Answer with the number only.")
+       echo "$reply"
+       grep -q 4 <<<"$reply"
+       {{< /doc-test >}}

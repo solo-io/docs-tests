@@ -38,25 +38,25 @@ prerequisites:
   # Agent Substrate needs Kubernetes 1.37, so the clusters come from kind
   # v0.33.0, whose default node image is 1.37.
   install:
-    page: setup/installation.md
+    page: quickstart.md
     path: install
   # The Harness, AgentTemplate, and Agent from Your first agent
   # (my-first-harness, my-first-template, my-first-agent in kagent), waited
   # for Ready, without that page's Session steps or its cleanup. Needs install.
   first-agent:
-    page: get-started/your-first-agent.md
+    page: tutorials/build-and-configure/your-first-agent.md
     path: first-agent
   # Jaeger, Prometheus, and the OTel collector from the lightweight stack page,
   # kagent and Agent Substrate telemetry export, and the controller metrics
   # role binding, with a wait after each. Needs install and first-agent,
   # because it waits on my-first-agent's new revision.
   otel-light:
-    page: observability/lightweight-otel-stack.md
+    page: operations/observability/lightweight-otel-stack.md
     path: otel-light
   # The guest-image Helm upgrade and the `python` SandboxTemplate from the
   # Sandbox templates page, waited for Ready. Needs install.
   sandbox-template:
-    page: sandboxes/templates.md
+    page: features/sandboxes/templates.md
     path: sandbox-template
 scenarios:
   a2a-agents:
@@ -66,7 +66,7 @@ scenarios:
     needs:
     - install
     - first-agent
-    page: examples/a2a-agents.md
+    page: tutorials/connect-agents/a2a-agents.md
     path: a2a-agents
   a2a-byo:
     type:
@@ -75,7 +75,7 @@ scenarios:
     needs:
     - install
     - first-agent
-    page: examples/a2a-byo.md
+    page: tutorials/connect-agents/a2a-byo.md
     path: a2a-byo
   about-model-providers:
     type:
@@ -92,7 +92,7 @@ scenarios:
     needs:
     - install
     - first-agent
-    page: skills-and-mcp/about-tools.md
+    page: features/skills-and-mcp/about-tools.md
     path: about-tools
   agent-delegation:
     type:
@@ -101,7 +101,7 @@ scenarios:
     needs:
     - install
     - first-agent
-    page: examples/agent-delegation.md
+    page: tutorials/connect-agents/agent-delegation.md
     path: agent-delegation
   agent-harness:
     type:
@@ -110,7 +110,7 @@ scenarios:
     needs:
     - install
     - first-agent
-    page: agents/agent-harness.md
+    page: features/agents/agent-harness.md
     path: agent-harness
   agent-memory:
     type:
@@ -119,7 +119,7 @@ scenarios:
     needs:
     - install
     - first-agent
-    page: agents/agent-memory.md
+    page: features/agents/agent-memory.md
     path: agent-memory
   agent-sandbox-tools:
     type:
@@ -128,7 +128,7 @@ scenarios:
     needs:
     - install
     - sandbox-template
-    page: sandboxes/agent-sandbox-tools.md
+    page: features/sandboxes/agent-sandbox-tools.md
     path: agent-sandbox-tools
   agent-substrate:
     type:
@@ -137,7 +137,7 @@ scenarios:
     needs:
     - install
     - first-agent
-    page: examples/agent-substrate.md
+    page: tutorials/run-agents-safely/agent-substrate.md
     path: agent-substrate
   agentgateway:
     type:
@@ -146,7 +146,7 @@ scenarios:
     needs:
     - install
     - first-agent
-    page: examples/agentgateway.md
+    page: tutorials/run-agents-safely/agentgateway.md
     path: agentgateway
     check_output: true
   agents-via-mcp:
@@ -156,7 +156,7 @@ scenarios:
     needs:
     - install
     - first-agent
-    page: examples/agents-via-mcp.md
+    page: features/mcp-server/agents.md
     path: agents-via-mcp
   amazon-bedrock-schema:
     type: schema
@@ -176,7 +176,7 @@ scenarios:
     - install
     - first-agent
     - otel-light
-    page: observability/audit-prompts.md
+    page: operations/observability/audit-prompts.md
     path: audit-prompts
   azure-ai-foundry-schema:
     type: schema
@@ -194,7 +194,7 @@ scenarios:
     - functional
     needs:
     - install
-    page: agents/bring-your-own-agent.md
+    page: features/agents/bring-your-own-agent.md
     path: bring-your-own-agent
   byo-agentgateway:
     type:
@@ -216,7 +216,7 @@ scenarios:
     path: byo-openai
   claude-managed-agents-schema:
     type: schema
-    page: sandboxes/claude-managed-agents.md
+    page: features/sandboxes/claude-managed-agents.md
     path: all
     scaffolded: "2026-12-02"
   cli:
@@ -226,7 +226,7 @@ scenarios:
     needs:
     - install
     - sandbox-template
-    page: sandboxes/cli.md
+    page: features/sandboxes/cli.md
     path: cli
   context-management:
     type:
@@ -234,7 +234,7 @@ scenarios:
     - functional
     needs:
     - install
-    page: agents/context-management.md
+    page: features/agents/context-management.md
     path: context-management
   core-concepts:
     type:
@@ -252,7 +252,7 @@ scenarios:
     needs:
     - install
     - first-agent
-    page: operations/debug.md
+    page: operations/run-and-maintain/debug.md
     path: debug
   declarative-agents:
     type:
@@ -260,7 +260,7 @@ scenarios:
     - functional
     needs:
     - install
-    page: agents/declarative-agents.md
+    page: features/agents/declarative-agents.md
     path: declarative-agents
   documentation-agent:
     type:
@@ -269,7 +269,7 @@ scenarios:
     needs:
     - install
     - first-agent
-    page: examples/documentation-agent.md
+    page: tutorials/use-cases/documentation-agent.md
     path: documentation-agent
   egress-policies:
     type:
@@ -278,13 +278,13 @@ scenarios:
     needs:
     - install
     - first-agent
-    page: agents/egress-policies.md
+    page: features/policies.md
     path: egress-policies
   export-to-helm:
     type: functional
     needs:
     - install
-    page: operations/export-to-helm.md
+    page: operations/run-and-maintain/export-to-helm.md
     path: export-to-helm
   gemini-schema:
     type: schema
@@ -298,7 +298,7 @@ scenarios:
     needs:
     - install
     - first-agent
-    page: agents/human-in-the-loop.md
+    page: features/agents/human-in-the-loop.md
     path: human-in-the-loop
   identity:
     # No schema check: the page's YAML is Helm values and an actorJwt
@@ -307,7 +307,7 @@ scenarios:
     - functional
     needs:
     - install
-    page: about/substrate-runtime/identity.md
+    page: operations/runtime/identity.md
     path: identity
   installation-helm:
     # No needs: installs kagent from scratch with Helm, the page's second install
@@ -324,7 +324,7 @@ scenarios:
     - functional
     needs:
     - install
-    page: ui/launch-ui.md
+    page: features/ui/launch-ui.md
     path: launch-ui
   lightweight-otel-stack:
     type:
@@ -333,7 +333,7 @@ scenarios:
     needs:
     - install
     - first-agent
-    page: observability/lightweight-otel-stack.md
+    page: operations/observability/lightweight-otel-stack.md
     path: lightweight-otel-stack
   metrics:
     type:
@@ -343,7 +343,7 @@ scenarios:
     - install
     - first-agent
     - otel-light
-    page: observability/metrics.md
+    page: operations/observability/metrics.md
     path: metrics
   mistral-schema:
     type: schema
@@ -356,7 +356,7 @@ scenarios:
     - functional
     needs:
     - install
-    page: operations/multiple-namespaces.md
+    page: operations/run-and-maintain/multiple-namespaces.md
     path: multiple-namespaces
   networking-and-egress:
     type:
@@ -365,7 +365,7 @@ scenarios:
     needs:
     - install
     - first-agent
-    page: about/substrate-runtime/networking-and-egress.md
+    page: operations/runtime/networking-and-egress.md
     path: networking-and-egress
   ollama-schema:
     type: schema
@@ -388,7 +388,7 @@ scenarios:
     needs:
     - install
     - first-agent
-    page: operations/operational-considerations.md
+    page: operations/run-and-maintain/operational-considerations.md
     path: operational-considerations
   otel-stack:
     type:
@@ -397,7 +397,7 @@ scenarios:
     needs:
     - install
     - first-agent
-    page: observability/otel-stack.md
+    page: operations/observability/otel-stack.md
     path: otel-stack
   plugins:
     type:
@@ -405,14 +405,14 @@ scenarios:
     - functional
     needs:
     - install
-    page: skills-and-mcp/plugins.md
+    page: features/skills-and-mcp/plugins.md
     path: plugins
   reverse-proxy:
     type:
     - functional
     needs:
     - install
-    page: ui/reverse-proxy.md
+    page: features/ui/reverse-proxy.md
     path: reverse-proxy
   sandboxing:
     type:
@@ -420,7 +420,7 @@ scenarios:
     - functional
     needs:
     - install
-    page: about/substrate-runtime/sandboxing.md
+    page: operations/runtime/sandboxing.md
     path: sandboxing
   scheduled-runs:
     type:
@@ -429,7 +429,7 @@ scenarios:
     needs:
     - install
     - first-agent
-    page: agents/scheduled-runs.md
+    page: features/schedules.md
     path: scheduled-runs
   skills:
     type:
@@ -438,7 +438,7 @@ scenarios:
     needs:
     - install
     - first-agent
-    page: examples/skills.md
+    page: tutorials/add-tools-and-skills/skills.md
     path: skills
   skills-and-mcp-skills:
     type:
@@ -446,7 +446,7 @@ scenarios:
     - functional
     needs:
     - install
-    page: skills-and-mcp/skills.md
+    page: features/skills-and-mcp/skills.md
     path: skills
   structured-output:
     type:
@@ -455,7 +455,7 @@ scenarios:
     needs:
     - install
     - first-agent
-    page: agents/structured-output.md
+    page: features/agents/structured-output.md
     path: structured-output
   substrate-telemetry:
     type:
@@ -464,7 +464,7 @@ scenarios:
     needs:
     - install
     - first-agent
-    page: observability/substrate-telemetry.md
+    page: operations/observability/substrate-telemetry.md
     path: substrate-telemetry
   system-prompts:
     type:
@@ -473,7 +473,7 @@ scenarios:
     needs:
     - install
     - first-agent
-    page: agents/system-prompts.md
+    page: features/agents/system-prompts.md
     path: system-prompts
   templates:
     type:
@@ -481,7 +481,7 @@ scenarios:
     - functional
     needs:
     - install
-    page: sandboxes/templates.md
+    page: features/sandboxes/templates.md
     path: templates
   tracing:
     type:
@@ -491,7 +491,7 @@ scenarios:
     - install
     - first-agent
     - otel-light
-    page: observability/tracing.md
+    page: operations/observability/tracing.md
     path: tracing
   tune-agent-substrate:
     type:
@@ -499,20 +499,20 @@ scenarios:
     - functional
     needs:
     - install
-    page: operations/tune-agent-substrate.md
+    page: operations/run-and-maintain/tune-agent-substrate.md
     path: tune-agent-substrate
   uninstall:
     type: functional
     needs:
     - install
-    page: operations/uninstall.md
+    page: operations/run-and-maintain/uninstall.md
     path: uninstall
   upgrade:
     # No needs: install would put 1.0.1 in place, the version this page
     # upgrades TO. Hidden steps on the page install 1.0.0 and export it to
     # Helm first.
     type: functional
-    page: operations/upgrade.md
+    page: operations/run-and-maintain/upgrade.md
     path: upgrade
   xai-schema:
     type: schema
@@ -525,7 +525,7 @@ scenarios:
     - functional
     needs:
     - install
-    page: get-started/your-first-agent.md
+    page: tutorials/build-and-configure/your-first-agent.md
     path: your-first-agent
   your-first-mcp-tool:
     type:
@@ -534,43 +534,51 @@ scenarios:
     needs:
     - install
     - first-agent
-    page: get-started/your-first-mcp-tool.md
+    page: tutorials/add-tools-and-skills/your-first-mcp-tool.md
     path: your-first-mcp-tool
 skip:
 # Section and tree indexes: cards and links only.
 - page: _index.md
 - page: about/_index.md
-- page: about/architecture/_index.md
-- page: about/substrate-runtime/_index.md
-- page: agents/_index.md
-- page: examples/_index.md
-- page: get-started/_index.md
-- page: observability/_index.md
+- page: features/_index.md
+- page: features/agents/_index.md
+- page: features/sandboxes/_index.md
+- page: features/skills-and-mcp/_index.md
+- page: features/ui/_index.md
 - page: operations/_index.md
-- page: sandboxes/_index.md
+- page: operations/observability/_index.md
+- page: operations/run-and-maintain/_index.md
+- page: operations/runtime/_index.md
 - page: setup/_index.md
 - page: setup/model-providers/_index.md
-- page: skills-and-mcp/_index.md
-- page: ui/_index.md
+- page: tutorials/_index.md
+- page: tutorials/add-tools-and-skills/_index.md
+- page: tutorials/build-and-configure/_index.md
+- page: tutorials/connect-agents/_index.md
+- page: tutorials/run-agents-safely/_index.md
+- page: tutorials/use-cases/_index.md
 # Generated or reference pages (CLI, API, Helm, release notes, glossary,
 # FAQ). New CLI pages appear here without a manifest edit.
 - dir: reference/
+- dir: release-notes/
 # Concept pages and "not supported" pages: no commands, nothing to apply.
-# agents/share-a-session.md shows one Helm value; a Helm chart check could
-# cover it later.
-- page: about/architecture/agent-substrate.md
-- page: about/architecture/kagent.md
-- page: about/substrate-runtime/suspend-and-resume.md
+# features/agents/share-a-session.md shows one Helm value; a Helm chart check
+# could cover it later.
+- page: about/agent-substrate-architecture.md
+- page: about/kagent-architecture.md
 - page: about/what-is-kagent.md
-- page: agents/share-a-session.md
+- page: features/agents/about.md
+- page: features/agents/share-a-session.md
+- page: operations/runtime/suspend-and-resume.md
 - page: not-in-version.md
 # Needs an external PostgreSQL with pgvector and verify-full TLS, a 0.10.x
 # install to export from, and hand-written AgentTemplates (placeholders).
-- page: operations/upgrade-from-0x.md
+- page: operations/run-and-maintain/upgrade-from-0x.md
 # Every command reaches the controller on localhost through a port-forward
 # (grpcurl, MCP clients), which the runner does not run.
-- page: sandboxes/grpc.md
-- page: sandboxes/mcp-clients.md
-- page: sandboxes/about.md
+- page: features/mcp-server/_index.md
+- page: features/mcp-server/sandboxes.md
+- page: features/sandboxes/grpc.md
+- page: features/sandboxes/about.md
 - page: setup/model-providers/google-vertexai.md
 - page: setup/model-providers/sap-ai-core.md
