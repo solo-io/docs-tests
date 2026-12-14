@@ -290,9 +290,15 @@ scenarios:
     page: documentation/traffic-management/transformations/access-logs.md
     path: access-logs-filter
   active-health-checks-schema:
-    type: schema
+    needs:
+    - install-standard
+    - gateway
+    - httpbin
+    type:
+    - schema
+    - functional
     page: documentation/resiliency/active-health-checks.md
-    path: all
+    path: active-health-checks
     scaffolded: "2026-11-04"
   add-request-header:
     needs:

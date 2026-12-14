@@ -1,0 +1,161 @@
+format: 1
+source: assets/agw-docs/pages/security/backend-authn-te-keycloak-standalone.md
+blocks:
+- 481897e57a16a62a sh
+- 0934fdaf1edcd7e6 sh
+- e7c1e73eb311b415 sh
+- 6d56d3bb0bbdd97d sh
+- f6931a7b2e59dbc5 sh
+- 6a6c755b714051e8 sh
+- 702eb1a373d421ed json
+- f1dfdfb1e84466a2 sh
+- fce4ea50a685ac69 sh
+- 35245ca59a44772b sh
+hidden:
+- after:
+    section: (top of page)
+    line: a8cbfe8b790298cf
+    occurrence: 0
+    words: ab27b729 b9776d7d 04f8996d 043a7187 d63f4a0c a0561fd6 3c469e9d 8e7fc023 ca978112 948fe603 c626da0c 663ea1bf b9776d7d 4ea5ee68 10c22bcf ca978112 11507a0e a0561fd6 3c469e9d b1d6b91b d63f4a0c a1d98908 8e7fc023 b9776d7d 10e08a41 a768e100 ca978112 3c469e9d 8e7fc023 fa51fd49 c91a3cc7 10c22bcf ea103d6c 5b397565 adf0e099
+    block_before: null
+  content: |-
+    {{< doc-test paths="te-keycloak" >}}
+    # WHAT THIS TEST VALIDATES:
+    #   * A local Keycloak realm can be configured for standard token exchange with
+    #     the gateway client, backend audience, optional backend.read scope, and a
+    #     test user whose access token names the gateway as an audience.
+    #   * The page's route configuration loads and agentgateway exchanges the
+    #     incoming Keycloak access token before forwarding to a local httpbin
+    #     backend.
+    #   * The backend receives a different access token whose claims include the
+    #     backend audience, agentgateway authorized party, and backend.read scope.
+    #   * A request without an incoming bearer token is rejected before the backend.
+    # WHAT THIS TEST DOES NOT VALIDATE (and why):
+    #   * The kcadm distribution download - the test uses kcadm from the local
+    #     Keycloak container so the admin login is noninteractive.
+    #   * A production Keycloak server or HTTPS issuer - the page's local
+    #     development-mode Keycloak setup is what runs in CI.
+    {{< reuse "agw-docs/snippets/install-agentgateway-binary.md" >}}
+    AGW_PID=""
+    stop_agw() {
+      [ -n "${AGW_PID:-}" ] || return 0
+      kill "$AGW_PID" 2>/dev/null || true
+      wait "$AGW_PID" 2>/dev/null || true
+      AGW_PID=""
+    }
+    cleanup() {
+      stop_agw
+      docker rm -f keycloak httpbin >/dev/null 2>&1 || true
+    }
+    trap cleanup EXIT
+    cleanup
+
+    docker run -d --name keycloak -p 7080:8080 \
+      -e KC_BOOTSTRAP_ADMIN_USERNAME=admin \
+      -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \
+      quay.io/keycloak/keycloak:{{< reuse "agw-docs/versions/keycloak.md" >}} start-dev
+    for _ in $(seq 1 90); do
+      curl -sf http://localhost:7080/realms/master/.well-known/openid-configuration >/dev/null && break
+      sleep 2
+    done
+    curl -sf http://localhost:7080/realms/master/.well-known/openid-configuration >/dev/null \
+      || { echo "FAIL: Keycloak did not start"; docker logs keycloak 2>&1 | tail -80; exit 1; }
+
+    kcadm() { docker exec keycloak /opt/keycloak/bin/kcadm.sh "$@"; }
+    kcadm config credentials --server http://localhost:8080 --realm master --user admin --password admin
+    REALM=agentgateway
+    kcadm create realms -s realm=$REALM -s enabled=true
+    kcadm create clients -r $REALM -s clientId=agent -s secret=agent-secret \
+      -s publicClient=false -s standardFlowEnabled=false -s directAccessGrantsEnabled=true
+    kcadm create clients -r $REALM -s clientId=backend -s publicClient=false -s standardFlowEnabled=false
+    kcadm create users -r $REALM -s username=testuser -s enabled=true \
+      -s email=testuser@example.com -s emailVerified=true -s firstName=Test -s lastName=User
+    kcadm set-password -r $REALM --username testuser --new-password testpass
+    kcadm create clients -r $REALM -s clientId=agentgateway \
+      -s publicClient=false -s standardFlowEnabled=false \
+      -s 'attributes."standard.token.exchange.enabled"=true'
+    GW_CLIENT_ID=$(kcadm get clients -r $REALM -q clientId=agentgateway --fields id --format csv --noquotes)
+    GW_CLIENT_VALUE=$(kcadm get clients/$GW_CLIENT_ID/client-secret -r $REALM --fields value --format csv --noquotes)
+    SCOPE_ID=$(kcadm create client-scopes -r $REALM -s name=agentgateway-audience \
+      -s protocol=openid-connect -s 'attributes."include.in.token.scope"=false' -i)
+    kcadm create client-scopes/$SCOPE_ID/protocol-mappers/models -r $REALM \
+      -s name=agentgateway-audience -s protocol=openid-connect -s protocolMapper=oidc-audience-mapper \
+      -s 'config."included.client.audience"=agentgateway' -s 'config."access.token.claim"=true'
+    AGENT_ID=$(kcadm get clients -r $REALM -q clientId=agent --fields id --format csv --noquotes)
+    kcadm update clients/$AGENT_ID/default-client-scopes/$SCOPE_ID -r $REALM
+    SCOPE_ID=$(kcadm create client-scopes -r $REALM -s name=backend-audience \
+      -s protocol=openid-connect -s 'attributes."include.in.token.scope"=false' -i)
+    kcadm create client-scopes/$SCOPE_ID/protocol-mappers/models -r $REALM \
+      -s name=backend-audience -s protocol=openid-connect -s protocolMapper=oidc-audience-mapper \
+      -s 'config."included.client.audience"=backend' -s 'config."access.token.claim"=true'
+    kcadm update clients/$GW_CLIENT_ID/default-client-scopes/$SCOPE_ID -r $REALM
+    SCOPE_ID=$(kcadm create client-scopes -r $REALM -s name=backend.read -s protocol=openid-connect -i)
+    kcadm update clients/$GW_CLIENT_ID/optional-client-scopes/$SCOPE_ID -r $REALM
+
+    INBOUND_JWT=$(curl -s http://localhost:7080/realms/$REALM/protocol/openid-connect/token \
+      -u agent:agent-secret -d grant_type=password \
+      -d username=testuser -d password=testpass | jq -r .access_token)
+    [ -n "$INBOUND_JWT" ] && [ "$INBOUND_JWT" != "null" ] || { echo "FAIL: no incoming token minted"; exit 1; }
+    curl -s http://localhost:7080/realms/$REALM/protocol/openid-connect/token \
+      -u agentgateway:$GW_CLIENT_VALUE \
+      -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
+      -d subject_token_type=urn:ietf:params:oauth:token-type:access_token \
+      -d subject_token=$INBOUND_JWT \
+      -d audience=backend -d scope=backend.read \
+      | jq -r .access_token | cut -d. -f2 \
+      | jq -R 'gsub("-";"+") | gsub("_";"/") | . + ("=" * ((4 - (length % 4)) % 4)) | @base64d | fromjson' > direct-exchange-claims.json
+    jq -e '(.aud | if type == "array" then index("backend") != null else . == "backend" end) and .azp == "agentgateway" and (.scope | contains("backend.read"))' direct-exchange-claims.json >/dev/null \
+      || { echo "FAIL: direct Keycloak exchange claims were unexpected"; cat direct-exchange-claims.json; exit 1; }
+
+    docker run -d --name httpbin -p 8000:8080 mccutchen/go-httpbin
+    for _ in $(seq 1 30); do
+      curl -sf http://localhost:8000/headers >/dev/null && break
+      sleep 1
+    done
+    curl -sf http://localhost:8000/headers >/dev/null \
+      || { echo "FAIL: httpbin did not start"; docker logs httpbin 2>&1 | tail -50; exit 1; }
+
+    cat > config.yaml <<EOF
+    # yaml-language-server: \$schema=https://agentgateway.dev/schema/config
+    gateways:
+      default:
+        port: 3000
+    routes:
+    - name: keycloak-backend
+      backends:
+      - host: localhost:8000
+        policies:
+          backendAuth:
+            oauthTokenExchange:
+              host: localhost:7080
+              path: /realms/$REALM/protocol/openid-connect/token
+              audiences:
+              - backend
+              scopes:
+              - backend.read
+              clientAuth:
+                method: clientSecretBasic
+                clientId: agentgateway
+                clientSecret: $GW_CLIENT_VALUE
+    EOF
+    agentgateway -f config.yaml --validate-only
+    agentgateway -f config.yaml > /tmp/doc-test-agw-te-keycloak.log 2>&1 &
+    AGW_PID=$!
+    for _ in $(seq 1 30); do
+      curl -s -o /dev/null -m 2 http://localhost:3000/headers && break
+      kill -0 "$AGW_PID" 2>/dev/null || break
+      sleep 1
+    done
+    kill -0 "$AGW_PID" 2>/dev/null || { echo "FAIL: agentgateway exited"; cat /tmp/doc-test-agw-te-keycloak.log; exit 1; }
+
+    curl -s http://localhost:3000/headers \
+      -H "authorization: Bearer $INBOUND_JWT" \
+      | jq -r '.headers.Authorization[0] | sub("^Bearer ";"")' \
+      | cut -d. -f2 \
+      | jq -R 'gsub("-";"+") | gsub("_";"/") | . + ("=" * ((4 - (length % 4)) % 4)) | @base64d | fromjson' > gateway-exchange-claims.json
+    jq -e '(.aud | if type == "array" then index("backend") != null else . == "backend" end) and .azp == "agentgateway" and (.scope | contains("backend.read"))' gateway-exchange-claims.json >/dev/null \
+      || { echo "FAIL: gateway exchange claims were unexpected"; cat gateway-exchange-claims.json; exit 1; }
+
+    OUT=$(curl -s -w " %{http_code}" http://localhost:3000/headers)
+    [ "$OUT" = "invalid request 400" ] || { echo "FAIL: expected missing token to return 'invalid request 400', got '$OUT'"; exit 1; }
+    {{< /doc-test >}}

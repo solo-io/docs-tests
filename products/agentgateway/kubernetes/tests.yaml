@@ -364,6 +364,7 @@ scenarios:
     source: agw-docs/pages/agentgateway/llm/providers/coreweave.md
     path: all
     scaffolded: "2026-11-30"
+    functional: "Declined because the workflow requires a real CoreWeave API key and hosted CoreWeave Serverless Inference, and the LoRA steps require uploaded artifacts; the kind-cluster prerequisites cannot provide those external credentials or services."
   cost-attribution-schema:
     type: schema
     source: agw-docs/pages/agentgateway/llm/cost-controls/attribution.md
@@ -558,6 +559,7 @@ scenarios:
     page: documentation/security/rate-limit/global.md
     path: all
     scaffolded: "2026-11-13"
+    functional: "Declined because the limitOverride example depends on matching external rate limit service configuration that the page does not create."
   grpc:
     type:
     - schema
@@ -989,6 +991,7 @@ scenarios:
     page: documentation/security/rate-limit/local.md
     path: all
     scaffolded: "2026-11-13"
+    functional: "Declined because the existing local rate-limit functional scenario covers the executable guide, and this page-specific example does not add a separate deterministic assertion."
   locality-aware-routing:
     type:
     - schema
@@ -1201,9 +1204,15 @@ scenarios:
     source: agw-docs/pages/traffic-management/transformations/path-method.md
     path: path-method
   path-normalization-schema:
-    type: schema
+    needs:
+    - install-standard
+    - gateway
+    - httpbin
+    type:
+    - schema
+    - functional
     source: agw-docs/pages/security/path-normalization.md
-    path: all
+    path: path-normalization
     scaffolded: "2026-11-17"
   path-redirect-full:
     type:
