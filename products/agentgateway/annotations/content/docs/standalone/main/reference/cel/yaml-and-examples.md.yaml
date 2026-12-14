@@ -42,8 +42,10 @@ hidden:
 
     # Run agentgateway in the background. Never call start_gateway inside $( ): the PID
     # would be set in a subshell and the gateway would never be stopped.
+    # The admin interface serves the UI only when ADMIN_UI_ENABLED is set (wait_http below
+    # polls /ui/).
     start_gateway() {
-      agentgateway -f "$1" > "/tmp/doc-test-agw-$(basename "$1").log" 2>&1 &
+      ADMIN_UI_ENABLED=true agentgateway -f "$1" > "/tmp/doc-test-agw-$(basename "$1").log" 2>&1 &
       AGW_PID=$!
     }
     stop_gateway() {

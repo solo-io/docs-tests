@@ -39,8 +39,13 @@ hidden:
     config:
       adminAddr: localhost:15000
     EOF
-    agentgateway -f /tmp/agw-ui-default.yaml &
+    # Since agentgateway/agentgateway#4771, the admin interface serves the UI only when
+    # ADMIN_UI_ENABLED is set, as the page says. Older versions ignore the variable.
+    # Log to a file and stop the gateway on exit, so a failed check does not leave a
+    # background process holding the step open until the job times out.
+    ADMIN_UI_ENABLED=true agentgateway -f /tmp/agw-ui-default.yaml > /tmp/agw-ui-default.log 2>&1 &
     AGW_DEFAULT_PID=$!
+    trap 'kill $AGW_DEFAULT_PID 2>/dev/null || true' EXIT
     sleep 3
     YAMLTest -f - <<'EOF'
     - name: UI returns HTTP 200 on the admin address
