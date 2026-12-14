@@ -663,7 +663,7 @@ hidden:
     me_check() {  # $1 label, $2 jq filter, then curl args
       local label=$1 filter=$2 body; shift 2
       for i in $(seq 1 30); do
-        body=$(curl -sS "${gw[@]}" "$@" "$portal/v1/me")
+        body=$(curl -sS "${gw[@]}" "$@" "$portal/v1/me") || true
         echo "$body" | jq -e "$filter" >/dev/null 2>&1 && { echo "$label: $body"; return 0; }
         sleep 2
       done
@@ -766,10 +766,12 @@ hidden:
     kc=(--resolve "${KEYCLOAK_HOST}:443:${GATEWAY_ADDRESS}")
     pt=(--resolve "${PORTAL_HOST}:443:${GATEWAY_ADDRESS}")
     # Step 8 with curl --resolve, because portal.example.com and keycloak.example.com have no DNS records.
+    # `|| true`: under `set -euo pipefail`, a failed curl right after the HTTPS
+    # listener is added would end the script instead of retrying.
     ok=
     for i in $(seq 1 60); do
-      status=$(curl -skI "${pt[@]}" "$PORTAL_URL" | head -1 | tr -d '\r')
-      issuer=$(curl -sk "${kc[@]}" "$KEYCLOAK_BROWSER_URL/realms/portal/.well-known/openid-configuration" | jq -r .issuer 2>/dev/null)
+      status=$(curl -skI "${pt[@]}" "$PORTAL_URL" | head -1 | tr -d '\r') || true
+      issuer=$(curl -sk "${kc[@]}" "$KEYCLOAK_BROWSER_URL/realms/portal/.well-known/openid-configuration" | jq -r .issuer 2>/dev/null) || true
       case "$status" in HTTP/*" 200"*) [ "$issuer" = "${KEYCLOAK_BROWSER_URL}/realms/portal" ] && { ok=1; break; } ;; esac
       sleep 5
     done
@@ -897,7 +899,7 @@ hidden:
     me_https() {  # $1 label, $2 token, $3 jq filter
       local body
       for i in $(seq 1 30); do
-        body=$(curl -sSk "${pt[@]}" -H "Authorization: Bearer $2" "$PORTAL_URL/v1/me")
+        body=$(curl -sSk "${pt[@]}" -H "Authorization: Bearer $2" "$PORTAL_URL/v1/me") || true
         echo "$body" | jq -e "$3" >/dev/null 2>&1 && { echo "$1: $body"; return 0; }
         sleep 2
       done

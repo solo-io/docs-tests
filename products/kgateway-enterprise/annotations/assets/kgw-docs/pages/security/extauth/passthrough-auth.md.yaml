@@ -1,7 +1,7 @@
 format: 1
 source: assets/kgw-docs/pages/security/extauth/passthrough-auth.md
 blocks:
-- ae662f549cbac634 mermaid
+- 7c4c9a70d07da573 mermaid
 - d5dbbdefd61bb918 yaml
 - 813b124a05ce3650 yaml
 - 5a3d24de43b37282 sh
@@ -20,55 +20,65 @@ blocks:
 - 1cb57b4c71e41240 yaml
 - 7d685fa9420ced39 yaml
 - 9edf3b862b56a445 yaml
+- fa07fefa769706ca sh
+- 4dc9f1dcf0586877 yaml
+- 06a08b7252082566 sh
+- e505c7aa033b5beb console
+- 672121f1da753d30 yaml
+- 6b7d0af73380efb6 yaml
+- e9e0414959659e55 sh
+- 5f1248f794da8ea0 sh
+- 8eb860bdc01df36c txt
+- 326da2dc16e5454d sh
 tags:
-- paths: extauth-passthrough-grpc,extauth-passthrough-grpc-options
+- paths: extauth-passthrough-grpc,extauth-passthrough-grpc-options,extauth-passthrough-grpc-lb
   block: 1
   fingerprint: d5dbbdefd61bb918
   lang: yaml
   lines: abbd1bdc 58584366 ab78925c 8c8c4228 852ae295 0bebd850 fa1e8330 23cc601c 36184fa5 97bcd5e0 8432e015 839a5cac 23cc601c a58565b2 8c8c4228 fa1e8330 23cc601c 73ca09d5 36184fa5 04968f51 3dc38930 1e18a9cf 0ff65a1a 088263b2 abc56510
   preview: kubectl apply -f - <<EOF
   form:
-    attr: paths="extauth-passthrough-grpc,extauth-passthrough-grpc-options"
+    attr: paths="extauth-passthrough-grpc,extauth-passthrough-grpc-options,extauth-passthrough-grpc-lb"
     only: true
     lead: ' '
-- paths: extauth-passthrough-grpc,extauth-passthrough-grpc-options
+- paths: extauth-passthrough-grpc,extauth-passthrough-grpc-options,extauth-passthrough-grpc-lb
   block: 2
   fingerprint: 813b124a05ce3650
   lang: yaml
   lines: abbd1bdc f1540154 0d6480f0 8c8c4228 852ae295 0bebd850 fa1e8330 23cc601c 36184fa5 0ff65a1a d8212fc2 7811827d 9693ecf1 7d42f305 8432e015 23cc601c abc56510
   preview: kubectl apply -f - <<EOF
   form:
-    attr: paths="extauth-passthrough-grpc,extauth-passthrough-grpc-options"
+    attr: paths="extauth-passthrough-grpc,extauth-passthrough-grpc-options,extauth-passthrough-grpc-lb"
     only: true
     lead: ' '
-- paths: extauth-passthrough-grpc,extauth-passthrough-grpc-options
+- paths: extauth-passthrough-grpc,extauth-passthrough-grpc-options,extauth-passthrough-grpc-lb
   block: 3
   fingerprint: 5a3d24de43b37282
   lang: sh
   lines: 5a3d24de
   preview: kubectl get pods -n {{< reuse "kgw-docs/snippets/namespace.md" >}} -l app=ext-au
   form:
-    attr: paths="extauth-passthrough-grpc,extauth-passthrough-grpc-options"
+    attr: paths="extauth-passthrough-grpc,extauth-passthrough-grpc-options,extauth-passthrough-grpc-lb"
     only: true
     lead: ' '
-- paths: extauth-passthrough-grpc,extauth-passthrough-grpc-options
+- paths: extauth-passthrough-grpc,extauth-passthrough-grpc-options,extauth-passthrough-grpc-lb
   block: 4
   fingerprint: 970777410bcb334e
   lang: yaml
   lines: abbd1bdc d664f32c 5ee5f7dc 8c8c4228 8b265679 0bebd850 fa1e8330 23cc601c 36184fa5 9e973d21 e833744f 6d0a9a1d 70c97555 852ae295 b8eebd11 abc56510
   preview: kubectl apply -f - <<EOF
   form:
-    attr: paths="extauth-passthrough-grpc,extauth-passthrough-grpc-options"
+    attr: paths="extauth-passthrough-grpc,extauth-passthrough-grpc-options,extauth-passthrough-grpc-lb"
     only: true
     lead: ' '
-- paths: extauth-passthrough-grpc,extauth-passthrough-grpc-options
+- paths: extauth-passthrough-grpc,extauth-passthrough-grpc-options,extauth-passthrough-grpc-lb
   block: 5
   fingerprint: e893350752d8911f
   lang: yaml
   lines: abbd1bdc 88b9492f c548623c 8c8c4228 8b265679 0bebd850 fa1e8330 23cc601c 36184fa5 588a5d84 b5a028c9 cd44d8cd 9278ed91 e833744f 248578da 8b265679 abc56510
   preview: kubectl apply -f - <<EOF
   form:
-    attr: paths="extauth-passthrough-grpc,extauth-passthrough-grpc-options"
+    attr: paths="extauth-passthrough-grpc,extauth-passthrough-grpc-options,extauth-passthrough-grpc-lb"
     only: true
     lead: ' '
 - paths: extauth-passthrough-grpc
@@ -161,6 +171,76 @@ tags:
     attr: paths="extauth-passthrough-grpc-options"
     only: true
     lead: ' '
+- paths: extauth-passthrough-grpc-lb
+  block: 19
+  fingerprint: fa07fefa769706ca
+  lang: sh
+  lines: fa07fefa
+  preview: kubectl scale deployment ext-authz -n {{< reuse "kgw-docs/snippets/namespace.md"
+  form:
+    attr: paths="extauth-passthrough-grpc-lb"
+    only: true
+    lead: ' '
+- paths: extauth-passthrough-grpc-lb
+  block: 20
+  fingerprint: 4dc9f1dcf0586877
+  lang: yaml
+  lines: abbd1bdc f1540154 0d6480f0 8c8c4228 0771ffb6 0bebd850 fa1e8330 23cc601c 36184fa5 8fff8d76 0ff65a1a 0bc69b15 9693ecf1 8432e015 23cc601c abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="extauth-passthrough-grpc-lb"
+    only: true
+    lead: ' '
+- paths: extauth-passthrough-grpc-lb
+  block: 21
+  fingerprint: 06a08b7252082566
+  lang: sh
+  lines: d14ecc4b 8c292eb3 de9d8c4d
+  preview: kubectl get endpointslices -n {{< reuse "kgw-docs/snippets/namespace.md" >}} \
+  form:
+    attr: paths="extauth-passthrough-grpc-lb"
+    only: true
+    lead: ' '
+- paths: extauth-passthrough-grpc-lb
+  block: 23
+  fingerprint: 672121f1da753d30
+  lang: yaml
+  lines: abbd1bdc 98875768 efd325e8 8c8c4228 8949f437 0bebd850 fa1e8330 23cc601c 36184fa5 d5ec3fae b6a6a530 15141591 162cd377 abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="extauth-passthrough-grpc-lb"
+    only: true
+    lead: ' '
+- paths: extauth-passthrough-grpc-lb
+  block: 24
+  fingerprint: 6b7d0af73380efb6
+  lang: yaml
+  lines: abbd1bdc 88b9492f c548623c 8c8c4228 8b265679 0bebd850 fa1e8330 23cc601c 36184fa5 588a5d84 b5a028c9 cd44d8cd 9278ed91 2c3ea4d6 75674f79 8949f437 0bebd850 abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="extauth-passthrough-grpc-lb"
+    only: true
+    lead: ' '
+- paths: extauth-passthrough-grpc-lb
+  block: 25
+  fingerprint: e9e0414959659e55
+  lang: sh
+  lines: ca9ad918 0fa29bd7 a4c3ed04
+  preview: for i in $(seq 1 10); do
+  form:
+    attr: paths="extauth-passthrough-grpc-lb"
+    only: true
+    lead: ' '
+- paths: extauth-passthrough-grpc-lb
+  block: 28
+  fingerprint: 326da2dc16e5454d
+  lang: sh
+  lines: acf1fb0c 378c10b3 d9e65bb1
+  preview: kubectl delete authconfig grpc-passthrough-auth -n {{< reuse "kgw-docs/snippets/
+  form:
+    attr: paths="extauth-passthrough-grpc-lb"
+    only: true
+    lead: ' '
 hidden:
 - after:
     block: 3
@@ -169,7 +249,7 @@ hidden:
     lines: 5a3d24de
     preview: kubectl get pods -n {{< reuse "kgw-docs/snippets/namespace.md" >}} -l app=ext-au
   content: |-
-    {{< doc-test paths="extauth-passthrough-grpc,extauth-passthrough-grpc-options" >}}
+    {{< doc-test paths="extauth-passthrough-grpc,extauth-passthrough-grpc-options,extauth-passthrough-grpc-lb" >}}
     YAMLTest -f - <<'EOF'
     - name: "extauth-passthrough-grpc - wait for the ext-authz deployment to be available"
       wait:
@@ -194,7 +274,7 @@ hidden:
     lines: abbd1bdc 88b9492f c548623c 8c8c4228 8b265679 0bebd850 fa1e8330 23cc601c 36184fa5 588a5d84 b5a028c9 cd44d8cd 9278ed91 e833744f 248578da 8b265679 abc56510
     preview: kubectl apply -f - <<EOF
   content: |-
-    {{< doc-test paths="extauth-passthrough-grpc,extauth-passthrough-grpc-options" >}}
+    {{< doc-test paths="extauth-passthrough-grpc,extauth-passthrough-grpc-options,extauth-passthrough-grpc-lb" >}}
     YAMLTest -f - <<'EOF'
     - name: "extauth-passthrough-grpc - wait for the passthrough-auth policy to be accepted"
       wait:
@@ -513,4 +593,159 @@ hidden:
       expect:
         statusCode: 403
     EOF
+    {{< /doc-test >}}
+- after:
+    block: 19
+    fingerprint: fa07fefa769706ca
+    lang: sh
+    lines: fa07fefa
+    preview: kubectl scale deployment ext-authz -n {{< reuse "kgw-docs/snippets/namespace.md"
+  content: |-
+    {{< doc-test paths="extauth-passthrough-grpc-lb" >}}
+    YAMLTest -f - <<'EOF'
+    - name: "extauth-passthrough-grpc-lb - wait for 3 ext-authz replicas to be available"
+      wait:
+        target:
+          kind: Deployment
+          metadata:
+            namespace: {{< reuse "kgw-docs/snippets/namespace.md" >}}
+            name: ext-authz
+        jsonPath: "$.status.availableReplicas"
+        jsonPathExpectation:
+          comparator: equals
+          value: 3
+        polling:
+          timeoutSeconds: 300
+          intervalSeconds: 5
+    EOF
+    {{< /doc-test >}}
+- after:
+    block: 21
+    fingerprint: 06a08b7252082566
+    lang: sh
+    lines: d14ecc4b 8c292eb3 de9d8c4d
+    preview: kubectl get endpointslices -n {{< reuse "kgw-docs/snippets/namespace.md" >}} \
+  content: |-
+    {{< doc-test paths="extauth-passthrough-grpc-lb" >}}
+    # The headless Service must resolve to all 3 ext-authz pods.
+    for i in $(seq 1 60); do
+      ENDPOINT_COUNT=$(kubectl get endpointslices -n {{< reuse "kgw-docs/snippets/namespace.md" >}} \
+        -l kubernetes.io/service-name=ext-authz-headless \
+        -o jsonpath='{range .items[*].endpoints[*]}{.addresses[0]}{"\n"}{end}' | grep -c . || true)
+      [ "$ENDPOINT_COUNT" = "3" ] && break
+      sleep 5
+    done
+    [ "$ENDPOINT_COUNT" = "3" ] || { echo "expected 3 endpoints in ext-authz-headless, got $ENDPOINT_COUNT"; exit 1; }
+    {{< /doc-test >}}
+- after:
+    block: 23
+    fingerprint: 672121f1da753d30
+    lang: yaml
+    lines: abbd1bdc 98875768 efd325e8 8c8c4228 8949f437 0bebd850 fa1e8330 23cc601c 36184fa5 d5ec3fae b6a6a530 15141591 162cd377 abc56510
+    preview: kubectl apply -f - <<EOF
+  content: |-
+    {{< doc-test paths="extauth-passthrough-grpc-lb" >}}
+    YAMLTest -f - <<'EOF'
+    - name: "extauth-passthrough-grpc-lb - wait for the grpc-passthrough-auth AuthConfig to be accepted"
+      wait:
+        target:
+          kind: AuthConfig
+          metadata:
+            namespace: {{< reuse "kgw-docs/snippets/namespace.md" >}}
+            name: grpc-passthrough-auth
+        jsonPath: "$.status.state"
+        jsonPathExpectation:
+          comparator: equals
+          value: "Accepted"
+        polling:
+          timeoutSeconds: 300
+          intervalSeconds: 5
+    EOF
+    {{< /doc-test >}}
+- after:
+    block: 24
+    fingerprint: 6b7d0af73380efb6
+    lang: yaml
+    lines: abbd1bdc 88b9492f c548623c 8c8c4228 8b265679 0bebd850 fa1e8330 23cc601c 36184fa5 588a5d84 b5a028c9 cd44d8cd 9278ed91 2c3ea4d6 75674f79 8949f437 0bebd850 abc56510
+    preview: kubectl apply -f - <<EOF
+  content: |-
+    {{< doc-test paths="extauth-passthrough-grpc-lb" >}}
+    YAMLTest -f - <<'EOF'
+    - name: "extauth-passthrough-grpc-lb - wait for the updated passthrough-auth policy to be accepted"
+      wait:
+        target:
+          kind: {{< reuse "kgw-docs/snippets/trafficpolicy.md" >}}
+          metadata:
+            namespace: {{< reuse "kgw-docs/snippets/namespace.md" >}}
+            name: passthrough-auth
+        jsonPath: "$.status.ancestors[0].conditions[?(@.type=='Accepted')].status"
+        jsonPathExpectation:
+          comparator: equals
+          value: "True"
+        polling:
+          timeoutSeconds: 300
+          intervalSeconds: 5
+    EOF
+    # The field table says that applying this policy removes extAuth, so the proxy no longer calls the auth server directly.
+    EXTAUTH_FIELD=$(kubectl get {{< reuse "kgw-docs/snippets/trafficpolicy.md" >}} passthrough-auth -n {{< reuse "kgw-docs/snippets/namespace.md" >}} -o jsonpath='{.spec.extAuth}')
+    [ -z "$EXTAUTH_FIELD" ] || { echo "expected spec.extAuth to be removed, got: $EXTAUTH_FIELD"; exit 1; }
+    {{< /doc-test >}}
+- after:
+    block: 25
+    fingerprint: e9e0414959659e55
+    lang: sh
+    lines: ca9ad918 0fa29bd7 a4c3ed04
+    preview: for i in $(seq 1 10); do
+  content: |-
+    {{< doc-test paths="extauth-passthrough-grpc-lb" >}}
+    YAMLTest -f - <<'EOF'
+    - name: "extauth-passthrough-grpc-lb - through the external auth service, a request with x-ext-authz: allow is allowed"
+      retries: 60
+      http:
+        url: "http://${INGRESS_GW_ADDRESS}:8080/headers"
+        method: GET
+        headers:
+          host: "www.example.com:8080"
+          x-ext-authz: "allow"
+      source:
+        type: local
+      expect:
+        statusCode: 200
+    EOF
+    # A request without the header must be denied. The external auth service sets the deny code, so accept 401 or 403.
+    for i in $(seq 1 60); do
+      DENY_CODE=$(curl -s -o /dev/null -w "%{http_code}" "http://${INGRESS_GW_ADDRESS}:8080/headers" -H "host: www.example.com:8080" || true)
+      case "$DENY_CODE" in 401|403) break ;; esac
+      sleep 2
+    done
+    case "$DENY_CODE" in 401|403) ;; *) echo "expected 401 or 403 without the header, got $DENY_CODE"; exit 1 ;; esac
+    # The feature under test: checks are spread across every ext-authz pod.
+    # Count only the checks sent after this point, so earlier checks do not count.
+    LB_START=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+    sleep 2
+    for i in $(seq 1 30); do
+      curl -s -o /dev/null "http://${INGRESS_GW_ADDRESS}:8080/headers" -H "host: www.example.com:8080" -H "x-ext-authz: allow" || true
+    done
+    sleep 3
+    PODS_WITHOUT_CHECKS=0
+    for POD in $(kubectl get pods -n {{< reuse "kgw-docs/snippets/namespace.md" >}} -l app=ext-authz -o name); do
+      CHECKS=$(kubectl logs "$POD" -n {{< reuse "kgw-docs/snippets/namespace.md" >}} --since-time="$LB_START" | grep -c '\[gRPCv3\]\[allowed\]' || true)
+      echo "$POD received $CHECKS checks"
+      [ "$CHECKS" -gt 0 ] || PODS_WITHOUT_CHECKS=$((PODS_WITHOUT_CHECKS + 1))
+    done
+    [ "$PODS_WITHOUT_CHECKS" = "0" ] || { echo "$PODS_WITHOUT_CHECKS ext-authz pods received no checks; round-robin load balancing is not working"; exit 1; }
+    {{< /doc-test >}}
+- after:
+    block: 28
+    fingerprint: 326da2dc16e5454d
+    lang: sh
+    lines: acf1fb0c 378c10b3 d9e65bb1
+    preview: kubectl delete authconfig grpc-passthrough-auth -n {{< reuse "kgw-docs/snippets/
+  content: |-
+    {{< doc-test paths="extauth-passthrough-grpc-lb" >}}
+    # Cleanup must leave the main setup's ext-authz Service in place.
+    kubectl get service ext-authz -n {{< reuse "kgw-docs/snippets/namespace.md" >}}
+    if kubectl get service ext-authz-headless -n {{< reuse "kgw-docs/snippets/namespace.md" >}} >/dev/null 2>&1; then
+      echo "expected ext-authz-headless to be deleted"; exit 1
+    fi
     {{< /doc-test >}}
