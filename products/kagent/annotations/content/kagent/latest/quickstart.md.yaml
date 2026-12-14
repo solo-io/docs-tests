@@ -7,7 +7,7 @@ blocks:
 - ee2b6fb7b81910c5 bash
 - 802731133d5ea13b bash
 - 724c77ec00563ec9 bash
-- 970acdd3a347b7ce bash
+- efd6f63f66dbc1f0 bash
 - fbd89434fe5e3719 bash
 - 8223e25ccf49e586 bash
 - 27ca8e1bf9cf0198 bash
@@ -15,10 +15,10 @@ blocks:
 tags:
 - paths: install
   block: 6
-  fingerprint: 970acdd3a347b7ce
+  fingerprint: efd6f63f66dbc1f0
   lang: bash
-  lines: 970acdd3
-  preview: curl -sL https://kagent.dev/install | bash && kagent install
+  lines: 7d920115 a1343bf6 6ea70ff2 b91e90be abc56510 566aeaa1 ca9b2066 01a383e1 5e9f02fa abc56510 9970e4e8
+  preview: cat > kagent-values.yaml <<EOF
   form:
     attr: paths="install"
     only: true
@@ -66,10 +66,10 @@ hidden:
     {{< /doc-test >}}
 - after:
     block: 6
-    fingerprint: 970acdd3a347b7ce
+    fingerprint: efd6f63f66dbc1f0
     lang: bash
-    lines: 970acdd3
-    preview: curl -sL https://kagent.dev/install | bash && kagent install
+    lines: 7d920115 a1343bf6 6ea70ff2 b91e90be abc56510 566aeaa1 ca9b2066 01a383e1 5e9f02fa abc56510 9970e4e8
+    preview: cat > kagent-values.yaml <<EOF
   blank_before: []
   content: |-
     {{< doc-test paths="install" >}}
@@ -78,6 +78,10 @@ hidden:
     kubectl rollout status deployment/kagent-controller -n kagent --timeout=600s
     kubectl wait workerpool/kagent-default -n kagent --for=jsonpath='{.status.readyReplicas}'=1 --timeout=900s
     kubectl get modelconfig default-model-config -n kagent
+    # OpenAI retired gpt-5-mini, the model that `kagent install` 1.0.2 sets. The
+    # page's values file replaces it; fail here, not on every agent's first call.
+    model=$(kubectl get modelconfig default-model-config -n kagent -o jsonpath='{.spec.model}')
+    [ "$model" = gpt-6.1-terra ] || { echo "default-model-config uses '$model', not gpt-6.1-terra" >&2; false; }
     {{< version include-if="1.1.x" >}}
     # Later pages pin the release chart versions, such as `helm upgrade ...
     # --version 1.0.1`, which would downgrade this nightly installation. For the
