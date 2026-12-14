@@ -1,19 +1,19 @@
 format: 1
 source: assets/agw-docs/pages/install/identity-service-operate.md
 blocks:
-- 692ee8e20466f126 sh
+- 2de6de59faa85f6a sh
 - 6cf9f490ae8ed81f sh
-- a752c4d691c4c22b
+- a752c4d691c4c22b console
 - ab38585a9bacd21f sh
-- 80933b7d8a41799c
+- 80933b7d8a41799c json
 - 053c88dbc59ffbac sql
 - 8dcd2ab0a2ef2570 yaml
 tags:
 - paths: identity-service-operate
   block: 0
-  fingerprint: 692ee8e20466f126
+  fingerprint: 2de6de59faa85f6a
   lang: sh
-  lines: 692ee8e2
+  lines: 9b7ce627 bc779bd3
   preview: kubectl get secret enterprise-agentgateway-identity-kek -n {{< reuse "agw-docs/s
   form:
     attr: paths="identity-service-operate"
@@ -42,9 +42,9 @@ tags:
 hidden:
 - after:
     block: 0
-    fingerprint: 692ee8e20466f126
+    fingerprint: 2de6de59faa85f6a
     lang: sh
-    lines: 692ee8e2
+    lines: 9b7ce627 bc779bd3
     preview: kubectl get secret enterprise-agentgateway-identity-kek -n {{< reuse "agw-docs/s
   content: |2-
        {{< doc-test paths="identity-service-operate" >}}
@@ -57,6 +57,10 @@ hidden:
        #   * Back up the KEK: the backup file has the keyset, and the documented
        #     restore (`kubectl apply --server-side`) leaves no last-applied annotation
        #     and keeps CryptoReady True.
+       #   * The backup has no uid, resourceVersion, or creationTimestamp, so a
+       #     server-side apply can create the Secret again after it is deleted
+       #     (checked with a server-side dry run under another name, because
+       #     deleting the live KEK lets the identity service create a new one).
        #   * Custody: status.custody is <kube-system UID>/<namespace>, and the
        #     "identity store opened" log line names the same custody.
        #   * Remove an old custody: the three DELETE statements run against the real
@@ -80,8 +84,11 @@ hidden:
        #   * Removing an issuer, PublicBaseURLUnset, /healthz, and the StoreReady
        #     database-change row: each takes the service out of a working state that
        #     later checks need, or needs a port-forward.
-       grep -q 'keyset.json' identity-kek-backup.yaml || { echo "FAIL: backup has no keyset.json" >&2; exit 1; }
-       kubectl apply --server-side -f identity-kek-backup.yaml
+       grep -q 'keyset.json' identity-kek-backup.json || { echo "FAIL: backup has no keyset.json" >&2; exit 1; }
+       META=$(jq -c '.metadata | [has("uid"), has("resourceVersion"), has("creationTimestamp")]' identity-kek-backup.json)
+       [ "$META" = "[false,false,false]" ] || { echo "FAIL: backup still has server fields: $META" >&2; exit 1; }
+       jq '.metadata.name = "identity-kek-restore-check"' identity-kek-backup.json | kubectl apply --server-side --dry-run=server -f -
+       kubectl apply --server-side -f identity-kek-backup.json
        LAST=$(kubectl get secret enterprise-agentgateway-identity-kek -n {{< reuse "agw-docs/snippets/namespace.md" >}} -o jsonpath='{.metadata.annotations.kubectl\.kubernetes\.io/last-applied-configuration}')
        [ -z "$LAST" ] || { echo "FAIL: restore left a last-applied annotation" >&2; exit 1; }
        kubectl wait enterpriseidentityconfig/default -n {{< reuse "agw-docs/snippets/namespace.md" >}} --for=condition=CryptoReady --timeout=60s
