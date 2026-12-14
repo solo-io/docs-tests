@@ -267,6 +267,7 @@ scenarios:
     page: integrations/llm/providers/coreweave.md
     path: all
     scaffolded: "2026-11-30"
+    functional: "Declined because the workflow requires a real CoreWeave API key and hosted CoreWeave Serverless Inference, and the LoRA steps require uploaded artifacts; the standalone prerequisites cannot provide those external credentials or services."
   database-schema:
     type: schema
     page: documentation/observability/access-logs/database.md
@@ -612,9 +613,11 @@ scenarios:
     page: documentation/llm/api-types/passthrough.md
     path: all
   path-normalization-schema:
-    type: schema
+    type:
+    - schema
+    - functional
     source: agw-docs/pages/security/path-normalization.md
-    path: all
+    path: path-normalization-standalone
     scaffolded: "2026-11-17"
   perplexity:
     type:

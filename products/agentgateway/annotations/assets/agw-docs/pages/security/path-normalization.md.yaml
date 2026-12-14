@@ -72,6 +72,114 @@ tags:
     lead: ' '
 hidden:
 - after:
+    section: About path normalization
+    line: 6d97e8c413e472ed
+    occurrence: 0
+    words: b9776d7d 7369949b aeb24056 ba78973d 58296753 640e1a66 58296753 94abcb2d 41d311a6 a5c935d1 f4bf9f7f f8342160 6201111b 58296753 075ef620 58296753 b9776d7d 5b565a33 b7d64a92 3b9c358f a5c935d1 f4bf9f7f f8342160 ca978112 7369949b 82a3537f 58296753 b9776d7d 8810ad58 bbfcd416 c1481e2e 98c41dcd
+    block_before: null
+  content: |-
+    {{< doc-test paths="path-normalization-standalone" >}}
+    # WHAT THIS TEST VALIDATES:
+    #   * The standalone config accepts the path normalization rules.
+    #   * Before normalization, an encoded path bypasses the authorization rule.
+    #   * After normalization, equivalent path forms hit the same authorization rule.
+    #   * Encoded slash and null-byte paths are rejected.
+    {{< reuse "agw-docs/snippets/install-agentgateway-binary.md" >}}
+    AGW_PID=""
+    stop_gateway() {
+      [ -n "${AGW_PID:-}" ] || return 0
+      kill "$AGW_PID" 2>/dev/null || true
+      wait "$AGW_PID" 2>/dev/null || true
+      AGW_PID=""
+    }
+    cleanup() {
+      stop_gateway
+      docker rm -f httpbin >/dev/null 2>&1 || true
+      rm -f config.yaml
+    }
+    trap cleanup EXIT
+    cleanup
+    wait_http() {
+      url=$1
+      for _ in $(seq 1 30); do
+        code=$(curl -s -o /dev/null -w '%{http_code}' -m 3 "$url" 2>/dev/null || true)
+        [ -n "$code" ] && [ "$code" != "000" ] && return 0
+        sleep 1
+      done
+      echo "$url did not answer"
+      return 1
+    }
+    path_code() {
+      curl -s --path-as-is -o /dev/null -w '%{http_code}' --max-time 10 "http://localhost:3000$1" 2>/dev/null || true
+    }
+    expect_path_code() {
+      path=$1
+      expected=$2
+      phase=$3
+      code=$(path_code "$path")
+      if [ "$code" != "$expected" ]; then
+        echo "expected $path to return $expected $phase, got $code"
+        exit 1
+      fi
+    }
+    wait_path_code() {
+      path=$1
+      expected=$2
+      phase=$3
+      for _ in $(seq 1 30); do
+        code=$(path_code "$path")
+        [ "$code" = "$expected" ] && return 0
+        sleep 1
+      done
+      echo "expected $path to return $expected $phase, got $code"
+      exit 1
+    }
+    docker run -d --name httpbin -p 8000:8080 mccutchen/go-httpbin:v2.17.0
+    cat > config.yaml <<EOF
+    # yaml-language-server: \$schema=https://agentgateway.dev/schema/config
+    gateways:
+      default:
+        port: 3000
+    routes:
+    - backends:
+      - host: localhost:8000
+      policies:
+        authorization:
+          rules:
+          - deny: 'request.path.startsWith("/headers")'
+    EOF
+    agentgateway -f config.yaml --validate-only
+    agentgateway -f config.yaml >/tmp/doc-test-path-normalization.log 2>&1 &
+    AGW_PID=$!
+    wait_http http://localhost:3000/headers
+    expect_path_code /headers 403 "before normalization"
+    expect_path_code /%68eaders 200 "before normalization"
+    cat > config.yaml <<EOF
+    # yaml-language-server: \$schema=https://agentgateway.dev/schema/config
+    frontendPolicies:
+      http:
+        normalize: [mergeSlash, dotSegment, decodeUnreserved, rejectEscapedSlash]
+    gateways:
+      default:
+        port: 3000
+    routes:
+    - backends:
+      - host: localhost:8000
+      policies:
+        authorization:
+          rules:
+          - deny: 'request.path.startsWith("/headers")'
+    EOF
+    agentgateway -f config.yaml --validate-only
+    wait_path_code /%68eaders 403 "after normalization"
+    expect_path_code /headers 403 "after normalization"
+    expect_path_code /%68eaders 403 "after normalization"
+    expect_path_code //headers 403 "after normalization"
+    expect_path_code /anything/../headers 403 "after normalization"
+    expect_path_code /anything/..%2Fheaders 400 "after normalization"
+    expect_path_code /head%00ers 400 "after normalization"
+    {{< /doc-test >}}
+- after:
     block: 0
     fingerprint: 81f2cac8935ec4ef
     lang: yaml
