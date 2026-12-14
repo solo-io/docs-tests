@@ -384,7 +384,7 @@ hidden:
     for i in $(seq 1 30); do
       curl -s -o /dev/null "http://$INGRESS_GW_ADDRESS:8080/status/200" -H "host: www.example.com:8080" -H "authorization: Bearer my-secret-token" || true
       sleep 2
-      line=$(kubectl logs -n {{< reuse "kgw-docs/snippets/namespace.md" >}} deployment/http --tail=1)
+      line=$(kubectl logs -n {{< reuse "kgw-docs/snippets/namespace.md" >}} deployment/http --tail=1) || true
       if [[ "$line" == *'"path":"/status/200"'* && "$line" == *'"authorization":"XXXX'* && "$line" != *'my-secret-token'* ]]; then
         echo "$line"
         break

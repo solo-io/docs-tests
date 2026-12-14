@@ -279,7 +279,7 @@ hidden:
     }
     ok=0
     for attempt in 1 2 3 4; do
-      codes=$(rl_window 6)
+      codes=$(rl_window 6) || true
       echo "subscription limit, 6 requests in one minute: $codes"
       if [ "$codes" = "200 200 200 200 200 429" ]; then ok=1; break; fi
     done

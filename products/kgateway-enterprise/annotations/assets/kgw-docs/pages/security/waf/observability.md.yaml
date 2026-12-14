@@ -388,7 +388,7 @@ hidden:
     for i in $(seq 1 30); do
       curl -s -o /dev/null "http://$INGRESS_GW_ADDRESS:8080/.htaccess" -H "host: www.example.com:8080" || true
       sleep 2
-      line=$(kubectl logs deploy/http -n {{< reuse "kgw-docs/snippets/namespace.md" >}} --tail=1)
+      line=$(kubectl logs deploy/http -n {{< reuse "kgw-docs/snippets/namespace.md" >}} --tail=1) || true
       if [[ "$line" == *'"response_code":403'* ]] && [[ "$line" == *'"response_code_details":"waf_rule_930130"'* ]]; then
         echo "$line"
         break
@@ -500,7 +500,7 @@ hidden:
     for i in $(seq 1 30); do
       curl -s -o /dev/null "http://$INGRESS_GW_ADDRESS:8080/status/200" -H "host: www.example.com:8080" || true
       sleep 2
-      line=$(kubectl logs deploy/http -n {{< reuse "kgw-docs/snippets/namespace.md" >}} --tail=1)
+      line=$(kubectl logs deploy/http -n {{< reuse "kgw-docs/snippets/namespace.md" >}} --tail=1) || true
       if [[ "$line" == *'"response_code":200'* ]] && [[ "$line" == *'"response_code_details":"via_upstream"'* ]] && [[ "$line" == *'"waf_ext_proc":{'* ]] && [[ "$line" == *'"received_immediate_response":false'* ]] && [[ "$line" == *'"waf_request_header_latency_us":"'* ]]; then
         echo "$line"
         break
@@ -544,7 +544,7 @@ hidden:
     for i in $(seq 1 30); do
       curl -s -o /dev/null "http://$INGRESS_GW_ADDRESS:8080/.htaccess" -H "host: www.example.com:8080" || true
       sleep 2
-      line=$(kubectl logs deploy/http -n {{< reuse "kgw-docs/snippets/namespace.md" >}} --tail=1)
+      line=$(kubectl logs deploy/http -n {{< reuse "kgw-docs/snippets/namespace.md" >}} --tail=1) || true
       if [[ "$line" == *'"response_code":403'* ]] && [[ "$line" == *'"response_code_details":"waf_rule_930130"'* ]] && [[ "$line" == *'"received_immediate_response":true'* ]]; then
         echo "$line"
         break
@@ -641,7 +641,7 @@ hidden:
   content: |-
     {{< doc-test paths="waf-observability" >}}
     for i in $(seq 1 60); do
-      args=$(kubectl get deployment waf-server-enterprise-kgateway -n {{< reuse "kgw-docs/snippets/namespace.md" >}} -o jsonpath='{.spec.template.spec.containers[0].args}')
+      args=$(kubectl get deployment waf-server-enterprise-kgateway -n {{< reuse "kgw-docs/snippets/namespace.md" >}} -o jsonpath='{.spec.template.spec.containers[0].args}') || true
       if [[ "$args" == *'--metrics-enabled=false'* ]]; then
         break
       fi

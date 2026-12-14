@@ -375,7 +375,7 @@ hidden:
     kubectl run curl-test --image=curlimages/curl --restart=Never -- \
       sh -c '
       while true; do
-        status=$(curl -s -o /dev/null -w "%{http_code}" http://http.kgateway-system.svc.cluster.local:8080/headers -H "host: www.example.com")
+        status=$(curl -s -o /dev/null -w "%{http_code}" http://http.kgateway-system.svc.cluster.local:8080/headers -H "host: www.example.com") || true
         if [ "$status" != "200" ]; then
           echo "ALERT: dropped request, got HTTP $status"
         fi
@@ -409,7 +409,7 @@ hidden:
     # Wait until the old proxy pod finishes terminating, so that step 4 covers the
     # whole handoff.
     for i in $(seq 1 60); do
-      n=$(kubectl get pods -n kgateway-system -l gateway.networking.k8s.io/gateway-name=http --no-headers 2>/dev/null | wc -l | tr -d ' ')
+      n=$(kubectl get pods -n kgateway-system -l gateway.networking.k8s.io/gateway-name=http --no-headers 2>/dev/null | wc -l | tr -d ' ') || true
       [ "$n" = "1" ] && break
       sleep 5
     done

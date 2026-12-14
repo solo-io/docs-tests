@@ -286,7 +286,7 @@ hidden:
   content: |-
     {{< doc-test paths="waf-debug" >}}
     for i in $(seq 1 60); do
-      args=$(kubectl get deployment waf-server-enterprise-kgateway -n {{< reuse "kgw-docs/snippets/namespace.md" >}} -o jsonpath='{.spec.template.spec.containers[0].args}')
+      args=$(kubectl get deployment waf-server-enterprise-kgateway -n {{< reuse "kgw-docs/snippets/namespace.md" >}} -o jsonpath='{.spec.template.spec.containers[0].args}') || true
       if [[ "$args" == *'"debug"'* ]]; then
         break
       fi

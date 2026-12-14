@@ -314,10 +314,13 @@ hidden:
     kubectl rollout status deployment/{{< reuse "/kgw-docs/snippets/helm-kgateway.md" >}} -n {{< reuse "kgw-docs/snippets/namespace.md" >}} --timeout=400s
     images=""
     for i in $(seq 1 60); do
-      images=$(kubectl -n {{< reuse "kgw-docs/snippets/namespace.md" >}} get pod -l app.kubernetes.io/name={{< reuse "/kgw-docs/snippets/helm-kgateway.md" >}} -o jsonpath='{range .items[*]}{.spec.containers[0].image}{"\n"}{end}')
+      images=$(kubectl -n {{< reuse "kgw-docs/snippets/namespace.md" >}} get pod -l app.kubernetes.io/name={{< reuse "/kgw-docs/snippets/helm-kgateway.md" >}} -o jsonpath='{range .items[*]}{.spec.containers[0].image}{"\n"}{end}') || true
       if [ "$(grep -c . <<<"$images")" = "1" ] && grep -qE ":v?${NEW_VERSION}$" <<<"$images"; then break; fi
       echo "waiting for only the upgraded control plane pod to run: '$images' ($i/60)"; sleep 5
     done
+    if ! { [ "$(grep -c . <<<"$images")" = "1" ] && grep -qE ":v?${NEW_VERSION}$" <<<"$images"; }; then
+      echo "FAIL: after 5 minutes, the control plane pods run '$images', want only the ${NEW_VERSION} pod"; exit 1
+    fi
     {{< /doc-test >}}
 - after:
     block: 13
@@ -363,7 +366,7 @@ hidden:
     EOF
     proxy=""
     for i in $(seq 1 60); do
-      proxy=$(kubectl -n {{< reuse "kgw-docs/snippets/namespace.md" >}} get deployment http -o jsonpath='{.spec.template.spec.containers[0].image}')
+      proxy=$(kubectl -n {{< reuse "kgw-docs/snippets/namespace.md" >}} get deployment http -o jsonpath='{.spec.template.spec.containers[0].image}') || true
       case "$proxy" in *":${NEW_VERSION}"|*":v${NEW_VERSION}") break ;; esac
       echo "waiting for the http gateway proxy to move to ${NEW_VERSION}: '$proxy' ($i/60)"; sleep 5
     done

@@ -200,7 +200,7 @@ hidden:
     }
     ok=0
     for i in $(seq 1 60); do
-      USER1_TOKEN=$(kc_token user1)
+      USER1_TOKEN=$(kc_token user1) || true
       body=$(curl -s -H "Host: portal.example.com" -H "Authorization: Bearer ${USER1_TOKEN}" "http://${PORTAL_GW_ADDRESS}:8080/v1/api-products" || true)
       code=$(curl -s -o /dev/null -w '%{http_code}' -H "Host: portal.example.com" -H "Authorization: Bearer ${USER1_TOKEN}" "http://${PORTAL_GW_ADDRESS}:8080/v1/api-products/httpbin" || true)
       if echo "$body" | jq -e 'type == "array" and ((map(.id) | index("httpbin")) == null)' >/dev/null 2>&1 && [ "$code" = "404" ]; then ok=1; break; fi

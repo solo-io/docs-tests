@@ -57,7 +57,7 @@ hidden:
     # Log in as user1 and admin1. GET /v1/me creates the user record, like the
     # first login in the frontend app. Retry until the bearer route accepts tokens.
     for i in $(seq 1 60); do
-      USER1_TOKEN=$(fu_token user1)
+      USER1_TOKEN=$(fu_token user1) || true
       if [ -n "${USER1_TOKEN}" ]; then
         fu_call GET /v1/me "${USER1_TOKEN}"
         if [ "${FU_STATUS}" = 200 ]; then break; fi

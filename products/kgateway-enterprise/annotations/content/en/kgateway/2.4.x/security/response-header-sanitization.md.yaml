@@ -555,7 +555,7 @@ hidden:
     for i in $(seq 1 30); do
       curl -s -o /dev/null "http://$INGRESS_GW_ADDRESS:8080/response-headers?x-secret=leak&x-backend-host=internal-svc-7&x-app-version=1.2.3" -H "host: www.example.com:8080" || true
       sleep 2
-      line=$(kubectl logs -n {{< reuse "kgw-docs/snippets/namespace.md" >}} deployment/http --tail=1)
+      line=$(kubectl logs -n {{< reuse "kgw-docs/snippets/namespace.md" >}} deployment/http --tail=1) || true
       if [[ "$line" == *'"removed_response_headers":['* && "$line" == *'"x-secret"'* && "$line" == *'"x-backend-host"'* && "$line" != *'"x-app-version"'* ]]; then
         echo "$line"
         break

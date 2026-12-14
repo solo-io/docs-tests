@@ -81,7 +81,7 @@ hidden:
        # The next step reads the LoadBalancer address, which cloud-provider-kind
        # assigns a few seconds after the Service exists.
        for i in $(seq 1 60); do
-         ip=$(kubectl -n keycloak get service keycloak -o jsonpath='{.status.loadBalancer.ingress[0].ip}{.status.loadBalancer.ingress[0].hostname}')
+         ip=$(kubectl -n keycloak get service keycloak -o jsonpath='{.status.loadBalancer.ingress[0].ip}{.status.loadBalancer.ingress[0].hostname}') || true
          [ -n "$ip" ] && break; sleep 5
        done
        test -n "$ip" || { echo "keycloak Service got no LoadBalancer address"; exit 1; }

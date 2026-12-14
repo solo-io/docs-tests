@@ -110,7 +110,7 @@ hidden:
     for i in $(seq 1 20); do
       CODE=$(kubectl run portal-auth-probe-$i -n default --rm -i --restart=Never --quiet \
         --image=curlimages/curl:8.11.1 --command -- \
-        curl -s -o /dev/null -w '%{http_code}' http://portal-auth-my-portal.default.svc.cluster.local:8080/v1/api-products 2>/dev/null | tail -c 3)
+        curl -s -o /dev/null -w '%{http_code}' http://portal-auth-my-portal.default.svc.cluster.local:8080/v1/api-products 2>/dev/null | tail -c 3) || true
       [ "$CODE" = "404" ] && break
       sleep 5
     done

@@ -158,8 +158,8 @@ hidden:
     # Step 10: both Argo CD Applications report Healthy and Synced.
     for app in {{< reuse "/kgw-docs/snippets/helm-kgateway-crds.md" >}}-helm {{< reuse "/kgw-docs/snippets/helm-kgateway.md" >}}-helm; do
       for i in $(seq 1 60); do
-        sync=$(kubectl -n argocd get application "$app" -o jsonpath='{.status.sync.status}')
-        health=$(kubectl -n argocd get application "$app" -o jsonpath='{.status.health.status}')
+        sync=$(kubectl -n argocd get application "$app" -o jsonpath='{.status.sync.status}') || true
+        health=$(kubectl -n argocd get application "$app" -o jsonpath='{.status.health.status}') || true
         [ "$sync" = "Synced" ] && [ "$health" = "Healthy" ] && break
         echo "attempt $i: Application $app is sync '$sync', health '$health'; retrying"
         sleep 5

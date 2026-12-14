@@ -197,7 +197,7 @@ hidden:
     check_image() {
       # $1 kubectl selector flag, $2 selector, $3 what, $4 expected repository
       for i in $(seq 1 60); do
-        images=$(kubectl get deploy -n {{< reuse "kgw-docs/snippets/namespace.md" >}} "$1" "$2" -o jsonpath='{.items[*].spec.template.spec.containers[*].image}' 2>/dev/null)
+        images=$(kubectl get deploy -n {{< reuse "kgw-docs/snippets/namespace.md" >}} "$1" "$2" -o jsonpath='{.items[*].spec.template.spec.containers[*].image}' 2>/dev/null) || true
         [ -n "$images" ] && break
         sleep 5
       done

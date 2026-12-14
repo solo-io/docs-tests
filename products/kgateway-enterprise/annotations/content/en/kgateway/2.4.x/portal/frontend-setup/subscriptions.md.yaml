@@ -294,7 +294,7 @@ hidden:
     # Wait until the portal controller re-renders the web server with both
     # webhook endpoints before checking the rollout.
     for i in $(seq 1 60); do
-      ARGS=$(kubectl get deployment portal-my-portal -n default -o jsonpath='{.spec.template.spec.containers[0].args}')
+      ARGS=$(kubectl get deployment portal-my-portal -n default -o jsonpath='{.spec.template.spec.containers[0].args}') || true
       case "$ARGS" in *--webhook-endpoint=ticketing=*--webhook-endpoint=audit=*) break ;; esac
       sleep 5
     done
