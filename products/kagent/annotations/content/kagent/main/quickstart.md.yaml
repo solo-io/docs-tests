@@ -1,0 +1,237 @@
+format: 1
+source: content/kagent/main/quickstart.md
+blocks:
+- 5dc67332251b89bf bash
+- cb58aa2e887f6fdc bash
+- 272fe3ba916c95d6 console
+- ee2b6fb7b81910c5 bash
+- 802731133d5ea13b bash
+- 724c77ec00563ec9 bash
+- 970acdd3a347b7ce bash
+- fbd89434fe5e3719 bash
+- 8223e25ccf49e586 bash
+- 9af9a8b4d0007916 powershell
+- 27ca8e1bf9cf0198 bash
+- 4c16e91a4faab440 bash
+tags:
+- paths: install
+  block: 6
+  fingerprint: 970acdd3a347b7ce
+  lang: bash
+  lines: 970acdd3
+  preview: curl -sL https://kagent.dev/install | bash && kagent install
+  form:
+    attr: paths="install"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 3
+    fingerprint: ee2b6fb7b81910c5
+    lang: bash
+    lines: ee2b6fb7
+    preview: export OPENAI_API_KEY="your-api-key-here"
+  blank_before: []
+  content: |-
+    {{< doc-test paths="install" >}}
+    {{< version include-if="1.1.x" >}}
+    # The main tree documents kagent's main branch, so the tests install the
+    # newest nightly build instead of the newest release. The nightly kagent CLI
+    # is published only as an artifact of kagent's Nightly Release workflow, and
+    # `kagent install` installs the nightly charts of the CLI's own version.
+    # gh needs GH_TOKEN, which CI sets to the workflow's token.
+    nightly=""
+    for run in $(gh run list -R kagent-dev/kagent --workflow nightly.yaml --status success --limit 10 --json databaseId --jq '.[].databaseId'); do
+      nightly=$(gh api "repos/kagent-dev/kagent/actions/runs/$run/artifacts" \
+        --jq '[.artifacts[] | select(.name | startswith("nightly-")) | select(.expired | not) | .name][0] // empty')
+      [ -n "$nightly" ] && break
+    done
+    [ -n "$nightly" ] || { echo "No nightly kagent CLI artifact in the last 10 nightly runs" >&2; exit 1; }
+    echo "Installing $nightly from run $run"
+    dl=$(mktemp -d)
+    gh run download "$run" -R kagent-dev/kagent -n "$nightly" -D "$dl"
+    os=$(uname -s | tr '[:upper:]' '[:lower:]')
+    arch=$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')
+    (cd "$dl" && sed 's#core/bin/##' "kagent-$os-$arch.sha256" | shasum -a 256 -c -)
+    install_dir="${KAGENT_INSTALL_DIR:-$HOME/.local/bin}"
+    mkdir -p "$install_dir"
+    install -m 0755 "$dl/kagent-$os-$arch" "$install_dir/kagent"
+    rm -rf "$dl"
+    export PATH="$install_dir:$PATH"
+    kagent version --client | grep -F "\"kagent_version\":\"${nightly#nightly-}\""
+    # The page's install script would replace this CLI with the newest release.
+    # For the next step only, `curl` prints a no-op script for that one URL, so
+    # `kagent install` runs the nightly CLI.
+    curl() { if [ "$*" = "-sL https://kagent.dev/install" ]; then echo true; else command curl "$@"; fi; }
+    {{< /version >}}
+    {{< /doc-test >}}
+- after:
+    block: 6
+    fingerprint: 970acdd3a347b7ce
+    lang: bash
+    lines: 970acdd3
+    preview: curl -sL https://kagent.dev/install | bash && kagent install
+  blank_before: []
+  content: |-
+    {{< doc-test paths="install" >}}
+    unset -f curl 2>/dev/null || true
+    # Agents need a ready Worker and the ModelConfig that the install creates.
+    kubectl rollout status deployment/kagent-controller -n kagent --timeout=600s
+    kubectl wait workerpool/kagent-default -n kagent --for=jsonpath='{.status.readyReplicas}'=1 --timeout=900s
+    kubectl get modelconfig default-model-config -n kagent
+    {{< version include-if="1.1.x" >}}
+    # Later pages pin the release chart versions, such as `helm upgrade ...
+    # --version 1.0.1`, which would downgrade this nightly installation. For the
+    # rest of the test, a kagent or Agent Substrate chart gets the version that
+    # is installed instead. A command with no `--version` would pull the newest
+    # release chart, so it gets the installed version too.
+    nightly_kagent_chart=$(helm get metadata kagent -n kagent -o json | jq -r .version)
+    nightly_substrate_chart=$(helm get metadata substrate -n ate-system -o json | jq -r .version)
+    echo "kagent chart $nightly_kagent_chart, Agent Substrate chart $nightly_substrate_chart"
+    helm() {
+      local args=("$@") a i ver="" has_version=0
+      for a in "$@"; do
+        case "$a" in
+          oci://ghcr.io/kagent-dev/kagent/helm/*) ver=$nightly_kagent_chart ;;
+          oci://ghcr.io/kagent-dev/substrate/helm/*) ver=$nightly_substrate_chart ;;
+        esac
+      done
+      if [ -n "$ver" ]; then
+        for i in "${!args[@]}"; do
+          case "${args[$i]}" in
+            --version) args[$((i + 1))]=$ver; has_version=1 ;;
+            --version=*) args[$i]="--version=$ver"; has_version=1 ;;
+          esac
+        done
+        case "${args[0]}" in
+          install|upgrade|template) [ "$has_version" = 1 ] || args+=(--version "$ver") ;;
+        esac
+      fi
+      command helm "${args[@]}"
+    }
+    # Pages also pin the release agent runtime image by digest. The nightly
+    # controller writes agent configs that the release runtime cannot parse, so
+    # manifests that a test applies get the nightly runtime image instead. A
+    # Harness image needs a digest, so look up the digest of the nightly tag.
+    release_runtime_image='{{< reuse "kagent-docs/versions/runtime-image.md" >}}'
+    rt_token=$(command curl -fsSL "https://ghcr.io/token?scope=repository:kagent-dev/kagent/golang-adk:pull" | jq -r .token)
+    rt_digest=$(command curl -fsSI -H "Authorization: Bearer $rt_token" \
+      -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json' \
+      "https://ghcr.io/v2/kagent-dev/kagent/golang-adk/manifests/$nightly_kagent_chart" \
+      | tr -d '\r' | awk -F': ' 'tolower($1)=="docker-content-digest" {print $2}')
+    case "$rt_digest" in sha256:*) ;; *) echo "No digest for golang-adk:$nightly_kagent_chart" >&2; false ;; esac
+    export nightly_runtime_image="ghcr.io/kagent-dev/kagent/golang-adk@$rt_digest"
+    echo "Agent runtime image $nightly_runtime_image"
+    {{< /version >}}
+    # Wait for one agent to become Ready, but stop early when it cannot. The
+    # controller retries a failed golden snapshot build after 15s, 1m, 4m, and 10m,
+    # so a plain `kubectl wait --timeout=900s` keeps waiting for 15 minutes on an
+    # agent that crashes every time. Three failed builds in a row (about two
+    # minutes in) are treated as a real failure. Prints the cause from the worker logs.
+    doctest_wait_agent() {
+      local name=$1 ns=$2 timeout=$3 end status reason msg retry pod
+      end=$(( $(date +%s) + timeout ))
+      while :; do
+        status=$(command kubectl get agent "$name" -n "$ns" -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}' 2>/dev/null || true)
+        if [ "$status" = True ]; then echo "agent.api.kagent.dev/$name condition met"; return 0; fi
+        reason=$(command kubectl get agent "$name" -n "$ns" -o jsonpath='{.status.conditions[?(@.type=="Ready")].reason}' 2>/dev/null || true)
+        msg=$(command kubectl get agent "$name" -n "$ns" -o jsonpath='{.status.conditions[?(@.type=="Ready")].message}' 2>/dev/null || true)
+        retry=$(sed -n 's/.*golden build failed.*, retry \([0-9][0-9]*\).*/\1/p' <<<"$msg")
+        if [ "$reason" = ActorTemplateRetrying ] && [ "${retry:-0}" -ge 3 ]; then
+          echo "error: agents/$name in $ns cannot become Ready: $msg"
+          echo "Recent worker log errors for $name:"
+          command kubectl get pods -A -l ate.dev/worker-pool -o jsonpath='{range .items[*]}{.metadata.namespace}{" "}{.metadata.name}{"\n"}{end}' \
+            | while read -r pns pod; do
+                command kubectl logs -n "$pns" "$pod" --tail=2000 2>/dev/null \
+                  | grep -F "\"ate.template.name\":\"$name-" | grep -i -E 'fail|error|unknown|panic' | tail -5 | cut -c1-600 || true
+              done
+          return 1
+        fi
+        if [ "$(date +%s)" -ge "$end" ]; then
+          echo "error: timed out waiting for the condition on agents/$name (Ready: ${reason:-none} ${msg})"
+          return 1
+        fi
+        sleep 5
+      done
+    }
+    kubectl() {
+      local args=("$@") i f="" tmp a res="" ns=kagent timeout=30 cond="" other=0
+      # `kubectl wait agent/<name> --for=condition=Ready` uses the wait above.
+      if [ "${args[0]:-}" = wait ]; then
+        i=1
+        while [ "$i" -lt "${#args[@]}" ]; do
+          a=${args[$i]}
+          case "$a" in
+            agent/*|agents/*|agent.api.kagent.dev/*) [ -z "$res" ] && res=${a#*/} || other=1 ;;
+            -n|--namespace) i=$((i + 1)); ns=${args[$i]} ;;
+            --namespace=*) ns=${a#*=} ;;
+            --for=condition=Ready) cond=Ready ;;
+            --timeout=*s) timeout=${a#--timeout=}; timeout=${timeout%s} ;;
+            *) other=1 ;;
+          esac
+          i=$((i + 1))
+        done
+        if [ -n "$res" ] && [ "$cond" = Ready ] && [ "$other" = 0 ] && [[ "$timeout" =~ ^[0-9]+$ ]]; then
+          doctest_wait_agent "$res" "$ns" "$timeout"; return
+        fi
+        command kubectl "$@"; return
+      fi
+      # On a nightly installation, swap the release runtime image in applied manifests.
+      if [ -n "${nightly_runtime_image:-}" ]; then
+        for i in "${!args[@]}"; do
+          case "${args[$i]}" in -f|--filename) f=$((i + 1)) ;; esac
+        done
+      fi
+      if [ -z "$f" ] || { [ "${args[0]}" != apply ] && [ "${args[0]}" != create ]; }; then
+        command kubectl "$@"; return
+      fi
+      if [ "${args[$f]}" = - ]; then
+        sed "s|$release_runtime_image|$nightly_runtime_image|g" | command kubectl "${args[@]}"
+      elif [ -f "${args[$f]}" ] && grep -qF "$release_runtime_image" "${args[$f]}"; then
+        tmp=$(mktemp); sed "s|$release_runtime_image|$nightly_runtime_image|g" "${args[$f]}" > "$tmp"
+        args[$f]=$tmp; command kubectl "${args[@]}"; i=$?; rm -f "$tmp"; return $i
+      else
+        command kubectl "$@"
+      fi
+    }
+    # Two test-only allowances for the kagent CLI:
+    # - `agent invoke` gets a 10-minute timeout instead of the 5-minute default, so
+    #   one slow model provider response (CI has seen 270s) does not fail the page.
+    # - `agent session delete` right after a turn can fail with FailedPrecondition
+    #   while the Session's runtime settles ("not yet settled" or "has not
+    #   settled"). Retry that error for up to two minutes; fail on anything else.
+    kagent() {
+      local a out rc i
+      if [ "${1:-}" = agent ] && [ "${2:-}" = invoke ]; then
+        local extra=(--timeout 10m) so se
+        for a in "$@"; do case "$a" in --timeout|--timeout=*) extra=() ;; esac; done
+        # Retry only a network failure between the runtime and the LLM provider
+        # (STREAM_ERROR with EOF, a TLS timeout, or a reset). Any other failure,
+        # including a wrong answer, fails on the first attempt.
+        so=$(mktemp); se=$(mktemp)
+        for i in 1 2 3; do
+          command kagent "$@" ${extra[@]+"${extra[@]}"} >"$so" 2>"$se" && rc=0 || rc=$?
+          if [ "$rc" = 0 ] || [ "$i" = 3 ] || ! grep -q -E 'code STREAM_ERROR\).*(EOF|TLS handshake timeout|connection reset|connection refused|i/o timeout)' "$so" "$se"; then
+            break
+          fi
+          echo "LLM provider network error; retrying the invoke ($i/3)" >&2
+          cat "$se" >&2
+          sleep 10
+        done
+        cat "$so"; cat "$se" >&2; rm -f "$so" "$se"
+        return "$rc"
+      fi
+      if [ "${1:-}" = agent ] && [ "${2:-}" = session ] && [ "${3:-}" = delete ]; then
+        for i in $(seq 1 24); do
+          out=$(command kagent "$@" 2>&1) && rc=0 || rc=$?
+          if [ "$rc" = 0 ] || ! grep -q -E 'not yet settled|has not settled' <<<"$out"; then
+            printf '%s\n' "$out"; return "$rc"
+          fi
+          echo "Session runtime not settled yet; retrying the delete ($i/24)" >&2
+          sleep 5
+        done
+        printf '%s\n' "$out"; return "$rc"
+      fi
+      command kagent "$@"
+    }
+    {{< /doc-test >}}
