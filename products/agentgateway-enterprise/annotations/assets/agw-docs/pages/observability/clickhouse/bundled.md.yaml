@@ -195,8 +195,9 @@ hidden:
     #   * "Update CPU and memory": the upgrade applies new limits to the pod.
     #   * "Change the server configuration": changed settings reach both ConfigMaps
     #     and ClickHouse starts with them.
-    #   * "Change other settings": the image, probe, and emptyDir values upgrade and
-    #     the pod becomes ready with the image from the values file.
+    #   * "Change other settings": the image, metrics port, probe, and emptyDir
+    #     values upgrade, the pod becomes ready with the image from the values
+    #     file, and the Service and the server config use the new metrics port.
     #   * "Recover after a restart": the k8sobjects collector restart repopulates
     #     otel_k8sobjects_json after the storage migration emptied the database.
     #   * "Query data directly": the page's two queries, run with --query.
@@ -208,8 +209,6 @@ hidden:
     #     limits only.
     #   * The image from "Change other settings": my-registry.example.com does not
     #     exist, so the test uses the public repository with the same tag.
-    #   * The ClickHouse metrics port: ui.clickhouse.metrics.port is not read by the
-    #     chart at v2026.12.1, so the test does not check the port.
     #   * The interactive clickhouse-client shell: CI has no TTY.
     {{< /doc-test >}}
 - after:
@@ -375,7 +374,9 @@ hidden:
              tag: {{< reuse "agw-docs/versions/clickhouse-agentgateway.md" >}}
            metrics:
              enabled: true
-             port: 9364
+           ports:
+             clickhouse:
+               metrics: 9364
            readinessProbe:
              initialDelaySeconds: 30
            persistentVolume:
@@ -413,6 +414,11 @@ hidden:
        echo "image=$image readiness delay=$delay"
        [ "$image" = "clickhouse/clickhouse-server:{{< reuse "agw-docs/versions/clickhouse-agentgateway.md" >}}" ]
        [ "$delay" = "30" ]
+       metrics_port=$(kubectl get service enterprise-agentgateway-clickhouse -n {{< reuse "agw-docs/snippets/namespace.md" >}} -o jsonpath='{.spec.ports[?(@.name=="http-metrics")].port}')
+       server_cfg=$(kubectl get configmap {{< reuse "agw-docs/snippets/helm-agentgateway.md" >}}-clickhouse-config -n {{< reuse "agw-docs/snippets/namespace.md" >}} -o yaml)
+       echo "metrics port=$metrics_port"
+       [ "$metrics_port" = "9364" ]
+       [[ "$server_cfg" == *"port: 9364"* ]]
        {{< /doc-test >}}
 - after:
     section: Recover after a restart
