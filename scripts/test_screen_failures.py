@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Tests for screen_failures.py and the pending cap in annotations.py.
+
+Run: python3 -m unittest discover -s scripts -p 'test_*.py'
+"""
+import datetime as dt
+import json
+import pathlib
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
+import annotations as A  # noqa: E402
+import screen_failures as s  # noqa: E402
+
+TODAY = dt.date(2026, 12, 15)
+
+
+def failure(key, output, step=True, **extra):
+    return {"key": key, "page": key.split("::")[0], "test": "t", "type": "functional",
+            "step": {"kind": "setup", "file": "p.md", "line": 3, "command": "kubectl apply -f x.yaml"} if step else None,
+            "output": output, **extra}
+
+
+class SignatureTests(unittest.TestCase):
+    def sig(self, output, **kw):
+        r = s.signature(failure("p.md::t", output, **kw))
+        return r and r[0]
+
+    def test_kind_create_failure_without_a_step(self):
+        self.assertEqual(self.sig("Creating cluster ...\nERROR: failed to create cluster: node(s) failed", step=False),
+                         "cluster never came up")
+
+    def test_kind_create_failure_in_a_page_step_is_the_pages(self):
+        self.assertIsNone(self.sig("ERROR: failed to create cluster: bad config", step=True))
+
+    def test_image_pull_timeout(self):
+        out = ('Warning Failed pod/x Failed to pull image "cr.kgateway.dev/x:v1": rpc error: failed to do request: '
+               'Head "https://cr.kgateway.dev/v2/x": dial tcp 1.2.3.4:443: i/o timeout')
+        self.assertEqual(self.sig("timed out waiting", image_pull_errors=out), "image pull timeout or rate limit")
+
+    def test_image_pull_not_found_is_not_screened(self):
+        out = 'Failed to pull image "cr.kgateway.dev/x:v9": rpc error: manifest unknown: not found'
+        self.assertIsNone(self.sig("ErrImagePull", image_pull_errors=out))
+
+    def test_docker_hub_rate_limit(self):
+        self.assertEqual(self.sig("toomanyrequests: You have reached your unauthenticated pull rate limit."),
+                         "registry rate limit")
+
+    def test_product_429_is_not_screened(self):
+        # A rate limit guide's own check sees a 429 from the gateway.
+        self.assertIsNone(self.sig("< HTTP/1.1 429 Too Many Requests\nexpected 200"))
+
+    def test_missing_credential(self):
+        self.assertEqual(self.sig("line 4: OPENAI_API_KEY: unbound variable"), "missing credential")
+
+    def test_other_unbound_variable_is_not_screened(self):
+        self.assertIsNone(self.sig("line 4: GATEWAY_IP: unbound variable"))
+
+    def test_api_server_refused(self):
+        self.assertEqual(self.sig("The connection to the server 127.0.0.1:41235 was refused - did you specify "
+                                  "the right host or port?"), "API server unreachable")
+
+    def test_localhost_gateway_refused_is_not_screened(self):
+        self.assertIsNone(self.sig("curl: (7) Failed to connect to localhost port 3000: Connection refused"))
+
+    def test_schema_failures_are_never_screened(self):
+        f = failure("p.md::t::schema", "toomanyrequests: You have reached your pull rate limit", type="schema")
+        self.assertIsNone(s.signature(f))
+
+
+class FingerprintTests(unittest.TestCase):
+    def test_noise_does_not_change_the_hash(self):
+        a = failure("k::t", "2026-12-14T03:01:02Z pod/agw-7d9f8c6b5d-x2k9p not ready after 120s at 10.244.0.5:8080")
+        b = failure("k::t", "2026-12-15T04:11:22.123Z pod/agw-5c4b7f9d8b-qw7zt not ready after 95s at 10.244.1.7:8080")
+        self.assertEqual(s.fingerprint(a), s.fingerprint(b))
+
+    def test_a_different_error_changes_the_hash(self):
+        a = failure("k::t", "error: field spec.foo not found")
+        b = failure("k::t", "error: field spec.bar not found")
+        self.assertNotEqual(s.fingerprint(a), s.fingerprint(b))
+
+    def test_line_moves_do_not_change_the_hash(self):
+        a, b = failure("k::t", "boom"), failure("k::t", "boom")
+        b["step"]["line"] = 99
+        self.assertEqual(s.fingerprint(a), s.fingerprint(b))
+
+
+class ScreenTests(unittest.TestCase):
+    def test_cap_is_stable_and_after_screening(self):
+        fs = [failure(f"p{i}.md::t", "real error") for i in (5, 1, 4, 2, 3)]
+        fs.append(failure("p0.md::t", "toomanyrequests: You have reached your pull rate limit"))
+        res = s.screen(fs, {}, TODAY, 3)
+        self.assertEqual([f["key"] for f in res["to_model"]], ["p1.md::t", "p2.md::t", "p3.md::t"])
+        self.assertEqual([f["key"] for f in res["deferred"]], ["p4.md::t", "p5.md::t"])
+        self.assertEqual([p["row"]["key"] for p in res["prescreened"]], ["p0.md::t"])
+        self.assertEqual(res["prescreened"][0]["row"]["screened"], "pattern")
+
+    def test_memory_skips_an_unchanged_failure(self):
+        f = failure("p.md::t", "product returns 500")
+        mem = {"p.md::t": {"hash": s.fingerprint(f), "kind": "product", "date": "2026-12-10", "reason": "bug"}}
+        res = s.screen([f], mem, TODAY, 3)
+        self.assertEqual(res["to_model"], [])
+        row = res["prescreened"][0]["row"]
+        self.assertEqual((row["kind"], row["screened"], row["since"]), ("product", "memory", "2026-12-10"))
+        self.assertIn("Unchanged since 2026-12-10, verdict product", row["reason"])
+
+    def test_memory_expires_after_seven_days(self):
+        f = failure("p.md::t", "product returns 500")
+        mem = {"p.md::t": {"hash": s.fingerprint(f), "kind": "product", "date": "2026-12-08"}}
+        self.assertEqual(len(s.screen([f], mem, TODAY, 3)["to_model"]), 1)
+
+    def test_memory_ignored_when_the_output_changed(self):
+        f = failure("p.md::t", "a new error")
+        mem = {"p.md::t": {"hash": "nope", "kind": "unknown", "date": "2026-12-14"}}
+        self.assertEqual(len(s.screen([f], mem, TODAY, 3)["to_model"]), 1)
+
+
+class MergeAndRememberTests(unittest.TestCase):
+    def test_merge_adds_rows_and_failures_once(self):
+        f = failure("p0.md::t", "toomanyrequests: You have reached your pull rate limit")
+        state = s.screen([f], {}, TODAY, 3)
+        summary, failures = s.merge(state, {"failures": []}, [])
+        summary, failures = s.merge(state, summary, failures)
+        self.assertEqual([r["key"] for r in summary["failures"]], ["p0.md::t"])
+        self.assertEqual([x["key"] for x in failures], ["p0.md::t"])
+
+    def test_merge_refuses_a_row_that_carries_a_fix(self):
+        state = {"prescreened": [{"failure": {"key": "k"}, "row": {"key": "k", "kind": "content", "fix": True,
+                                                                   "files": ["x"]}}]}
+        summary, failures = s.merge(state, {}, [])
+        self.assertEqual(summary["failures"], [])
+        self.assertEqual(failures, [])
+
+    def test_remember_keeps_only_non_fixable_model_verdicts(self):
+        state = {"hashes": {"a": "h1", "b": "h2", "c": "h3", "d": "h4"}}
+        summary = {"failures": [
+            {"key": "a", "kind": "product", "fix": False, "reason": "bug"},
+            {"key": "b", "kind": "content", "fix": True, "files": ["x"]},
+            {"key": "c", "kind": "environment", "fix": False, "screened": "pattern"},
+            {"key": "d", "kind": "unknown", "fix": False, "screened": "memory"},
+        ]}
+        old = {"b": {"hash": "h2", "kind": "unknown", "date": "2026-12-14"},
+               "d": {"hash": "h4", "kind": "unknown", "date": "2026-12-12"},
+               "z": {"hash": "x", "kind": "product", "date": "2026-11-01"}}
+        out = s.remember(state, summary, old, TODAY)
+        self.assertEqual(sorted(out), ["a", "d"])
+        self.assertEqual(out["a"], {"hash": "h1", "kind": "product", "date": "2026-12-15", "reason": "bug"})
+        self.assertEqual(out["d"]["date"], "2026-12-12")
+
+    def test_cli_round_trip_with_missing_memory(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = pathlib.Path(d)
+            (d / "c.json").write_text(json.dumps([failure("p.md::t", "boom")]))
+            s.main(["screen", "--failures", str(d / "c.json"), "--memory", str(d / "none.json"),
+                    "--today", "2026-12-15", "--max", "3", "--out", str(d / "f.json"),
+                    "--state", str(d / "st.json"), "--deferred", str(d / "def.json")])
+            (d / "sum.json").write_text(json.dumps({"failures": [{"key": "p.md::t", "kind": "unknown",
+                                                                  "fix": False, "reason": "?"}]}))
+            s.main(["remember", "--state", str(d / "st.json"), "--summary", str(d / "sum.json"),
+                    "--memory", str(d / "none.json"), "--today", "2026-12-15", "--out", str(d / "m.json")])
+            mem = json.loads((d / "m.json").read_text())
+            res = s.screen(json.loads((d / "c.json").read_text()), mem, TODAY, 3)
+            self.assertEqual(res["to_model"], [])
+
+
+class PendingCapTests(unittest.TestCase):
+    def test_pending_max_takes_whole_pages_in_order(self):
+        rows = [{"page": p, "kind": "tag", "label": l, "annotation": f"{p}.yaml"}
+                for p, l in [("b.md", "1"), ("a.md", "1"), ("c.md", "1"), ("a.md", "2"), ("d.md", "1")]]
+        orig = A.pending
+        A.pending = lambda _d: rows
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                args = type("Args", (), {"annotations": d, "json": f"{d}/p.json", "max": 3,
+                                         "deferred": f"{d}/def.json"})()
+                A.cmd_pending(args)
+                kept = json.loads(pathlib.Path(f"{d}/p.json").read_text())
+                deferred = json.loads(pathlib.Path(f"{d}/def.json").read_text())
+        finally:
+            A.pending = orig
+        self.assertEqual(sorted({r["page"] for r in kept}), ["a.md", "b.md", "c.md"])
+        self.assertEqual(len([r for r in kept if r["page"] == "a.md"]), 2)
+        self.assertEqual([r["page"] for r in deferred], ["d.md"])
+
+
+if __name__ == "__main__":
+    unittest.main()

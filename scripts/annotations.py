@@ -1339,6 +1339,25 @@ def pending(annotations_dir: Path) -> List[dict]:
 def cmd_pending(args) -> int:
     """List the markup still marked needs update, the work a person or the fixer picks up."""
     rows = pending(Path(args.annotations))
+    # --max caps the work by PAGE, not by row: the fix check holds every piece
+    # on a page the agent touches to attaching or `unresolved`, so a page is
+    # taken whole or not at all. Pages are taken in sorted order, so the ones
+    # left over come first on a later run. Why a cap: the daily fixer's model
+    # key has a spend cap ($20/hour), and each page is one more thing it reads.
+    if args.max and args.max > 0:
+        pages = sorted({r["page"] for r in rows})
+        keep = set(pages[: args.max])
+        deferred = [r for r in rows if r["page"] not in keep]
+        rows = [r for r in rows if r["page"] in keep]
+        if deferred:
+            print(f"{len(pages) - len(keep)} page(s) ({len(deferred)} piece(s)) deferred to a later run "
+                  f"(--max {args.max})")
+        if args.deferred:
+            Path(args.deferred).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.deferred).write_text(json.dumps(deferred, indent=2) + "\n", encoding="utf-8")
+    elif args.deferred:
+        Path(args.deferred).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.deferred).write_text("[]\n", encoding="utf-8")
     if args.json:
         Path(args.json).parent.mkdir(parents=True, exist_ok=True)
         Path(args.json).write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
@@ -1457,6 +1476,9 @@ def main(argv=None) -> int:
     p = sub.add_parser("pending", help=cmd_pending.__doc__)
     p.add_argument("--annotations", required=True)
     p.add_argument("--json", help="also write the rows here as JSON")
+    p.add_argument("--max", type=int, default=0,
+                   help="list the markup of at most this many pages, in sorted page order (0 = all)")
+    p.add_argument("--deferred", help="with --max, write the rows left over here as JSON")
     p.set_defaults(fn=cmd_pending)
 
     p = sub.add_parser("externalize", help=cmd_externalize.__doc__)

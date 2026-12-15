@@ -160,7 +160,8 @@ def listed(summary: dict, key: str, errors: List[str]) -> List[Tuple[str, str]]:
 
 def check(root: Path, repo: Path, adir_rel: str, base: str, pending: List[dict], summary: dict,
           private: bool, changes: Optional[List[dict]] = None, also_changed: Tuple[str, ...] = (),
-          exempt_pages: Optional[Set[str]] = None, manifest_edits: Set[str] = frozenset()) -> List[str]:
+          exempt_pages: Optional[Set[str]] = None, manifest_edits: Set[str] = frozenset(),
+          deferred: Set[Tuple[str, str]] = frozenset()) -> List[str]:
     errors: List[str] = []
     exempt_pages = exempt_pages or set()
     changes = [] if changes is None else changes
@@ -210,7 +211,10 @@ def check(root: Path, repo: Path, adir_rel: str, base: str, pending: List[dict],
         text = text_path.read_text(encoding="utf-8")
         _, placements, _ = A.attach(text, ann)
         for p in placements:
-            if p.state == A.NEEDS_UPDATE and (page, p.label) not in unresolved:
+            # A deferred piece (annotations.py pending --max left it for a later
+            # run, to keep the fixer's model spend under its $20/hour cap) was
+            # not this run's work: a page edited for a failure may still carry it.
+            if p.state == A.NEEDS_UPDATE and (page, p.label) not in unresolved and (page, p.label) not in deferred:
                 errors.append(f"{page}: {p.kind} {p.label} still does not attach and is not listed under `unresolved`")
 
         for label, sim in edited_checks(old, ann):
@@ -250,7 +254,12 @@ def main(argv=None) -> int:
                                            "failing test and are re-run instead of held to the small-edit rule")
     ap.add_argument("--manifest-edits", help="candidate_manifest.py --edits-out: the tests.yaml files it changed "
                                              "(checked by failure_fix_check.py)")
+    ap.add_argument("--deferred", help="annotations.py pending --deferred: needs-update markup left for a later "
+                                       "run, which may still not attach on a page this run changed")
     args = ap.parse_args(argv)
+    deferred: Set[Tuple[str, str]] = set()
+    if args.deferred and Path(args.deferred).exists():
+        deferred = {(r["page"], r["label"]) for r in json.loads(Path(args.deferred).read_text(encoding="utf-8"))}
     exempt = set()
     if args.exempt_pages and Path(args.exempt_pages).exists():
         exempt = {l.strip() for l in Path(args.exempt_pages).read_text(encoding="utf-8").splitlines() if l.strip()}
@@ -263,7 +272,7 @@ def main(argv=None) -> int:
     try:
         summary = json.loads(Path(args.summary).read_text(encoding="utf-8"))
         errors = check(Path(args.root), Path(args.repo), args.annotations, args.base, pending, summary, args.private,
-                       changes, tuple(args.also_changed), exempt, manifest_edits)
+                       changes, tuple(args.also_changed), exempt, manifest_edits, deferred)
     except (OSError, ValueError) as e:
         errors = [f"summary: {e}"]
     if args.changes_out:

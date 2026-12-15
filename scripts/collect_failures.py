@@ -98,6 +98,12 @@ def collect(results: dict, suite: str, run_url: str = "", consumer_root: pathlib
             entry["step"] = None
             output = r.get("error") or ""
         entry["output"] = str(output)[-OUTPUT_CHARS:]
+        # The cluster's image pull events, when the runner recorded any. A pull
+        # that failed shows only there, not in the step's output, and
+        # screen_failures.py reads it to report a registry outage without
+        # calling the model (the fixer's model key is capped at $20/hour).
+        if r.get("image_pull_errors"):
+            entry["image_pull_errors"] = str(r["image_pull_errors"])[-OUTPUT_CHARS:]
         out.append(entry)
     return out
 

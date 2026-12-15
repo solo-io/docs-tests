@@ -886,6 +886,17 @@ the failing scenario passes on a cluster with the fix applied, and nothing reach
    and `step.upstream_file` name that page. A content fix goes there, not in the
    shell.
 
+   In the daily fixer, `scripts/screen_failures.py` then trims the list before the
+   model sees it, because the model's key has a spend cap. A failure whose output
+   matches a narrow environment signature (a kind cluster that never came up, an
+   image pull timeout or rate limit, a registry or GitHub API rate limit, a missing
+   credential) is reported as `environment` without the model. A failure whose step
+   and output are unchanged since a `product`, `environment`, or `unknown` verdict of
+   the last seven days is reported again with that verdict. Both rows carry
+   `screened` in the summary. Of the rest, three go to the model in key order, and the
+   others wait for a later run. Markup that needs update is capped the same way, three
+   pages a run (`annotations.py pending --max 3`).
+
 2. **Read the failure, then the pages.** Start from the step's command and output.
    Open the step's page and the scenario's page, and follow each
    `{{< reuse "..." >}}` to the file it pulls in. The page you edit is usually a
