@@ -1,0 +1,106 @@
+format: 1
+source: assets/agw-docs/pages/resiliency/timeouts/response-idle.md
+blocks:
+- 48483f20c8872de9 yaml
+- 443cc20c0b055c03 yaml
+- 4d7203e0be7e7add sh
+- e998da507732a4a7 sh
+- 706070e726bc30d2 console
+- c303711538a0671f sh
+- bbf19ff857c4ee9e sh
+- 82b062a7ea21682e console
+- 741dd7e9e5fdbd56 sh
+tags:
+- paths: response-idle
+  block: 0
+  fingerprint: 48483f20c8872de9
+  lang: yaml
+  lines: 16c71da1 8c67597e 56bf9360 8c8c4228 28120325 0f10c5bc 36184fa5 301e1bfa 517d5f0c d3d416e7 2d157081 8af957d1 3de9d845 b733d726 aeca2b3d bf068a96 18ac61ad 94ae491e 80e9487c bca8e5f7 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="response-idle"
+    only: true
+    lead: ' '
+- paths: response-idle
+  block: 1
+  fingerprint: 443cc20c0b055c03
+  lang: yaml
+  lines: 16c71da1 fbc30693 7f57603a 8c8c4228 28120325 0f10c5bc 36184fa5 588a5d84 b5a028c9 56bf9360 28120325 e4f6a86d dbf95901 b6b9f7eb abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="response-idle"
+    only: true
+    lead: ' '
+- paths: response-idle
+  block: 8
+  fingerprint: 741dd7e9e5fdbd56
+  lang: sh
+  lines: 186b3396 702e8469
+  preview: kubectl delete {{< reuse "agw-docs/snippets/policy.md" >}} httpbin-idle -n httpb
+  form:
+    attr: paths="response-idle"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 1
+    fingerprint: 443cc20c0b055c03
+    lang: yaml
+    lines: 16c71da1 fbc30693 7f57603a 8c8c4228 28120325 0f10c5bc 36184fa5 588a5d84 b5a028c9 56bf9360 28120325 e4f6a86d dbf95901 b6b9f7eb abc56510
+    preview: kubectl apply -f- <<EOF
+  content: |-
+    {{< doc-test paths="response-idle" >}}
+    YAMLTest -f - <<'EOF'
+    - name: wait for httpbin-idle HTTPRoute to be accepted
+      wait:
+        target:
+          kind: HTTPRoute
+          metadata:
+            namespace: httpbin
+            name: httpbin-idle
+        jsonPath: "$.status.parents[0].conditions[?(@.type=='Accepted')].status"
+        jsonPathExpectation:
+          comparator: equals
+          value: "True"
+        polling:
+          timeoutSeconds: 300
+          intervalSeconds: 5
+    - name: wait for httpbin-idle policy to be accepted
+      wait:
+        target:
+          kind: {{< reuse "agw-docs/snippets/policy.md" >}}
+          metadata:
+            namespace: httpbin
+            name: httpbin-idle
+        jsonPath: "$.status.ancestors[0].conditions[?(@.type=='Accepted')].status"
+        jsonPathExpectation:
+          comparator: equals
+          value: "True"
+        polling:
+          timeoutSeconds: 300
+          intervalSeconds: 5
+    EOF
+
+    for i in $(seq 1 60); do
+      curl -s --max-time 5 -o /dev/null "http://${INGRESS_GW_ADDRESS}:80/drip?duration=1&numbytes=1&delay=0" -H "host: idle.example" && break
+      sleep 2
+    done
+
+    partial_body=/tmp/doc-test-response-idle-partial
+    partial_status=$(curl -s -o "$partial_body" -w '%{http_code}' --max-time 8 \
+      "http://${INGRESS_GW_ADDRESS}:80/drip?duration=9&numbytes=3&delay=0" -H "host: idle.example") && partial_exit=0 || partial_exit=$?
+    partial_bytes=$(wc -c < "$partial_body" | tr -d ' ')
+    if [ "$partial_status" != "200" ] || [ "$partial_exit" != "18" ] || [ "$partial_bytes" -ge 3 ]; then
+      echo "expected idle timeout to cut the response short; status=${partial_status} exit=${partial_exit} bytes=${partial_bytes}"
+      exit 1
+    fi
+
+    complete_body=/tmp/doc-test-response-idle-complete
+    complete_status=$(curl -s -o "$complete_body" -w '%{http_code}' --max-time 12 \
+      "http://${INGRESS_GW_ADDRESS}:80/drip?duration=5&numbytes=10&delay=0" -H "host: idle.example") && complete_exit=0 || complete_exit=$?
+    complete_bytes=$(wc -c < "$complete_body" | tr -d ' ')
+    if [ "$complete_status" != "200" ] || [ "$complete_exit" != "0" ] || [ "$complete_bytes" != "10" ]; then
+      echo "expected active response to complete; status=${complete_status} exit=${complete_exit} bytes=${complete_bytes}"
+      exit 1
+    fi
+    {{< /doc-test >}}

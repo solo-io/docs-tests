@@ -1,0 +1,37 @@
+format: 1
+source: assets/agw-docs/pages/observability/metrics/dataplane-intro.md
+blocks:
+- 697eb961cc251eff sh
+- 3ba1eb027a24ea2f sh
+- f68ffb735edb8655 yaml
+hidden:
+- after:
+    block: 1
+    fingerprint: 3ba1eb027a24ea2f
+    lang: sh
+    lines: 3ba1eb02
+    preview: curl http://localhost:15020/metrics
+  content: |-
+    {{< doc-test paths="dataplane" >}}
+    YAMLTest -f - <<'EOF'
+    - name: data plane metrics endpoint returns metrics
+      retries: 3
+      http:
+        url: "http://localhost:15020"
+        path: /metrics
+        method: GET
+      source:
+        type: pod
+        usePortForward: true
+        selector:
+          kind: Deployment
+          metadata:
+            namespace: agentgateway-system
+            name: agentgateway-proxy
+      expect:
+        statusCode: 200
+        bodyContains:
+        - "agentgateway_build_info"
+        - "agentgateway_config_synchronized"
+    EOF
+    {{< /doc-test >}}
