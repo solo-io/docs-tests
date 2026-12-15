@@ -1,5 +1,6 @@
 format: 1
 source: assets/agw-docs/pages/install/identity-service-operate.md
+previews: false
 blocks:
 - 2de6de59faa85f6a sh
 - 6cf9f490ae8ed81f sh
@@ -14,7 +15,6 @@ tags:
   fingerprint: 2de6de59faa85f6a
   lang: sh
   lines: 9b7ce627 bc779bd3
-  preview: kubectl get secret enterprise-agentgateway-identity-kek -n {{< reuse "agw-docs/s
   form:
     attr: paths="identity-service-operate"
     only: true
@@ -24,7 +24,6 @@ tags:
   fingerprint: 6cf9f490ae8ed81f
   lang: sh
   lines: 6cf9f490
-  preview: kubectl get enterpriseidentityconfig default -n {{< reuse "agw-docs/snippets/nam
   form:
     attr: paths="identity-service-operate"
     only: true
@@ -34,7 +33,6 @@ tags:
   fingerprint: ab38585a9bacd21f
   lang: sh
   lines: ab38585a
-  preview: kubectl logs deploy/enterprise-agentgateway-identity -n {{< reuse "agw-docs/snip
   form:
     attr: paths="identity-service-operate"
     only: true
@@ -45,7 +43,6 @@ hidden:
     fingerprint: 2de6de59faa85f6a
     lang: sh
     lines: 9b7ce627 bc779bd3
-    preview: kubectl get secret enterprise-agentgateway-identity-kek -n {{< reuse "agw-docs/s
   content: |2-
        {{< doc-test paths="identity-service-operate" >}}
        # ============================================================================
@@ -98,7 +95,6 @@ hidden:
     fingerprint: 6cf9f490ae8ed81f
     lang: sh
     lines: 6cf9f490
-    preview: kubectl get enterpriseidentityconfig default -n {{< reuse "agw-docs/snippets/nam
   content: |2-
        {{< doc-test paths="identity-service-operate" >}}
        CUSTODY=$(kubectl get enterpriseidentityconfig default -n {{< reuse "agw-docs/snippets/namespace.md" >}} -o jsonpath='{.status.custody}')
@@ -110,7 +106,6 @@ hidden:
     fingerprint: ab38585a9bacd21f
     lang: sh
     lines: ab38585a
-    preview: kubectl logs deploy/enterprise-agentgateway-identity -n {{< reuse "agw-docs/snip
   content: |2-
        {{< doc-test paths="identity-service-operate" >}}
        OPENED=$(kubectl logs deploy/enterprise-agentgateway-identity -n {{< reuse "agw-docs/snippets/namespace.md" >}} | grep "identity store opened" | tail -n1) || true
@@ -122,7 +117,6 @@ hidden:
     fingerprint: 053c88dbc59ffbac
     lang: sql
     lines: 72d07e15 6a72a783 97fce318
-    preview: DELETE FROM connector_grants WHERE custody = '<old custody>';
   content: |2-
        {{< doc-test paths="identity-service-operate" >}}
        # Mirror of the SQL above, against the test PostgreSQL from the setup guide,
@@ -138,7 +132,6 @@ hidden:
     fingerprint: 8dcd2ab0a2ef2570
     lang: yaml
     lines: 36184fa5 a823082e 0eeed004 6f812063 65a6496e
-    preview: 'spec:'
   content: |-
     {{< doc-test paths="identity-service-operate" >}}
     # Mirror of the spec.maintenance fragment above.
@@ -148,7 +141,7 @@ hidden:
     kubectl wait enterpriseidentityconfig/default -n {{< reuse "agw-docs/snippets/namespace.md" >}} --for=condition=Accepted --timeout=60s
     {{< /doc-test >}}
 - after:
-    section: Troubleshoot the identity service
+    section: h:c1b6681b7c118d87
     line: 7e4e1cdf6e6d50d2
     occurrence: 0
     words: b9776d7d 689f6a62 9df6b026 f480ffb2 b9776d7d cba06b57 3549b002 4720f81c d3e13763 fcbcf165 3549b002 34a04005 d67e2e94 073c1634 8753d170 cba06b57 2bb80d53 8753d170 11507a0e f329e3a3 b9776d7d 6da06335 3549b002 28e5ebab 58296753 b9776d7d 3549b002 2bb80d53 b9776d7d 689f6a62 9df6b026 961eb436 254bb97b 683a62ce 663ea1bf ae448ac8 3549b002
@@ -157,7 +150,6 @@ hidden:
       fingerprint: 8dcd2ab0a2ef2570
       lang: yaml
       lines: 36184fa5 a823082e 0eeed004 6f812063 65a6496e
-      preview: 'spec:'
   content: |-
     {{< doc-test paths="identity-service-operate" >}}
     # Change trusted issuers: subjectClaim. The change applies without a restart.
