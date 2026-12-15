@@ -83,6 +83,12 @@ hidden:
                requests:
                  cpu: 50m
        EOF
+       # The UI backend request goes under the existing backend: key, because a
+       # second backend: key would break the oidc settings above. At the default
+       # 250m, the new UI pod could not be scheduled next to the old one during a
+       # later rollout, such as the identity service setup's UI upgrade.
+       sed -i '/^  backend:$/a\    resources:\n      requests:\n        cpu: 50m' solo-ui-values.yaml
+       grep -A3 -x '  backend:' solo-ui-values.yaml | grep -q 'cpu: 50m' || { echo "UI backend CPU override not applied"; exit 1; }
        {{< /doc-test >}}
 - after:
     block: 3
