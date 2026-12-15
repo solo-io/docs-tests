@@ -1,0 +1,94 @@
+format: 1
+source: assets/agw-docs/pages/agentgateway/ai-assistant.md
+blocks:
+- 9c6c4c786b5c2f6e sh
+- 5a8e618bf6fa3857 sh
+- c932cd1245d0b0ff sh
+- 27d30062d109ea92 sh
+- e948251ebf675f3b text
+- 03ee44b88ab5f5d1 text
+- 302ff01a3e74c858 text
+- 82887675b090821c text
+- 9e897d6c5fa96311 text
+- 7be06b07acb897ea text
+- 71df080058ea1432 text
+- a1cabae4217a9c08 text
+- 03b60e643e77172f sh
+- bd88d37f856021a1 sh
+tags:
+- paths: ai-assistant
+  block: 0
+  fingerprint: 9c6c4c786b5c2f6e
+  lang: sh
+  lines: 9c6c4c78
+  preview: 'npx skills add https://agentgateway.dev --skill {{< param skillName >}} --agent '
+  form:
+    attr: paths="ai-assistant"
+    only: true
+    lead: ' '
+- paths: ai-assistant
+  block: 1
+  fingerprint: 5a8e618bf6fa3857
+  lang: sh
+  lines: 5a8e618b
+  preview: 'npx skills add https://agentgateway.dev --skill {{< param skillName >}} --agent '
+  form:
+    attr: paths="ai-assistant"
+    only: true
+    lead: ' '
+- paths: ai-assistant
+  block: 12
+  fingerprint: 03b60e643e77172f
+  lang: sh
+  lines: 91437128 ee864c91
+  preview: npx skills list --json
+  form:
+    attr: paths="ai-assistant"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    section: Install and load the skill
+    line: 0c15fabf61bb8edd
+    occurrence: 0
+    words: 75857a45 4d040d3f 244210e4 33317878 a3b142af ca978112 97b05602 324373d8 2315397a 663ea1bf 1e142e62 b9776d7d d7cbbb68 9c53c074 75857a45 8098f357 c97ace4c b9776d7d 9c0d294c 043a7187 81e766d8 d0b4ba23 b9776d7d 10f5f77e a3ce0b61 b9776d7d 747a8f39 043a7187 97b05602 9c53c074 ed7002b4 e244f187 fa51fd49 9390298f 9c53c074 7175517a 4ea5ee68 5ca4f385 663ea1bf 5fbde9bb bb0347a4 9f584196 bb8c8605 1e142e62 75857a45 b9776d7d 41cf6794 e2885f2b 3e194352 3aeb0024 56e57ada 747a8f39 dc9c5edb 0d6e4079 32c1cf49 15eaa752 dd5ace9e b8d31e85 b9776d7d 9c53c074 5a41ac42
+    block_before: null
+  content: |-
+    {{< doc-test paths="ai-assistant" >}}
+    # No assistant or LLM needed: the test installs the skill files and checks them.
+    # Work in an empty project folder, and let npx install the skills CLI without a prompt.
+    DOC_TEST_DIR=$(mktemp -d)
+    cd "$DOC_TEST_DIR"
+    export npm_config_yes=true
+    {{< /doc-test >}}
+- after:
+    section: Install and load the skill
+    line: 600fe1bb59e46b50
+    occurrence: 0
+    words: 32d3feda
+    block_before:
+      block: 1
+      fingerprint: 5a8e618bf6fa3857
+      lang: sh
+      lines: 5a8e618b
+      preview: 'npx skills add https://agentgateway.dev --skill {{< param skillName >}} --agent '
+  content: |-
+    {{< doc-test paths="ai-assistant" >}}
+    # Each agent's project skill folder has the skill, under the name the page invokes.
+    for dir in .claude/skills .agents/skills; do
+      test -f "$dir/{{< param skillName >}}/SKILL.md" || { echo "missing $dir/{{< param skillName >}}/SKILL.md"; exit 1; }
+      grep -qx "name: {{< param skillName >}}" "$dir/{{< param skillName >}}/SKILL.md" || { echo "$dir SKILL.md has the wrong name"; exit 1; }
+    done
+    {{< /doc-test >}}
+- after:
+    block: 12
+    fingerprint: 03b60e643e77172f
+    lang: sh
+    lines: 91437128 ee864c91
+    preview: npx skills list --json
+  content: |-
+    {{< doc-test paths="ai-assistant" >}}
+    test -f .claude/skills/{{< param skillName >}}/SKILL.md || { echo "update removed the skill"; exit 1; }
+    cd /
+    rm -rf "$DOC_TEST_DIR"
+    {{< /doc-test >}}
