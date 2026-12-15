@@ -81,8 +81,6 @@ skip:
 - page: about/policies/_index.md
 - page: about/policies/merging.md
 - page: about/proxies.md
-- page: ai-assistant.md
-  reason: "Installs a skill into an AI coding assistant, which needs the assistant and an LLM account."
 - page: install/_index.md
 - page: integrations/_index.md
 - page: integrations/aws-elb/_index.md
@@ -301,6 +299,12 @@ scenarios:
     - httpbin
     page: traffic-management/session-affinity/session-persistence.md
     path: affinity-session-persistence-policy
+  ai-assistant:
+    # Installs the skill files with the documented commands and checks them.
+    # No assistant or LLM account is needed.
+    type: functional
+    page: ai-assistant.md
+    path: ai-assistant
   airgap-schema:
     type: schema
     page: install/airgap.md

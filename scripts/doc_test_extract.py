@@ -1001,6 +1001,47 @@ class Extractor:
 
         return includes
 
+    @staticmethod
+    def _front_matter(raw: str) -> Dict[str, object]:
+        """The page's YAML front matter as a dict, or {} when it has none or it does not parse."""
+        match = re.match(r"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)", raw, re.DOTALL)
+        if not match:
+            return {}
+        try:
+            import yaml as _yaml
+            data = _yaml.safe_load(match.group(1))
+        except Exception:
+            return {}
+        return data if isinstance(data, dict) else {}
+
+    @staticmethod
+    def _resolve_page_params(text: str, front_matter: Dict[str, object]) -> str:
+        """Replace `{{< param name >}}` with the page's front matter value, as Hugo does.
+
+        A shared asset that a wrapper page reuses can read a value from the
+        wrapper's front matter, such as `skillName`. Hugo looks the name up in the
+        page's front matter (top level, then `params:`), then in site params. Only
+        page values are known here, so a name the page does not set stays as is.
+        """
+        page_params = front_matter.get("params") if isinstance(front_matter.get("params"), dict) else {}
+
+        def lookup(name: str) -> Optional[str]:
+            for source in (front_matter, page_params):
+                value: object = source
+                for part in name.split("."):
+                    # Hugo matches param names without regard to case.
+                    value = next((v for k, v in value.items() if str(k).lower() == part.lower()), None) \
+                        if isinstance(value, dict) else None
+                if isinstance(value, (str, int, float)) and not isinstance(value, bool):
+                    return str(value)
+            return None
+
+        def replace(match: re.Match) -> str:
+            value = lookup(match.group(1))
+            return match.group(0) if value is None else value
+
+        return re.sub(r"\{\{[<%]\s*param\s+\"?([\w.]+)\"?\s*[>%]\}\}", replace, text)
+
     def process_file(self, file_path: Path, depth: int = 0) -> FileResult:
         file_path = file_path.resolve()
         if file_path in self.file_cache:
@@ -1008,6 +1049,7 @@ class Extractor:
 
         raw = self._read_file(file_path)
         expanded = self._expand_text(file_path, raw, depth)
+        expanded = self._resolve_page_params(expanded, self._front_matter(raw))
         code_blocks = self._extract_code_blocks(file_path, expanded)
         code_blocks.extend(self._extract_hidden_shell_blocks(file_path, expanded))
         code_blocks.extend(self._synthesize_assert_blocks(file_path, code_blocks))
