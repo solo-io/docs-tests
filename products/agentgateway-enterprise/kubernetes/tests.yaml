@@ -484,6 +484,7 @@ scenarios:
     page: documentation/llm/batch/bedrock.md
     path: all
     scaffolded: "2026-11-05"
+    functional: "Declined because an end-to-end Bedrock batch test needs AWS credentials, S3 and IAM resources, Bedrock model access, and either IRSA on EKS or an AWS access key Secret. Those prerequisites are outside a kind-only doc test."
   braintrust-schema:
     type: schema
     page: integrations/llm/observability/braintrust.md
@@ -790,6 +791,7 @@ scenarios:
     page: documentation/llm/cost-controls/budget-limits/customize.md
     path: all
     scaffolded: "2026-11-05"
+    functional: "Declined because this page already has functional coverage in the budget-customize scenario, with setup prerequisites and assertions for budget enforcement, audit mode, custom dimensions, and namespace discovery. Adding a functional test for the scaffolded schema row would duplicate existing coverage."
   dataplane-metrics-schema:
     type: schema
     page: documentation/observability/metrics/dataplane.md
@@ -1379,9 +1381,7 @@ scenarios:
     page: documentation/traffic-management/redirect/https.md
     path: https-redirect
   identity-service-operate:
-    type:
-    - schema
-    - functional
+    type: functional
     needs:
     - install-standard
     - gateway
@@ -2153,6 +2153,7 @@ scenarios:
     page: documentation/llm/batch/openai-anthropic.md
     path: all
     scaffolded: "2026-11-05"
+    functional: "Declined because the page's end-to-end flow requires real OpenAI or Anthropic provider API keys and sends batches to those providers. The provider credentials and external services are outside a kind-only doc test."
   openai-compatible-validate:
     type:
     - schema

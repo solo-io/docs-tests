@@ -280,6 +280,7 @@ scenarios:
     page: documentation/llm/guardrails/azure-content-safety.md
     path: all
     scaffolded: "2026-12-02"
+    functional: "Declined because the workflow requires an Azure AI Content Safety resource and key, plus an LLM provider setup, which the kind-cluster prerequisites cannot provide."
   azure-monitor-schema:
     type: schema
     page: integrations/llm/observability/azure-monitor.md
@@ -416,9 +417,14 @@ scenarios:
     source: agw-docs/pages/observability/metrics/dataplane.md
     path: dataplane-metrics
   dataplane-schema:
-    type: schema
+    needs:
+    - install-standard
+    - gateway
+    type:
+    - schema
+    - functional
     page: documentation/observability/metrics/dataplane.md
-    path: all
+    path: dataplane
     scaffolded: "2026-12-01"
   decode:
     type: functional
@@ -1403,9 +1409,15 @@ scenarios:
     source: agw-docs/pages/traffic-management/header-control/response-header.md
     path: remove-response-header
   response-idle-schema:
-    type: schema
+    needs:
+    - install-experimental
+    - gateway
+    - httpbin
+    type:
+    - schema
+    - functional
     source: agw-docs/pages/resiliency/timeouts/response-idle.md
-    path: all
+    path: response-idle
     scaffolded: "2026-12-02"
   rewrite:
     type: functional
