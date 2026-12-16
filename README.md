@@ -893,9 +893,15 @@ the failing scenario passes on a cluster with the fix applied, and nothing reach
    credential) is reported as `environment` without the model. A failure whose step
    and output are unchanged since a `product`, `environment`, or `unknown` verdict of
    the last seven days is reported again with that verdict. Both rows carry
-   `screened` in the summary. Of the rest, three go to the model in key order, and the
-   others wait for a later run. Markup that needs update is capped the same way, three
-   pages a run (`annotations.py pending --max 3`).
+   `screened` in the summary. Of the rest, three go to the model and the others wait
+   for a later run. The three are taken in rotation: a failure that was never sent to
+   the model comes first, then the one that was sent longest ago. The verdict memory
+   keeps the date that each failure was last sent, whatever the verdict was, so three
+   failures that the model cannot fix do not take the three places every day. Without
+   a memory, the order is key order. Markup that needs update is capped the same way,
+   three pages a run (`annotations.py pending --max 3 --today <date>`). With `--today`,
+   the start of the page list moves three pages further each day, so every page gets a
+   turn. The run's step summary names each failure and page that waits.
 
 2. **Read the failure, then the pages.** Start from the step's command and output.
    Open the step's page and the scenario's page, and follow each

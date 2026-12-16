@@ -33,6 +33,7 @@ Commands (see `--help` on each):
 from __future__ import annotations
 
 import argparse
+import datetime
 import difflib
 import hashlib
 import json
@@ -1341,17 +1342,31 @@ def cmd_pending(args) -> int:
     rows = pending(Path(args.annotations))
     # --max caps the work by PAGE, not by row: the fix check holds every piece
     # on a page the agent touches to attaching or `unresolved`, so a page is
-    # taken whole or not at all. Pages are taken in sorted order, so the ones
-    # left over come first on a later run. Why a cap: the daily fixer's model
-    # key has a spend cap ($20/hour), and each page is one more thing it reads.
+    # taken whole or not at all. Why a cap: the daily fixer's model key has a
+    # spend cap, and each page is one more thing it reads.
+    #
+    # Without --today, pages are taken in sorted order. With it, the start of
+    # the list moves by --max pages a day, so pages the fixer cannot resolve do
+    # not hold the places every day while the rest wait. The start comes from
+    # the date alone (nothing is remembered here), so a list that changes
+    # length can repeat or pass a page once; every page still gets a turn.
+    # A date that cannot be read means sorted order.
     if args.max and args.max > 0:
         pages = sorted({r["page"] for r in rows})
-        keep = set(pages[: args.max])
+        start = 0
+        if getattr(args, "today", None) and len(pages) > args.max:
+            try:
+                start = (datetime.date.fromisoformat(args.today).toordinal() * args.max) % len(pages)
+            except (TypeError, ValueError):
+                print(f"::warning::--today {args.today!r} is not a date; taking pages in sorted order")
+        keep = set((pages[start:] + pages[:start])[: args.max])
         deferred = [r for r in rows if r["page"] not in keep]
         rows = [r for r in rows if r["page"] in keep]
         if deferred:
             print(f"{len(pages) - len(keep)} page(s) ({len(deferred)} piece(s)) deferred to a later run "
                   f"(--max {args.max})")
+            for page in sorted({r["page"] for r in deferred}):
+                print(f"  deferred: {page}")
         if args.deferred:
             Path(args.deferred).parent.mkdir(parents=True, exist_ok=True)
             Path(args.deferred).write_text(json.dumps(deferred, indent=2) + "\n", encoding="utf-8")
@@ -1479,6 +1494,8 @@ def main(argv=None) -> int:
     p.add_argument("--max", type=int, default=0,
                    help="list the markup of at most this many pages, in sorted page order (0 = all)")
     p.add_argument("--deferred", help="with --max, write the rows left over here as JSON")
+    p.add_argument("--today", help="YYYY-MM-DD; with --max, start the list --max pages further on each day, "
+                                   "so every page gets a turn")
     p.set_defaults(fn=cmd_pending)
 
     p = sub.add_parser("externalize", help=cmd_externalize.__doc__)

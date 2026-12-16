@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Decide, before the failure fixer's model runs, which failures it needs to see.
 
-WHY: the daily fixer's model key is capped at $20 an hour, so each failure the
+WHY: the daily fixer's model key has a spend cap, so each failure the
 model reads costs room for another. This script takes the list from
 collect_failures.py and takes out the failures that need no model:
 
@@ -20,9 +20,15 @@ collect_failures.py and takes out the failures that need no model:
    durations, addresses, and random pod suffixes). A `content` or `test`
    verdict is never remembered: a fix is tried again every day.
 
-3. OVER THE CAP. Of what is left, the first --max, in key order, go to the
-   model. The rest wait: the order is stable, so they come first once the ones
-   ahead of them are fixed, screened, or remembered.
+3. OVER THE CAP, IN ROTATION. Of what is left, the first --max go to the
+   model and the rest wait. The order is: never sent to the model first, then
+   the one sent longest ago, then key order. The memory keeps, for every
+   failure sent to the model, the date it was last sent, whatever the verdict
+   (`remember` writes it, under ATTEMPTS_KEY). So three failures the model
+   cannot fix do not hold the three places every day: the next day they go to
+   the back, and the ones behind them get a turn. This is separate from rule
+   2, which still skips only `product`, `environment` and `unknown`. With no
+   memory, or one that cannot be read, the order is key order.
 
 Every failure taken out in 1 or 2 still gets a row in the fixer's summary,
 written by `merge` after the model runs, so the run's report lists it, tagged
@@ -34,7 +40,10 @@ written by `merge` after the model runs, so the run's report lists it, tagged
     screen_failures.py remember --state state.json --summary fix-summary.json --memory verdicts.json \\
                                 --today 2026-12-15 --out verdicts.json
 
-The memory file maps a failure key to {"hash", "kind", "date", "reason"}.
+The memory file maps a failure key to {"hash", "kind", "date", "reason"}, and
+ATTEMPTS_KEY to {failure key: the date it was last sent to the model}.
+`remember` with a --summary that does not exist records only those dates, for
+a run whose fix check did not pass.
 """
 from __future__ import annotations
 
@@ -50,6 +59,11 @@ from typing import Dict, List, Optional, Tuple
 MEMORY_DAYS = 7
 REMEMBERED_KINDS = {"product", "environment", "unknown"}
 REASON_CHARS = 300
+# The memory key that holds {failure key: date last sent to the model}. Not a
+# failure key: those are `page::test`.
+ATTEMPTS_KEY = "__attempted__"
+# A date older than this is dropped, which only means "never sent": first in line.
+ATTEMPT_DAYS = 60
 
 # (name, pattern, needs_no_step). needs_no_step: the pattern counts only when
 # the failure has no step, that is, it failed before the scenario's first
@@ -154,6 +168,32 @@ def fresh(entry: dict, today: dt.date) -> bool:
     return 0 <= (today - when).days < MEMORY_DAYS
 
 
+def attempts(memory, today: dt.date) -> Dict[str, str]:
+    """{failure key: date last sent to the model}, without the entries that cannot be read or are too old."""
+    raw = memory.get(ATTEMPTS_KEY) if isinstance(memory, dict) else None
+    out: Dict[str, str] = {}
+    if not isinstance(raw, dict):
+        return out
+    for key, value in raw.items():
+        try:
+            when = dt.date.fromisoformat(value)
+        except (TypeError, ValueError):
+            continue
+        if 0 <= (today - when).days < ATTEMPT_DAYS:
+            out[str(key)] = when.isoformat()
+    return out
+
+
+def rotate(to_model: List[dict], memory, today: dt.date) -> List[dict]:
+    """Never sent first, then sent longest ago, then key order. Key order if the memory cannot be read."""
+    by_key = sorted(to_model, key=lambda f: f["key"])
+    try:
+        last = attempts(memory, today)
+        return sorted(by_key, key=lambda f: (last.get(f["key"], ""), f["key"]))
+    except Exception:  # noqa: BLE001 -- fail safe: today's key order
+        return by_key
+
+
 def screen(failures: List[dict], memory: Dict[str, dict], today: dt.date, max_n: int) -> dict:
     """Split the failures. Returns {"to_model", "prescreened", "deferred", "hashes"}."""
     to_model: List[dict] = []
@@ -171,7 +211,7 @@ def screen(failures: List[dict], memory: Dict[str, dict], today: dt.date, max_n:
                 "public_reason": f"Environment failure ({name}), screened by pattern."}})
             continue
         m = memory.get(f["key"])
-        if m and m.get("hash") == h and m.get("kind") in REMEMBERED_KINDS and fresh(m, today):
+        if isinstance(m, dict) and m.get("hash") == h and m.get("kind") in REMEMBERED_KINDS and fresh(m, today):
             prescreened.append({"failure": f, "row": {
                 "key": f["key"], "kind": m["kind"], "fix": False, "files": [], "screened": "memory",
                 "since": m["date"],
@@ -179,6 +219,7 @@ def screen(failures: List[dict], memory: Dict[str, dict], today: dt.date, max_n:
                 "public_reason": f"Unchanged since {m['date']}, verdict {m['kind']}."}})
             continue
         to_model.append(f)
+    to_model = rotate(to_model, memory, today)
     deferred: List[dict] = []
     if max_n and max_n > 0 and len(to_model) > max_n:
         to_model, deferred = to_model[:max_n], to_model[max_n:]
@@ -204,7 +245,13 @@ def merge(state: dict, summary: dict, failures: List[dict]) -> Tuple[dict, List[
 
 def remember(state: dict, summary: dict, memory: Dict[str, dict], today: dt.date) -> Dict[str, dict]:
     """The memory to save: fresh entries kept, and this run's model verdicts added."""
-    out = {k: v for k, v in memory.items() if fresh(v, today)}
+    out = {k: v for k, v in memory.items() if k != ATTEMPTS_KEY and isinstance(v, dict) and fresh(v, today)}
+    # Every failure this run sent to the model, whatever it decided: `screen`
+    # puts the ones sent longest ago first.
+    sent = attempts(memory, today)
+    for key in state.get("to_model") or []:
+        if isinstance(key, str):
+            sent[key] = today.isoformat()
     hashes = state.get("hashes") or {}
     for r in summary.get("failures") or []:
         key = r.get("key")
@@ -215,6 +262,8 @@ def remember(state: dict, summary: dict, memory: Dict[str, dict], today: dt.date
             continue
         out[key] = {"hash": hashes[key], "kind": r["kind"], "date": today.isoformat(),
                     "reason": str(r.get("reason") or "")[:REASON_CHARS]}
+    if sent:
+        out[ATTEMPTS_KEY] = sent
     return out
 
 
@@ -256,7 +305,8 @@ def main(argv=None) -> int:
             memory = {}
         res = screen(failures, memory, today, args.max)
         write(args.out, res["to_model"])
-        write(args.state, {"prescreened": res["prescreened"], "hashes": res["hashes"]})
+        write(args.state, {"prescreened": res["prescreened"], "hashes": res["hashes"],
+                           "to_model": [f["key"] for f in res["to_model"]]})
         if args.deferred:
             write(args.deferred, res["deferred"])
         for p in res["prescreened"]:
@@ -282,7 +332,8 @@ def main(argv=None) -> int:
         memory = {}
     out = remember(state, summary, memory, today)
     write(args.out, out)
-    print(f"verdict memory: {len(out)} failure(s) remembered")
+    print(f"verdict memory: {len([k for k in out if k != ATTEMPTS_KEY])} failure(s) remembered, "
+          f"{len(out.get(ATTEMPTS_KEY) or {})} with the date they were last sent to the model")
     return 0
 
 

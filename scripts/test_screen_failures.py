@@ -117,6 +117,54 @@ class ScreenTests(unittest.TestCase):
         mem = {"p.md::t": {"hash": "nope", "kind": "unknown", "date": "2026-12-14"}}
         self.assertEqual(len(s.screen([f], mem, TODAY, 3)["to_model"]), 1)
 
+    def run_day(self, fs, memory, today, verdict="content"):
+        """One daily run: screen, then remember every row with the same verdict. Returns (sent keys, new memory)."""
+        res = s.screen(fs, memory, today, 3)
+        state = {"prescreened": res["prescreened"], "hashes": res["hashes"],
+                 "to_model": [f["key"] for f in res["to_model"]]}
+        summary = {"failures": [{"key": f["key"], "kind": verdict, "fix": False} for f in res["to_model"]]}
+        return state["to_model"], s.remember(state, summary, memory, today)
+
+    def test_the_cap_rotates_so_unfixable_failures_do_not_hold_the_places(self):
+        fs = [failure(f"{k}.md::t", "real error") for k in "fedcba"]
+        day1, memory = self.run_day(fs, {}, TODAY)
+        self.assertEqual(day1, ["a.md::t", "b.md::t", "c.md::t"])
+        # `content` is never remembered as a verdict, but the date it was sent is.
+        self.assertEqual(sorted(memory), [s.ATTEMPTS_KEY])
+        day2, memory = self.run_day(fs, memory, TODAY + dt.timedelta(days=1))
+        self.assertEqual(day2, ["d.md::t", "e.md::t", "f.md::t"])
+        day3, memory = self.run_day(fs, memory, TODAY + dt.timedelta(days=2))
+        self.assertEqual(day3, ["a.md::t", "b.md::t", "c.md::t"])
+        # A failure never sent goes ahead of every one that was.
+        fs.append(failure("z.md::t", "real error"))
+        day4, _ = self.run_day(fs, memory, TODAY + dt.timedelta(days=3))
+        self.assertEqual(day4, ["z.md::t", "d.md::t", "e.md::t"])
+
+    def test_rotation_does_not_change_the_seven_day_skip(self):
+        fs = [failure(f"{k}.md::t", "real error") for k in "abcd"]
+        _, memory = self.run_day(fs, {}, TODAY, verdict="product")
+        res = s.screen(fs, memory, TODAY + dt.timedelta(days=1), 3)
+        self.assertEqual([f["key"] for f in res["to_model"]], ["d.md::t"])
+        self.assertEqual(sorted(p["row"]["key"] for p in res["prescreened"]), ["a.md::t", "b.md::t", "c.md::t"])
+
+    def test_a_memory_that_cannot_be_read_means_key_order(self):
+        fs = [failure(f"{k}.md::t", "real error") for k in "dcba"]
+        for bad in ({s.ATTEMPTS_KEY: "nonsense"}, {s.ATTEMPTS_KEY: {"a.md::t": 7, "b.md::t": "not a date"}},
+                    {s.ATTEMPTS_KEY: {"a.md::t": "2099-01-01"}}, {"a.md::t": "not an entry"}, [], None):
+            res = s.screen(fs, bad if isinstance(bad, dict) else {}, TODAY, 3)
+            self.assertEqual([f["key"] for f in res["to_model"]], ["a.md::t", "b.md::t", "c.md::t"], bad)
+            self.assertEqual(s.rotate(fs, bad, TODAY)[0]["key"], "a.md::t", bad)
+        self.assertEqual(s.remember({"to_model": ["a"]}, {}, {s.ATTEMPTS_KEY: [1], "x": "bad"}, TODAY),
+                         {s.ATTEMPTS_KEY: {"a": "2026-12-15"}})
+
+    def test_remember_with_no_summary_records_only_the_dates(self):
+        old = {"p.md::t": {"hash": "h", "kind": "product", "date": "2026-12-14"},
+               s.ATTEMPTS_KEY: {"old.md::t": "2026-01-01", "p.md::t": "2026-12-14"}}
+        out = s.remember({"hashes": {"q.md::t": "h2"}, "to_model": ["q.md::t"]}, {}, old, TODAY)
+        self.assertEqual(out["p.md::t"], old["p.md::t"])
+        self.assertEqual(out[s.ATTEMPTS_KEY], {"p.md::t": "2026-12-14", "q.md::t": "2026-12-15"})
+
+
 
 class MergeAndRememberTests(unittest.TestCase):
     def test_merge_adds_rows_and_failures_once(self):
@@ -184,6 +232,38 @@ class PendingCapTests(unittest.TestCase):
         self.assertEqual(sorted({r["page"] for r in kept}), ["a.md", "b.md", "c.md"])
         self.assertEqual(len([r for r in kept if r["page"] == "a.md"]), 2)
         self.assertEqual([r["page"] for r in deferred], ["d.md"])
+
+    def pages_for(self, today, pages="abcdefg"):
+        rows = [{"page": f"{p}.md", "kind": "tag", "label": "1", "annotation": f"{p}.yaml"} for p in pages]
+        orig = A.pending
+        A.pending = lambda _d: rows
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                args = type("Args", (), {"annotations": d, "json": f"{d}/p.json", "max": 3,
+                                         "deferred": f"{d}/def.json", "today": today})()
+                A.cmd_pending(args)
+                kept = json.loads(pathlib.Path(f"{d}/p.json").read_text())
+                deferred = json.loads(pathlib.Path(f"{d}/def.json").read_text())
+        finally:
+            A.pending = orig
+        self.assertEqual(len(kept) + len(deferred), len(rows))
+        return [r["page"] for r in kept]
+
+    def test_pending_max_with_a_date_gives_every_page_a_turn(self):
+        seen, first = set(), None
+        for n in range(7):
+            kept = self.pages_for((TODAY + dt.timedelta(days=n)).isoformat())
+            self.assertEqual(len(kept), 3)
+            if n == 1:
+                self.assertFalse(set(kept) & set(first))  # the next day takes the next pages
+            first = first or kept
+            seen |= set(kept)
+            if n == 2:
+                self.assertEqual(len(seen), 7)  # 7 pages, 3 a day: all within 3 days
+        # Three pages or fewer, or a date that cannot be read: sorted order.
+        self.assertEqual(self.pages_for(TODAY.isoformat(), "cba"), ["c.md", "b.md", "a.md"])
+        self.assertEqual(sorted(self.pages_for("someday")), ["a.md", "b.md", "c.md"])
+        self.assertEqual(sorted(self.pages_for(None)), ["a.md", "b.md", "c.md"])
 
 
 if __name__ == "__main__":
