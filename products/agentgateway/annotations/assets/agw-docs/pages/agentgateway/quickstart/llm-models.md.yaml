@@ -92,7 +92,8 @@ hidden:
        #   * Step 4: a chat completion for `openai/gpt-5-mini` succeeds, and the provider
        #     receives `gpt-5-mini`, so the `stripPrefix` transformation runs. The httpbun
        #     mock echoes the model it receives, which is how the test sees it.
-       #   * Step 4, optional: `/v1/models` lists `openai/gpt-5-mini` from the catalog.
+       #   * Step 4, optional: `/v1/models` lists OpenAI catalog entries with the
+       #     `openai/` prefix.
        #   * Cleanup runs.
        #
        # WHAT THIS TEST DOES NOT VALIDATE (and why):
@@ -157,7 +158,8 @@ hidden:
     preview: curl -s "http://$INGRESS_GW_ADDRESS/v1/models" | jq -r '.data[].id'
   content: |2-
        {{< doc-test paths="quickstart-llm-run" >}}
-       # The catalog expands openai/* into the OpenAI models, with the prefix.
-       curl -s "http://${INGRESS_GW_ADDRESS}/v1/models" | jq -e '[.data[].id] | index("openai/gpt-5-mini") != null' >/dev/null \
-         || { echo "FAIL: /v1/models does not list openai/gpt-5-mini"; curl -s "http://${INGRESS_GW_ADDRESS}/v1/models"; exit 1; }
+       # The catalog expands openai/* into OpenAI models, with the prefix.
+       curl -s "http://${INGRESS_GW_ADDRESS}/v1/models" \
+         | jq -e '(.data | length > 0) and all(.data[]; (.id | startswith("openai/")))' >/dev/null \
+         || { echo "FAIL: /v1/models did not list OpenAI-prefixed models"; curl -s "http://${INGRESS_GW_ADDRESS}/v1/models"; exit 1; }
        {{< /doc-test >}}
