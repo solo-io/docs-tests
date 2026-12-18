@@ -4,15 +4,15 @@ previews: false
 blocks:
 - f37130523764dc04 json
 - 077b589ca135fadd sh
-- ee6d588c8df2adef yaml
+- a98d731bc47e780e yaml
 - c5492973ddab80d1 yaml
 - 93199ce3845897bd sh
 - 58897b59ad98c443 json
-- 29ae1485ea20f4f0 yaml
+- 9c31a538be740bf2 yaml
 - 7062ce458e5bd66f sh
 - 6769b819f5cde9bc sh
 - 0eb5d445c5995452 yaml
-- 5f0901a7236831b7 sh
+- 3b89b449f17212e1 sh
 - 15f491a8e4a580a9 sh
 tags:
 - paths: mcp-elicitation-brokered-consent
@@ -20,15 +20,6 @@ tags:
   fingerprint: 077b589ca135fadd
   lang: sh
   lines: 2d065637 fde80217 736e1ed1 c425caf8 05ecc375
-  form:
-    attr: paths="mcp-elicitation-brokered-consent"
-    only: true
-    lead: ' '
-- paths: mcp-elicitation-brokered-consent
-  block: 2
-  fingerprint: ee6d588c8df2adef
-  lang: yaml
-  lines: 16c71da1 263e4531 f84e6062 8c8c4228 817abb92 8af957d1 36184fa5 82726b6f 3035507a cbd1477e 2efcbf93 75ddef3b ea727880 c6ba4159 c8f3f59a e8eb2c7f 82726b6f 85380355 d3cb008e 878ce673 837dc1fd fd691cf6 44ec9b74 70c97555 56331f31 22aec9ce f84e6062 62859254 4742b74a 92db8240 2882c123 29a656a6 2a5410bc bbbf6da4 abc56510
   form:
     attr: paths="mcp-elicitation-brokered-consent"
     only: true
@@ -52,15 +43,6 @@ tags:
     only: true
     lead: ' '
 - paths: mcp-elicitation-brokered-consent
-  block: 6
-  fingerprint: 29ae1485ea20f4f0
-  lang: yaml
-  lines: 16c71da1 8c67597e 56bf9360 8c8c4228 817abb92 8af957d1 36184fa5 d3d416e7 b5a028c9 cd44d8cd bee1b144 8af957d1 3de9d845 b733d726 aeca2b3d bf068a96 497096a9 aeca2b3d bf068a96 9bba30a0 aeca2b3d bf068a96 d41a32e0 94ae491e e9a46ca1 f84e6062 817abb92 368b1051 abc56510
-  form:
-    attr: paths="mcp-elicitation-brokered-consent"
-    only: true
-    lead: ' '
-- paths: mcp-elicitation-brokered-consent
   block: 8
   fingerprint: 6769b819f5cde9bc
   lang: sh
@@ -78,6 +60,24 @@ tags:
     attr: paths="mcp-elicitation-brokered-consent"
     only: true
     lead: ' '
+- paths: mcp-elicitation-brokered-consent
+  fingerprint: ee6d588c8df2adef
+  lang: yaml
+  lines: 16c71da1 263e4531 f84e6062 8c8c4228 817abb92 8af957d1 36184fa5 82726b6f 3035507a cbd1477e 2efcbf93 75ddef3b ea727880 c6ba4159 c8f3f59a e8eb2c7f 82726b6f 85380355 d3cb008e 878ce673 837dc1fd fd691cf6 44ec9b74 70c97555 56331f31 22aec9ce f84e6062 62859254 4742b74a 92db8240 2882c123 29a656a6 2a5410bc bbbf6da4 abc56510
+  form:
+    attr: paths="mcp-elicitation-brokered-consent"
+    only: true
+    lead: ' '
+  status: needs-update
+- paths: mcp-elicitation-brokered-consent
+  fingerprint: 29ae1485ea20f4f0
+  lang: yaml
+  lines: 16c71da1 8c67597e 56bf9360 8c8c4228 817abb92 8af957d1 36184fa5 d3d416e7 b5a028c9 cd44d8cd bee1b144 8af957d1 3de9d845 b733d726 aeca2b3d bf068a96 497096a9 aeca2b3d bf068a96 9bba30a0 aeca2b3d bf068a96 d41a32e0 94ae491e e9a46ca1 f84e6062 817abb92 368b1051 abc56510
+  form:
+    attr: paths="mcp-elicitation-brokered-consent"
+    only: true
+    lead: ' '
+  status: needs-update
 hidden:
 - after:
     block: 0
@@ -129,7 +129,16 @@ hidden:
        kubectl -n {{< reuse "agw-docs/snippets/namespace.md" >}} get deploy {{< reuse "agw-docs/snippets/helm-agentgateway.md" >}} -o json | grep 'Acme AI Gateway powered by' >/dev/null
        {{< /doc-test >}}
 - after:
-    block: 6
+    block: 9
+    fingerprint: 0eb5d445c5995452
+    lang: yaml
+    lines: 16c71da1 00c69c65 5cad5c90 8c8c4228 957ce381 8af957d1 36184fa5 588a5d84 e9a46ca1 f84e6062 e5400058 bb85cefe 7602c0a5 6f403570 24435562 33d39895 ebeee92c 5118829e 61d9749c 4112252c d8541eca 4b6ae4b4 112b9466 526018c5 79677ded 5614227e e8b1cb2e abc56510
+  content: |-
+    {{< doc-test paths="mcp-elicitation-brokered-consent" >}}
+    kubectl -n {{< reuse "agw-docs/snippets/namespace.md" >}} get enterpriseagentgatewaypolicy mcp-opt-out-consent \
+      -o jsonpath='{.spec.backend.entElicitation.brokered.chainedAuth.oauth.consent.disabled}' | grep -x true >/dev/null
+    {{< /doc-test >}}
+- after:
     fingerprint: 29ae1485ea20f4f0
     lang: yaml
     lines: 16c71da1 8c67597e 56bf9360 8c8c4228 817abb92 8af957d1 36184fa5 d3d416e7 b5a028c9 cd44d8cd bee1b144 8af957d1 3de9d845 b733d726 aeca2b3d bf068a96 497096a9 aeca2b3d bf068a96 9bba30a0 aeca2b3d bf068a96 d41a32e0 94ae491e e9a46ca1 f84e6062 817abb92 368b1051 abc56510
@@ -200,13 +209,4 @@ hidden:
          grep -qF "$want" <<<"$CONSENT_PAGE" || { echo "FAIL: consent page lacks: $want" >&2; echo "$CONSENT_PAGE" | head -60 >&2; exit 1; }
        done
        {{< /doc-test >}}
-- after:
-    block: 9
-    fingerprint: 0eb5d445c5995452
-    lang: yaml
-    lines: 16c71da1 00c69c65 5cad5c90 8c8c4228 957ce381 8af957d1 36184fa5 588a5d84 e9a46ca1 f84e6062 e5400058 bb85cefe 7602c0a5 6f403570 24435562 33d39895 ebeee92c 5118829e 61d9749c 4112252c d8541eca 4b6ae4b4 112b9466 526018c5 79677ded 5614227e e8b1cb2e abc56510
-  content: |-
-    {{< doc-test paths="mcp-elicitation-brokered-consent" >}}
-    kubectl -n {{< reuse "agw-docs/snippets/namespace.md" >}} get enterpriseagentgatewaypolicy mcp-opt-out-consent \
-      -o jsonpath='{.spec.backend.entElicitation.brokered.chainedAuth.oauth.consent.disabled}' | grep -x true >/dev/null
-    {{< /doc-test >}}
+  status: needs-update
