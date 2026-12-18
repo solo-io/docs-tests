@@ -270,9 +270,9 @@ hidden:
           # The agent, the controller, and Agent Substrate report under their own service names.
           services_ok() {
             local out
-            out=$(jget http://jaeger.telemetry.svc.cluster.local:16686/api/services) || return 1
+            out=$(jget http://jaeger.telemetry.svc.cluster.local:16686/api/v3/services) || return 1
             echo "$out"
-            jq -e '.data | (index("my-first-agent") != null) and (index("kagent-controller") != null) and (index("ateapi") != null)' <<<"$out" >/dev/null
+            jq -e '.services | (index("my-first-agent") != null) and (index("kagent-controller") != null) and (index("ateapi") != null)' <<<"$out" >/dev/null
           }
           for i in $(seq 1 30); do services_ok && break; sleep 10; done
           services_ok

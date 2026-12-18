@@ -180,13 +180,20 @@ hidden:
        # One trace holds the controller's spans and the runtime's spans, linked by the traceparent header.
        dtcurl() { kubectl get pod doctest-curl -n telemetry >/dev/null 2>&1 || { kubectl run doctest-curl -n telemetry --image=curlimages/curl:8.11.1 --restart=Never --command -- sleep 86400 >/dev/null && kubectl wait pod/doctest-curl -n telemetry --for=condition=Ready --timeout=180s >/dev/null; }; kubectl exec -n telemetry doctest-curl -- curl "$@"; }
        jget() { dtcurl -sfS "$1"; }
+       # Jaeger 2.x serves traces on the v3 API only, as OTLP JSON grouped by service, so regroup the spans by trace ID.
+       jtraces() { jget "http://jaeger.telemetry.svc.cluster.local:16686/api/v3/traces?query.service_name=$1&query.start_time_min=$(jq -rn 'now - 3600 | todate')&query.start_time_max=$(jq -rn 'now + 60 | todate')&query.search_depth=20&query.num_traces=20"; }
+       spans() {
+         jq -s '[.[].result.resourceSpans[]?
+           | (.resource.attributes | map(select(.key == "service.name"))[0].value.stringValue) as $svc
+           | .scopeSpans[]?.spans[]? | {t: .traceId, svc: $svc, name: .name}] | group_by(.t)'
+       }
        trace_ok() {
          local out
-         out=$(jget 'http://jaeger.telemetry.svc.cluster.local:16686/api/traces?service=my-first-agent&limit=20') || return 1
-         jq -r '.data[] | [.processes[].serviceName] | unique | join(",")' <<<"$out"
-         jq -e '[.data[]
-           | select([.processes[].serviceName] | index("kagent-controller") != null)
-           | [.spans[].operationName]
+         out=$(jtraces my-first-agent | spans) || return 1
+         jq -r '.[] | map(.svc) | unique | join(",")' <<<"$out"
+         jq -e '[.[]
+           | select((map(.svc) | index("kagent-controller")) != null)
+           | map(.name)
            | select(index("invoke_agent my_first_agent") != null and index("a2a.request") != null and any(.[]; startswith("generate_content ")))
            ] | length > 0' <<<"$out" >/dev/null
        }

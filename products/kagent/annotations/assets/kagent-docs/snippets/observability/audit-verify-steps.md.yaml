@@ -30,12 +30,14 @@ hidden:
        # instructions, and a reply that is not empty.
        dtcurl() { kubectl get pod doctest-curl -n telemetry >/dev/null 2>&1 || { kubectl run doctest-curl -n telemetry --image=curlimages/curl:8.11.1 --restart=Never --command -- sleep 86400 >/dev/null && kubectl wait pod/doctest-curl -n telemetry --for=condition=Ready --timeout=180s >/dev/null; }; kubectl exec -n telemetry doctest-curl -- curl "$@"; }
        jget() { dtcurl -sfS "$1"; }
+       # Jaeger 2.x serves traces on the v3 API only, as OTLP JSON.
+       jtraces() { jget "http://jaeger.telemetry.svc.cluster.local:16686/api/v3/traces?query.service_name=$1&query.start_time_min=$(jq -rn 'now - 3600 | todate')&query.start_time_max=$(jq -rn 'now + 60 | todate')&query.search_depth=20&query.num_traces=20"; }
        capture_ok() {
          local out
-         out=$(jget 'http://jaeger.telemetry.svc.cluster.local:16686/api/traces?service=my-first-agent&limit=20') || return 1
-         jq -e '[.data[].spans[]
-           | select(.operationName | startswith("generate_content "))
-           | (.tags | from_entries)
+         out=$(jtraces my-first-agent) || return 1
+         jq -s -e '[.[].result.resourceSpans[]?.scopeSpans[]?.spans[]?
+           | select(.name | startswith("generate_content "))
+           | (.attributes // [] | map({key, value: (.value | to_entries[0].value)}) | from_entries)
            | select((.["gen_ai.input.messages"] // "" | tostring | test("Audit check"))
                     and ((.["gen_ai.system_instructions"] // "") | tostring) != ""
                     and ((.["gen_ai.output.messages"] // "{}") | tostring) != "{}")
