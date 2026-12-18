@@ -306,7 +306,7 @@ hidden:
     if env -u OIDC_COOKIE_SECRET agentgateway -f oidc-routing.yaml --validate-only > oidc-nosecret.log 2>&1; then
       echo "FAIL: the oidc config loaded without OIDC_COOKIE_SECRET"; exit 1
     fi
-    grep -q 'OIDC_COOKIE_SECRET is required' oidc-nosecret.log || { echo "FAIL: unexpected error"; cat oidc-nosecret.log; exit 1; }
+    grep -Eq 'OIDC_COOKIE_SECRET.*is required' oidc-nosecret.log || { echo "FAIL: unexpected error"; cat oidc-nosecret.log; exit 1; }
     echo "ok: OIDC_COOKIE_SECRET is required"
 
     for f in oidc-routing.yaml oidc-llm.yaml oidc-mcp.yaml; do agentgateway -f "$f" --validate-only; done

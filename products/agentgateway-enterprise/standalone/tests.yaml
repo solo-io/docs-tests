@@ -41,7 +41,6 @@ skip:
 - page: documentation/configuration/security/backend-authn/token-exchange/_index.md
 - page: documentation/configuration/security/backend-authn/token-exchange/idps/_index.md
 - page: documentation/configuration/security/backend-authn/token-exchange/sts/_index.md
-- page: documentation/configuration/security/backend-authn/token-exchange/sts/about.md
 - page: documentation/configuration/security/backend-authn/token-exchange/sts/elicitation.md
 - page: documentation/configuration/security/ui-access-control/_index.md
 - page: documentation/llm/_index.md
@@ -154,6 +153,10 @@ scenarios:
   about-schema:
     type: schema
     page: documentation/llm/about.md
+    path: all
+  about-schema-2:
+    type: schema
+    page: documentation/configuration/security/backend-authn/token-exchange/sts/about.md
     path: all
   active-health-checks-schema:
     type: schema
@@ -371,6 +374,7 @@ scenarios:
     page: documentation/llm/batch/bedrock.md
     path: all
     scaffolded: "2026-11-05"
+    functional: "Declined because an end-to-end Bedrock batch inference test needs AWS credentials, S3 and IAM resources, and Bedrock model access, which are outside a kind-only doc test."
   binary-install:
     type:
     - schema

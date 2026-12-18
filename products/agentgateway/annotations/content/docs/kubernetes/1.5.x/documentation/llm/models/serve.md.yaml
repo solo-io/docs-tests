@@ -76,15 +76,15 @@ tags:
     only: true
     lead: ' '
 - paths: serve-model-cleanup
-  fingerprint: 2577e8a31ea7d0c3
+  block: 22
+  fingerprint: dac83ec24a2168e8
   lang: sh
-  lines: 32220c94 bee798d4
-  preview: kubectl delete agentgatewaymodel gpt-4 openai-models gpt-5.4-mini -n {{< reuse "
+  lines: 0c39afe5 bee798d4
+  preview: kubectl delete agentgatewaymodel gpt-4 openai-models {{< reuse "agw-docs/snippet
   form:
     attr: paths="serve-model-cleanup"
     only: true
     lead: ' '
-  status: needs-update
 hidden:
 - after:
     block: 2
@@ -202,16 +202,17 @@ hidden:
     EOF
     {{< /doc-test >}}
 - after:
-    fingerprint: a249c735e98c97d3
+    block: 13
+    fingerprint: 799b83ef9fbde470
     lang: json
-    lines: a249c735
-    preview: '{"model":"gpt-5.4-mini","usage":{"prompt_tokens":3,"completion_tokens":4,"total_'
+    lines: 799b83ef
+    preview: '{"model":"{{< reuse "agw-docs/snippets/openai-model.md" >}}","usage":{"prompt_to'
   content: |2-
        {{< doc-test paths="serve-model" >}}
        for i in $(seq 1 60); do
          curl -s --max-time 5 -o /dev/null -X POST "http://${INGRESS_GW_ADDRESS}/v1/chat/completions" \
            -H "Content-Type: application/json" \
-           -d '{"model":"openai/gpt-5.4-mini","messages":[],"httpbun":{"content":"warmup"}}' && break
+           -d '{"model":"openai/{{< reuse "agw-docs/snippets/openai-model.md" >}}","messages":[],"httpbun":{"content":"warmup"}}' && break
          sleep 2
        done
 
@@ -224,7 +225,7 @@ hidden:
              Content-Type: application/json
            body: |
              {
-               "model": "openai/gpt-5.4-mini",
+               "model": "openai/{{< reuse "agw-docs/snippets/openai-model.md" >}}",
                "messages": [{"role": "user", "content": "Hello!"}],
                "httpbun": {"content": "Hello from the mock LLM"}
              }
@@ -236,23 +237,22 @@ hidden:
            bodyJsonPath:
              - path: "$.model"
                comparator: equals
-               value: "gpt-5.4-mini"
+               value: "{{< reuse "agw-docs/snippets/openai-model.md" >}}"
        EOF
        {{< /doc-test >}}
-  status: needs-update
 - after:
     section: Authenticate to the provider
     line: 4f1cfade51f3aa63
     occurrence: 0
     words: 6b86b273 fa8847b0 ca978112 2bb80d53 8e7fc023 3b97260d b9776d7d 5c4c1964 14c2529e 2c70e12b a7e2d26e 37a8eec1 56e57ada 3566cf23 b9776d7d cbb82ebe 2c70e12b
     block_before:
-      fingerprint: a249c735e98c97d3
+      block: 13
+      fingerprint: 799b83ef9fbde470
       lang: json
-      lines: a249c735
-      preview: '{"model":"gpt-5.4-mini","usage":{"prompt_tokens":3,"completion_tokens":4,"total_'
+      lines: 799b83ef
+      preview: '{"model":"{{< reuse "agw-docs/snippets/openai-model.md" >}}","usage":{"prompt_to'
   content: |2-
        {{< doc-test paths="serve-model" >}}
        # The mock LLM ignores credentials; use a placeholder so the Secret is well formed.
        export OPENAI_API_KEY=sk-placeholder
        {{< /doc-test >}}
-  status: needs-update
