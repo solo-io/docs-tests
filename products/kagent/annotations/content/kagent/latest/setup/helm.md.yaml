@@ -1,0 +1,237 @@
+format: 1
+source: content/kagent/latest/setup/helm.md
+blocks:
+- 5a947d0971e422a2 bash
+- ee2b6fb7b81910c5 bash
+- a1ba7ddf55a5287a bash
+- d6f0c0b6ffcff204 bash
+- e7294c7538a01a35 bash
+- eaa121aa38ef0017 bash
+- bafd08b76602d04a yaml
+- 14905096e3c62cb2 bash
+- 6bdd5144149b0951 bash
+- 18d090d26bc56408 bash
+- 4196513b517c3163 bash
+- dde9523f3d509f0e bash
+- 21e56db82b9b5f1a bash
+- fa19caa692a80ec1 bash
+- 2ff4b185023087b3 console
+- 927aaa78a1698544 bash
+- 4c16e91a4faab440 bash
+tags:
+- paths: setup-helm
+  block: 2
+  fingerprint: a1ba7ddf55a5287a
+  lang: bash
+  lines: 71644fd2 cf500a36 736eb2b9 6810bd04 b8957942 b7d1afbe 2de629b6 6590b422
+  preview: helm upgrade --install kagent-crds \
+  form:
+    attr: paths="setup-helm"
+    only: true
+    lead: ' '
+- paths: setup-helm
+  block: 3
+  fingerprint: d6f0c0b6ffcff204
+  lang: bash
+  lines: 0560ee92 523d891c cd476113 2fe9a998 a4c3ed04 b791552f 649d1c7f cd476113 c87b1c9e 3c4601ab ae9527aa
+  preview: kubectl create namespace podcertificate-controller-system
+  form:
+    attr: paths="setup-helm"
+    only: true
+    lead: ' '
+- paths: setup-helm
+  block: 4
+  fingerprint: e7294c7538a01a35
+  lang: bash
+  lines: 403e6e71 ed4e952c 56232b1d d0097302 bae85c5b f1f2c7a5 52008fcd 10639f5f cca9782c 6c21b397 2d6cdc04 0f0fe1f3 e99093c6 5bd1e6f1 8a331fdd
+  preview: actor_id_ca_root="$(kubectl get secret actor-id-ca-pool -n ate-system \
+  form:
+    attr: paths="setup-helm"
+    only: true
+    lead: ' '
+- paths: setup-helm
+  block: 5
+  fingerprint: eaa121aa38ef0017
+  lang: bash
+  lines: 9e84fe28 e71dc468 2de629b6 2eca5c2f 4e6f0fb0
+  preview: helm upgrade --install substrate-podcert \
+  form:
+    attr: paths="setup-helm"
+    only: true
+    lead: ' '
+- paths: setup-helm
+  block: 6
+  fingerprint: bafd08b76602d04a
+  lang: yaml
+  lines: abbd1bdc 58584366 ab78925c 8c8c4228 aeebe8f5 221dc5be 36184fa5 8432e015 839a5cac 541bae78 a58565b2 8c8c4228 fa1e8330 541bae78 36184fa5 04968f51 ff3502b9 3063b968 8db70061 79c439db 6bf79f7c 2674ca4e a8d17cc7 0ff65a1a dedf5d54 cb3f91d5 f1540154 0d6480f0 8c8c4228 aeebe8f5 221dc5be 36184fa5 8432e015 541bae78 0ff65a1a bbb2484f abc56510 8bf4aed6
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="setup-helm"
+    only: true
+    lead: ' '
+- paths: setup-helm
+  block: 7
+  fingerprint: 14905096e3c62cb2
+  lang: bash
+  lines: 0ee62671 da636ed0 0e5a4975 06c33efd 51470973 c7cb4ba4 d22f0ec4 2b23c640 78e2435d 93444ee7 79439585 a8925db9 f2465ab7 51470973 f0957b3c d22f0ec4 ab97e4d7 5f38bc87 302438a9 7dc3a3a4 56a4b463 f5800d86
+  preview: export KAGENT_OWNER_PASSWORD=dev-kagent-owner KAGENT_READWRITE_PASSWORD=dev-kage
+  form:
+    attr: paths="setup-helm"
+    only: true
+    lead: ' '
+- paths: setup-helm
+  block: 8
+  fingerprint: 6bdd5144149b0951
+  lang: bash
+  lines: 66784354 36dd9d55 fcaf6f06 89882fad 15e8108d 13a65147 fa0ffb4c 25753d3c 9c222085
+  preview: DB="postgres.kagent.svc:5432/kagent?sslmode=disable"
+  form:
+    attr: paths="setup-helm"
+    only: true
+    lead: ' '
+- paths: setup-helm
+  block: 9
+  fingerprint: 18d090d26bc56408
+  lang: bash
+  lines: d8ffcb46 f030d687 25bf20db bfef1f30 54f46170 2de629b6 1414caa9 42788024 aa1381e2 78eb5a3e 1e5df359 c7e4ada3 821bda78 662e09ae a60cfc77 f2f05e49 712feb75 2bac8f49 abc56510 1a9aa4e2
+  preview: kubectl create secret generic kagent-rustfs-credentials -n ate-system \
+  form:
+    attr: paths="setup-helm"
+    only: true
+    lead: ' '
+- paths: setup-helm
+  block: 10
+  fingerprint: 4196513b517c3163
+  lang: bash
+  lines: fb9f7141 e89fbda6 2de629b6 1414caa9 42788024 aa1381e2 4e7d2366 e4bc2178 78eb5a3e 1e5df359 c7e4ada3 bd280bdd d48a6346 a2e8fa71 56e70d87 9ae6242c 4be22432 981e47eb 56e70d87 3a16d4dd 2d369b08 44571284 c51d15ab abc56510
+  preview: helm upgrade --install substrate \
+  form:
+    attr: paths="setup-helm"
+    only: true
+    lead: ' '
+- paths: setup-helm
+  block: 11
+  fingerprint: dde9523f3d509f0e
+  lang: bash
+  lines: 89caaf5f 8b8b0a66 d5f4d21a
+  preview: kubectl create secret generic kagent-openai -n kagent \
+  form:
+    attr: paths="setup-helm"
+    only: true
+    lead: ' '
+- paths: setup-helm
+  block: 12
+  fingerprint: 21e56db82b9b5f1a
+  lang: bash
+  lines: 5dcf60a1 da8301de 736eb2b9 c964a8f7 aa1381e2 2180b199 9a061c62 72669bfc adc43cf7 5ee04c6f ff7360cf 28547d25 b0d83a7c 74ed8848 4ee7809b ff7360cf abc56510 995f8dee
+  preview: helm upgrade --install kagent \
+  form:
+    attr: paths="setup-helm"
+    only: true
+    lead: ' '
+- paths: setup-helm
+  block: 13
+  fingerprint: fa19caa692a80ec1
+  lang: bash
+  lines: fa19caa6
+  preview: helm list -A
+  form:
+    attr: paths="setup-helm"
+    only: true
+    lead: ' '
+- paths: setup-helm
+  block: 15
+  fingerprint: 927aaa78a1698544
+  lang: bash
+  lines: 927aaa78
+  preview: kubectl wait pods --all -n kagent --for=condition=Ready --timeout=300s
+  form:
+    attr: paths="setup-helm"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    block: 0
+    fingerprint: 5a947d0971e422a2
+    lang: bash
+    lines: 031fa950 c126ed58 911323aa 239566ef f9bee0d4
+    preview: curl -fsSL -o kubectl-ate \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="setup-helm" >}}
+       # The same download as above, into a directory on PATH that needs no sudo.
+       mkdir -p "$HOME/.local/bin"
+       curl -fsSL -o "$HOME/.local/bin/kubectl-ate" \
+         "https://github.com/kagent-dev/substrate/releases/download/v{{< reuse "kagent-docs/versions/agent-substrate.md" >}}/kubectl-ate-$(uname -s | tr '[:upper:]' '[:lower:]')-$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')"
+       chmod +x "$HOME/.local/bin/kubectl-ate"
+       export PATH="$HOME/.local/bin:$PATH"
+       kubectl ate --help >/dev/null
+       {{< /doc-test >}}
+- after:
+    block: 10
+    fingerprint: 4196513b517c3163
+    lang: bash
+    lines: fb9f7141 e89fbda6 2de629b6 1414caa9 42788024 aa1381e2 4e7d2366 e4bc2178 78eb5a3e 1e5df359 c7e4ada3 bd280bdd d48a6346 a2e8fa71 56e70d87 9ae6242c 4be22432 981e47eb 56e70d87 3a16d4dd 2d369b08 44571284 c51d15ab abc56510
+    preview: helm upgrade --install substrate \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="setup-helm" >}}
+       # Every Agent Substrate Deployment is available, and the atelet DaemonSet is ready.
+       kubectl wait deployment --all -n ate-system --for=condition=Available --timeout=600s
+       kubectl rollout status daemonset/atelet -n ate-system --timeout=300s
+       {{< /doc-test >}}
+- after:
+    block: 12
+    fingerprint: 21e56db82b9b5f1a
+    lang: bash
+    lines: 5dcf60a1 da8301de 736eb2b9 c964a8f7 aa1381e2 2180b199 9a061c62 72669bfc adc43cf7 5ee04c6f ff7360cf 28547d25 b0d83a7c 74ed8848 4ee7809b ff7360cf abc56510 995f8dee
+    preview: helm upgrade --install kagent \
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="setup-helm" >}}
+       # The worker pool is ready, and the chart created the default ModelConfig from
+       # the kagent-openai Secret.
+       kubectl wait workerpool/kagent-default -n kagent --for=jsonpath='{.status.readyReplicas}'=1 --timeout=900s
+       kubectl get modelconfig default-model-config -n kagent
+       {{< /doc-test >}}
+- after:
+    block: 13
+    fingerprint: fa19caa692a80ec1
+    lang: bash
+    lines: fa19caa6
+    preview: helm list -A
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="setup-helm" >}}
+       # All six releases report deployed, as the example output shows.
+       for r in kagent:kagent kagent-crds:kagent substrate:ate-system substrate-atelet:ate-system \
+                substrate-crds:ate-system substrate-podcert:podcertificate-controller-system; do
+         status=$(helm status "${r%%:*}" -n "${r#*:}" -o json | jq -r .info.status)
+         [ "$status" = deployed ] || { echo "release ${r%%:*}: $status"; exit 1; }
+       done
+       {{< /doc-test >}}
+- after:
+    block: 15
+    fingerprint: 927aaa78a1698544
+    lang: bash
+    lines: 927aaa78
+    preview: kubectl wait pods --all -n kagent --for=condition=Ready --timeout=300s
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="setup-helm" >}}
+       # harnesses.enabled created the three default Harnesses.
+       for h in kagent-default codex-default claude-default; do kubectl get harness "$h" -n kagent; done
+       {{< /doc-test >}}
+- after:
+    block: 16
+    fingerprint: 4c16e91a4faab440
+    lang: bash
+    lines: 4c16e91a
+    preview: kubectl port-forward -n kagent svc/kagent-ui 8082:8080
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="setup-helm" >}}
+       # The port-forward above runs until stopped, so it is not run. Check that the
+       # Service it forwards to exists.
+       kubectl get svc kagent-ui -n kagent
+       {{< /doc-test >}}

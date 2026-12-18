@@ -431,6 +431,17 @@ scenarios:
     - first-agent
     page: features/schedules.md
     path: scheduled-runs
+  setup-helm:
+    # No needs: installs kagent from scratch with Helm alone, the quick Helm
+    # path, with the page's own in-cluster PostgreSQL (no TLS), then checks the
+    # same readiness as installation-helm, all six releases, the default
+    # Harnesses, and the kagent-ui Service. The page's `sudo mv` download and
+    # placeholder API key are left untagged. No schema check: the page's only
+    # resources are a stock Deployment and Service, and the rest is Helm values.
+    type:
+    - functional
+    page: setup/helm.md
+    path: setup-helm
   skills:
     type:
     - schema
