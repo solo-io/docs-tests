@@ -77,15 +77,15 @@ tags:
     only: true
     lead: ' '
 - paths: serve-model-cleanup
-  fingerprint: 9ed69557ae4391a3
+  block: 23
+  fingerprint: 0e5fbfd1bf609d71
   lang: sh
-  lines: 67de1f5d bee798d4
+  lines: 991ae59a bee798d4
   preview: kubectl delete {{< reuse "agw-docs/snippets/agentgatewaymodel.md" >}} gpt-4 open
   form:
     attr: paths="serve-model-cleanup"
     only: true
     lead: ' '
-  status: needs-update
 hidden:
 - after:
     block: 8
@@ -159,6 +159,61 @@ hidden:
        EOF
        {{< /doc-test >}}
 - after:
+    block: 13
+    fingerprint: 799b83ef9fbde470
+    lang: json
+    lines: 799b83ef
+    preview: '{"model":"{{< reuse "agw-docs/snippets/openai-model.md" >}}","usage":{"prompt_to'
+  content: |2-
+       {{< doc-test paths="serve-model" >}}
+       for i in $(seq 1 60); do
+         curl -s --max-time 5 -o /dev/null -X POST "http://${INGRESS_GW_ADDRESS}/v1/chat/completions" \
+           -H "Content-Type: application/json" \
+           -d '{"model":"openai/{{< reuse "agw-docs/snippets/openai-model.md" >}}","messages":[],"httpbun":{"content":"warmup"}}' && break
+         sleep 2
+       done
+
+       YAMLTest -f - <<'EOF'
+       - name: wildcard match strips the prefix before the provider sees the model
+         http:
+           url: "http://${INGRESS_GW_ADDRESS}/v1/chat/completions"
+           method: POST
+           headers:
+             Content-Type: application/json
+           body: |
+             {
+               "model": "openai/{{< reuse "agw-docs/snippets/openai-model.md" >}}",
+               "messages": [{"role": "user", "content": "Hello!"}],
+               "httpbun": {"content": "Hello from the mock LLM"}
+             }
+         source:
+           type: local
+         retries: 3
+         expect:
+           statusCode: 200
+           bodyJsonPath:
+             - path: "$.model"
+               comparator: equals
+               value: "{{< reuse "agw-docs/snippets/openai-model.md" >}}"
+       EOF
+       {{< /doc-test >}}
+- after:
+    section: Authenticate to the provider
+    line: 4f1cfade51f3aa63
+    occurrence: 0
+    words: 6b86b273 fa8847b0 ca978112 2bb80d53 8e7fc023 3b97260d b9776d7d 5c4c1964 14c2529e 2c70e12b a7e2d26e 37a8eec1 56e57ada 3566cf23 b9776d7d cbb82ebe 2c70e12b
+    block_before:
+      block: 13
+      fingerprint: 799b83ef9fbde470
+      lang: json
+      lines: 799b83ef
+      preview: '{"model":"{{< reuse "agw-docs/snippets/openai-model.md" >}}","usage":{"prompt_to'
+  content: |2-
+       {{< doc-test paths="serve-model" >}}
+       # The mock LLM ignores credentials; use a placeholder so the Secret is well formed.
+       export OPENAI_API_KEY=sk-placeholder
+       {{< /doc-test >}}
+- after:
     block: 17
     fingerprint: 6da891962ddf1bd8
     lang: json
@@ -184,63 +239,8 @@ hidden:
           - path: "$.data[?(@.id=='gpt-4')].id"
             comparator: equals
             value: gpt-4
-          - path: "$.data[?(@.id=='gpt-5.4-mini')].id"
+          - path: "$.data[?(@.id=='{{< reuse "agw-docs/snippets/openai-model.md" >}}')].id"
             comparator: equals
-            value: gpt-5.4-mini
+            value: '{{< reuse "agw-docs/snippets/openai-model.md" >}}'
     EOF
     {{< /doc-test >}}
-- after:
-    fingerprint: a249c735e98c97d3
-    lang: json
-    lines: a249c735
-    preview: '{"model":"gpt-5.4-mini","usage":{"prompt_tokens":3,"completion_tokens":4,"total_'
-  content: |2-
-       {{< doc-test paths="serve-model" >}}
-       for i in $(seq 1 60); do
-         curl -s --max-time 5 -o /dev/null -X POST "http://${INGRESS_GW_ADDRESS}/v1/chat/completions" \
-           -H "Content-Type: application/json" \
-           -d '{"model":"openai/gpt-5.4-mini","messages":[],"httpbun":{"content":"warmup"}}' && break
-         sleep 2
-       done
-
-       YAMLTest -f - <<'EOF'
-       - name: wildcard match strips the prefix before the provider sees the model
-         http:
-           url: "http://${INGRESS_GW_ADDRESS}/v1/chat/completions"
-           method: POST
-           headers:
-             Content-Type: application/json
-           body: |
-             {
-               "model": "openai/gpt-5.4-mini",
-               "messages": [{"role": "user", "content": "Hello!"}],
-               "httpbun": {"content": "Hello from the mock LLM"}
-             }
-         source:
-           type: local
-         retries: 3
-         expect:
-           statusCode: 200
-           bodyJsonPath:
-             - path: "$.model"
-               comparator: equals
-               value: "gpt-5.4-mini"
-       EOF
-       {{< /doc-test >}}
-  status: needs-update
-- after:
-    section: Authenticate to the provider
-    line: 4f1cfade51f3aa63
-    occurrence: 0
-    words: 6b86b273 fa8847b0 ca978112 2bb80d53 8e7fc023 3b97260d b9776d7d 5c4c1964 14c2529e 2c70e12b a7e2d26e 37a8eec1 56e57ada 3566cf23 b9776d7d cbb82ebe 2c70e12b
-    block_before:
-      fingerprint: a249c735e98c97d3
-      lang: json
-      lines: a249c735
-      preview: '{"model":"gpt-5.4-mini","usage":{"prompt_tokens":3,"completion_tokens":4,"total_'
-  content: |2-
-       {{< doc-test paths="serve-model" >}}
-       # The mock LLM ignores credentials; use a placeholder so the Secret is well formed.
-       export OPENAI_API_KEY=sk-placeholder
-       {{< /doc-test >}}
-  status: needs-update
