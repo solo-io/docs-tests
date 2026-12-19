@@ -140,6 +140,33 @@ tags:
     only: true
     lead: ' '
 - paths: mcp-elicitation-brokered-setup
+  block: 15
+  fingerprint: a963d432111246dd
+  lang: sh
+  lines: 16c71da1 263e4531 f84e6062 8c8c4228 54979372 8af957d1 36184fa5 82726b6f 3035507a 233e460f 2efcbf93 698e6a20 4aee8d36 bc24674f 0998f548 cb3f91d5 8c67597e 56bf9360 8c8c4228 54979372 8af957d1 36184fa5 d3d416e7 fbe2b50c 3de9d845 b733d726 aeca2b3d bf068a96 7981fdab aeca2b3d 6d88f925 213904e6 aeca2b3d 6d88f925 d7d8d890 94ae491e e9a46ca1 f84e6062 54979372 abc56510
+  form:
+    attr: paths="mcp-elicitation-brokered-setup"
+    only: true
+    lead: ' '
+- paths: mcp-elicitation-brokered-setup
+  block: 16
+  fingerprint: 01a991cf43ec123d
+  lang: sh
+  lines: 16c71da1 fbc30693 7f57603a 8c8c4228 763b5e43 8af957d1 36184fa5 588a5d84 b5a028c9 56bf9360 54979372 e4f6a86d a9110e4f d3cb008e a1343bf6 1f41fa96 b3abcad4 44ec9b74 b93c9907 70c97555 22aec9ce f84e6062 56331f31 4742b74a aa373d0a 82726b6f 92db8240 ad8ba06b 22103cf3 e56a53d9 abc56510
+  form:
+    attr: paths="mcp-elicitation-brokered-setup"
+    only: true
+    lead: ' '
+- paths: mcp-elicitation-brokered-setup
+  block: 17
+  fingerprint: be8f1b9a3424423d
+  lang: sh
+  lines: 66cbcaf9 fe4a4e0e a4f0572d 91c7551a
+  form:
+    attr: paths="mcp-elicitation-brokered-setup"
+    only: true
+    lead: ' '
+- paths: mcp-elicitation-brokered-setup
   block: 19
   fingerprint: d3f161f1588e3418
   lang: sh
@@ -166,24 +193,6 @@ tags:
     attr: paths="mcp-elicitation-brokered-setup"
     only: true
     lead: ' '
-- paths: mcp-elicitation-brokered-setup
-  fingerprint: ca6a3800eede3dcc
-  lang: sh
-  lines: 16c71da1 fbc30693 450c56e0 8c8c4228 54979372 8af957d1 36184fa5 82726b6f 3035507a 233e460f 2efcbf93 698e6a20 4aee8d36 bc24674f 0998f548 c8f3f59a 82726b6f 85380355 d3cb008e 878ce673 b3abcad4 44ec9b74 70c97555 22aec9ce f84e6062 56331f31 aa373d0a 4742b74a 92db8240 ad8ba06b 22103cf3 e56a53d9 cb3f91d5 8c67597e 56bf9360 8c8c4228 54979372 8af957d1 36184fa5 d3d416e7 fbe2b50c 3de9d845 b733d726 aeca2b3d bf068a96 7981fdab aeca2b3d 6d88f925 213904e6 aeca2b3d 6d88f925 d7d8d890 94ae491e 453bdfd0 450c56e0 54979372 abc56510
-  form:
-    attr: paths="mcp-elicitation-brokered-setup"
-    only: true
-    lead: ' '
-  status: needs-update
-- paths: mcp-elicitation-brokered-setup
-  fingerprint: faef79eaa0f8d886
-  lang: sh
-  lines: 66cbcaf9 1cb08bce
-  form:
-    attr: paths="mcp-elicitation-brokered-setup"
-    only: true
-    lead: ' '
-  status: needs-update
 hidden:
 - after:
     block: 3
@@ -330,38 +339,10 @@ hidden:
        done
        {{< /doc-test >}}
 - after:
-    block: 23
-    fingerprint: 9ec020c7d69f529a
+    block: 16
+    fingerprint: 01a991cf43ec123d
     lang: sh
-    lines: 9ec020c7
-  content: |2-
-       {{< doc-test paths="mcp-elicitation-brokered-setup" >}}
-       # The 401 challenge points at the protected resource metadata.
-       HDRS=$(curl -s -o /dev/null -D - "${GATEWAY_URL}/mcp")
-       grep -q '^HTTP/[0-9.]* 401' <<<"$HDRS" || { echo "FAIL: expected 401" >&2; echo "$HDRS" >&2; exit 1; }
-       grep -qi "^www-authenticate: Bearer resource_metadata=\"${GATEWAY_URL}/.well-known/oauth-protected-resource/mcp\"" <<<"$HDRS" \
-         || { echo "FAIL: www-authenticate does not name the resource metadata" >&2; echo "$HDRS" >&2; exit 1; }
-       PRM=$(curl -fsS "${GATEWAY_URL}/.well-known/oauth-protected-resource/mcp")
-       [ "$(jq -r .resource <<<"$PRM")" = "${GATEWAY_URL}/mcp" ] || { echo "FAIL: resource" >&2; echo "$PRM" >&2; exit 1; }
-       [ "$(jq -r '.authorization_servers[0]' <<<"$PRM")" = "${GATEWAY_URL}/mcp" ] || { echo "FAIL: authorization_servers" >&2; echo "$PRM" >&2; exit 1; }
-       ASM=$(curl -fsS "${GATEWAY_URL}/.well-known/oauth-authorization-server/mcp")
-       [ "$(jq -r .issuer <<<"$ASM")" = "${GATEWAY_URL}/mcp" ] || { echo "FAIL: issuer" >&2; echo "$ASM" >&2; exit 1; }
-       [ "$(jq -r .authorization_endpoint <<<"$ASM")" = "${GATEWAY_URL}/oauth-issuer/authorize" ] || { echo "FAIL: authorization_endpoint" >&2; echo "$ASM" >&2; exit 1; }
-       [ "$(jq -r .registration_endpoint <<<"$ASM")" = "${GATEWAY_URL}/oauth-issuer/register" ] || { echo "FAIL: registration_endpoint" >&2; echo "$ASM" >&2; exit 1; }
-       # Dynamic client registration: an allowlisted Inspector callback is accepted,
-       # and a callback that is not on the allowlist is rejected. Loopback callbacks
-       # match on any port (RFC 8252), so the rejected one differs by path.
-       DCR=$(curl -fsS -X POST "${GATEWAY_URL}/oauth-issuer/register" -H 'Content-Type: application/json' \
-         -d '{"client_name":"doc-test","redirect_uris":["http://localhost:6274/oauth/callback"]}')
-       [ "$(jq -r .client_id <<<"$DCR")" = "${ISSUER_CLIENT_ID}" ] || { echo "FAIL: DCR client_id" >&2; echo "$DCR" >&2; exit 1; }
-       DCR_BAD=$(curl -s -o /dev/null -w '%{http_code}' -X POST "${GATEWAY_URL}/oauth-issuer/register" -H 'Content-Type: application/json' \
-         -d '{"client_name":"doc-test","redirect_uris":["http://localhost:6274/not-allowlisted/callback"]}')
-       [ "$DCR_BAD" = "400" ] || { echo "FAIL: unlisted redirect_uri returned $DCR_BAD, want 400" >&2; exit 1; }
-       {{< /doc-test >}}
-- after:
-    fingerprint: ca6a3800eede3dcc
-    lang: sh
-    lines: 16c71da1 fbc30693 450c56e0 8c8c4228 54979372 8af957d1 36184fa5 82726b6f 3035507a 233e460f 2efcbf93 698e6a20 4aee8d36 bc24674f 0998f548 c8f3f59a 82726b6f 85380355 d3cb008e 878ce673 b3abcad4 44ec9b74 70c97555 22aec9ce f84e6062 56331f31 aa373d0a 4742b74a 92db8240 ad8ba06b 22103cf3 e56a53d9 cb3f91d5 8c67597e 56bf9360 8c8c4228 54979372 8af957d1 36184fa5 d3d416e7 fbe2b50c 3de9d845 b733d726 aeca2b3d bf068a96 7981fdab aeca2b3d 6d88f925 213904e6 aeca2b3d 6d88f925 d7d8d890 94ae491e 453bdfd0 450c56e0 54979372 abc56510
+    lines: 16c71da1 fbc30693 7f57603a 8c8c4228 763b5e43 8af957d1 36184fa5 588a5d84 b5a028c9 56bf9360 54979372 e4f6a86d a9110e4f d3cb008e a1343bf6 1f41fa96 b3abcad4 44ec9b74 b93c9907 70c97555 22aec9ce f84e6062 56331f31 4742b74a aa373d0a 82726b6f 92db8240 ad8ba06b 22103cf3 e56a53d9 abc56510
   content: |2-
        {{< doc-test paths="mcp-elicitation-brokered-setup" >}}
        YAMLTest -f - <<'EOF'
@@ -399,4 +380,32 @@ hidden:
          sleep 2
        done
        {{< /doc-test >}}
-  status: needs-update
+- after:
+    block: 23
+    fingerprint: 9ec020c7d69f529a
+    lang: sh
+    lines: 9ec020c7
+  content: |2-
+       {{< doc-test paths="mcp-elicitation-brokered-setup" >}}
+       # The 401 challenge points at the protected resource metadata.
+       HDRS=$(curl -s -o /dev/null -D - "${GATEWAY_URL}/mcp")
+       grep -q '^HTTP/[0-9.]* 401' <<<"$HDRS" || { echo "FAIL: expected 401" >&2; echo "$HDRS" >&2; exit 1; }
+       grep -qi "^www-authenticate: Bearer resource_metadata=\"${GATEWAY_URL}/.well-known/oauth-protected-resource/mcp\"" <<<"$HDRS" \
+         || { echo "FAIL: www-authenticate does not name the resource metadata" >&2; echo "$HDRS" >&2; exit 1; }
+       PRM=$(curl -fsS "${GATEWAY_URL}/.well-known/oauth-protected-resource/mcp")
+       [ "$(jq -r .resource <<<"$PRM")" = "${GATEWAY_URL}/mcp" ] || { echo "FAIL: resource" >&2; echo "$PRM" >&2; exit 1; }
+       [ "$(jq -r '.authorization_servers[0]' <<<"$PRM")" = "${GATEWAY_URL}/mcp" ] || { echo "FAIL: authorization_servers" >&2; echo "$PRM" >&2; exit 1; }
+       ASM=$(curl -fsS "${GATEWAY_URL}/.well-known/oauth-authorization-server/mcp")
+       [ "$(jq -r .issuer <<<"$ASM")" = "${GATEWAY_URL}/mcp" ] || { echo "FAIL: issuer" >&2; echo "$ASM" >&2; exit 1; }
+       [ "$(jq -r .authorization_endpoint <<<"$ASM")" = "${GATEWAY_URL}/oauth-issuer/authorize" ] || { echo "FAIL: authorization_endpoint" >&2; echo "$ASM" >&2; exit 1; }
+       [ "$(jq -r .registration_endpoint <<<"$ASM")" = "${GATEWAY_URL}/oauth-issuer/register" ] || { echo "FAIL: registration_endpoint" >&2; echo "$ASM" >&2; exit 1; }
+       # Dynamic client registration: an allowlisted Inspector callback is accepted,
+       # and a callback that is not on the allowlist is rejected. Loopback callbacks
+       # match on any port (RFC 8252), so the rejected one differs by path.
+       DCR=$(curl -fsS -X POST "${GATEWAY_URL}/oauth-issuer/register" -H 'Content-Type: application/json' \
+         -d '{"client_name":"doc-test","redirect_uris":["http://localhost:6274/oauth/callback"]}')
+       [ "$(jq -r .client_id <<<"$DCR")" = "${ISSUER_CLIENT_ID}" ] || { echo "FAIL: DCR client_id" >&2; echo "$DCR" >&2; exit 1; }
+       DCR_BAD=$(curl -s -o /dev/null -w '%{http_code}' -X POST "${GATEWAY_URL}/oauth-issuer/register" -H 'Content-Type: application/json' \
+         -d '{"client_name":"doc-test","redirect_uris":["http://localhost:6274/not-allowlisted/callback"]}')
+       [ "$DCR_BAD" = "400" ] || { echo "FAIL: unlisted redirect_uri returned $DCR_BAD, want 400" >&2; exit 1; }
+       {{< /doc-test >}}

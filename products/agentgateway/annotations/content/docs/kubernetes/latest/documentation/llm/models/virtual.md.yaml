@@ -263,7 +263,7 @@ hidden:
     {{< doc-test paths="virtual-models" >}}
     # Assert on the raw /v1/models body instead of YAMLTest bodyJsonPath: YAMLTest's
     # "$.data[*].id" only evaluates the first array element, and the serve-model
-    # prerequisite also registers gpt-4/gpt-5.4-mini, so a JSONPath `contains` cannot
+    # prerequisite also registers the public serve-model IDs, so a JSONPath `contains` cannot
     # reach the virtual model IDs. Grep the response so we can verify every virtual
     # model is listed and that the Internal targets stay hidden.
     for i in $(seq 1 30); do

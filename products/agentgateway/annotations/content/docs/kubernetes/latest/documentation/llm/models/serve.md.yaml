@@ -197,9 +197,9 @@ hidden:
           - path: "$.data[?(@.id=='gpt-4')].id"
             comparator: equals
             value: gpt-4
-          - path: "$.data[?(@.id=='gpt-5.4-mini')].id"
+          - path: "$.data[?(@.id=='{{< reuse "agw-docs/snippets/openai-model.md" >}}')].id"
             comparator: equals
-            value: gpt-5.4-mini
+            value: '{{< reuse "agw-docs/snippets/openai-model.md" >}}'
     EOF
     {{< /doc-test >}}
 - after:
