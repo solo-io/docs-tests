@@ -179,28 +179,21 @@ hidden:
     preview: '{'
   content: |-
     {{< doc-test paths="serve-model" >}}
-    # Filter expressions rather than $.data[*].id, because a wildcard path
-    # resolves to a single match (the first array element) and the model order
-    # is not guaranteed. The IDs that the "openai/*" wildcard expands to are not
-    # asserted here; the "wildcard match" serving check above covers them.
-    YAMLTest -f - <<'EOF'
-    - name: model discovery endpoint lists public models
-      http:
-        url: "http://${INGRESS_GW_ADDRESS}/v1/models"
-        method: GET
-      source:
-        type: local
-      retries: 3
-      expect:
-        statusCode: 200
-        bodyJsonPath:
-          - path: "$.data[?(@.id=='gpt-4')].id"
-            comparator: equals
-            value: gpt-4
-          - path: "$.data[?(@.id=='{{< reuse "agw-docs/snippets/openai-model.md" >}}')].id"
-            comparator: equals
-            value: '{{< reuse "agw-docs/snippets/openai-model.md" >}}'
-    EOF
+    # Assert on the raw /v1/models body instead of YAMLTest bodyJsonPath. The OpenAI
+    # catalog expansion now returns a long list, and the model order is not stable.
+    # The wildcard expansion itself is covered by the serving check above.
+    models=""
+    want='{{< reuse "agw-docs/snippets/openai-model.md" >}}'
+    for i in $(seq 1 30); do
+      models=$(curl -sf --max-time 10 "http://${INGRESS_GW_ADDRESS}/v1/models" || true)
+      if jq -e --arg want "$want" '([.data[]?.id] | index("gpt-4") and index($want))' >/dev/null 2>&1 <<<"$models"; then
+        break
+      fi
+      sleep 2
+    done
+    jq -e --arg want "$want" '([.data[]?.id] | index("gpt-4") and index($want))' >/dev/null <<<"$models" \
+      || { echo "FAIL: /v1/models did not list gpt-4 and ${want}"; echo "$models"; exit 1; }
+    echo "model discovery endpoint lists gpt-4 and ${want}"
     {{< /doc-test >}}
 - after:
     block: 13

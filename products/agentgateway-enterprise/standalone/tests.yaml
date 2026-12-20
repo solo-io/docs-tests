@@ -73,7 +73,6 @@ skip:
 - page: documentation/observability/metrics/_index.md
 - page: documentation/observability/metrics/reference.md
 - page: documentation/observability/traces/_index.md
-- page: documentation/observability/traces/attribute-reference.md
 - page: documentation/observability/traces/configs/_index.md
 - page: documentation/operations/_index.md
 - page: documentation/operations/agctl.md
@@ -232,6 +231,10 @@ scenarios:
     - functional
     page: documentation/llm/cost-controls/budget-limits/attribute-budgets.md
     path: attribute-budgets
+  attribute-reference-schema:
+    type: schema
+    page: documentation/observability/traces/attribute-reference.md
+    path: all
   attribution:
     type:
     - schema
@@ -388,6 +391,7 @@ scenarios:
     page: integrations/llm/observability/braintrust.md
     path: all
     scaffolded: "2026-11-05"
+    functional: "Declined because the page requires a Braintrust account, project, API key, live trace export, and verification in the hosted Logs UI, which cannot be exercised deterministically in the doc-test cluster."
   buffer:
     type:
     - schema
