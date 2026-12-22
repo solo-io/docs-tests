@@ -73,7 +73,6 @@ skip:
 - page: documentation/observability/metrics/_index.md
 - page: documentation/observability/metrics/reference.md
 - page: documentation/observability/traces/_index.md
-- page: documentation/observability/traces/attribute-reference.md
 - page: documentation/observability/traces/configs/_index.md
 - page: documentation/operations/_index.md
 - page: documentation/operations/agctl.md
@@ -221,6 +220,7 @@ scenarios:
     page: integrations/llm/observability/arize.md
     path: all
     scaffolded: "2026-11-05"
+    functional: "Declined because the page requires an Arize account, API key, Space ID, and live trace export to Arize, which cannot be exercised in the doc-test cluster."
   attachment-schema:
     type: schema
     page: documentation/configuration/policies/attachment.md
@@ -231,6 +231,10 @@ scenarios:
     - functional
     page: documentation/llm/cost-controls/budget-limits/attribute-budgets.md
     path: attribute-budgets
+  attribute-reference-schema:
+    type: schema
+    page: documentation/observability/traces/attribute-reference.md
+    path: all
   attribution:
     type:
     - schema
@@ -264,6 +268,7 @@ scenarios:
     page: integrations/llm/observability/axiom.md
     path: all
     scaffolded: "2026-11-05"
+    functional: "Declined because the page requires an Axiom account, ingest token, datasets, and live telemetry export; the metrics path also depends on a Docker collector."
   azure:
     type:
     - schema
@@ -386,6 +391,7 @@ scenarios:
     page: integrations/llm/observability/braintrust.md
     path: all
     scaffolded: "2026-11-05"
+    functional: "Declined because the page requires a Braintrust account, project, API key, live trace export, and verification in the hosted Logs UI, which cannot be exercised deterministically in the doc-test cluster."
   buffer:
     type:
     - schema
@@ -1069,6 +1075,7 @@ scenarios:
     page: integrations/llm/providers/nebius.md
     path: all
     scaffolded: "2026-11-11"
+    functional: "Declined a functional test because proving the Nebius provider end to end requires a real Nebius API key and external provider request. The local config shape remains covered by the schema scenario."
   network-authz:
     type:
     - schema
@@ -1146,6 +1153,7 @@ scenarios:
     page: documentation/llm/batch/openai-anthropic.md
     path: all
     scaffolded: "2026-11-05"
+    functional: "Declined because the page requires real OpenAI and/or Anthropic API keys and provider batch jobs, which cannot be run deterministically in the doc-test cluster."
   openai-compatible-validate:
     type:
     - schema
