@@ -404,6 +404,20 @@ scenarios:
       path: authorization
     page: documentation/security/authorization/jwt.md
     path: backend-authorization
+  auto-routing:
+    type:
+    - schema
+    - functional
+    needs:
+    - install-standard
+    - gateway
+    before:
+    - page: integrations/llm/providers/httpbun.md
+      path: setup-httpbun-llm
+    - page: documentation/llm/cost-controls/budget-limits/setup.md
+      path: budget-setup
+    page: documentation/llm/models/auto-routing.md
+    path: auto-routing
   aws-assume-role-chain:
     type:
     - schema
