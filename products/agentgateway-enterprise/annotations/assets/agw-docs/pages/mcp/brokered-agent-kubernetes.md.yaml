@@ -34,6 +34,15 @@ tags:
     only: true
     lead: ' '
 - paths: mcp-elicitation-brokered-agent
+  block: 1
+  fingerprint: b7926fb63e002a8d
+  lang: sh
+  lines: 4df603da 2662d05f 7d8d0e52
+  form:
+    attr: paths="mcp-elicitation-brokered-agent"
+    only: true
+    lead: ' '
+- paths: mcp-elicitation-brokered-agent
   block: 2
   fingerprint: cf7121506087e1e0
   lang: sh
@@ -74,6 +83,24 @@ tags:
   fingerprint: 1760ee5c61e204b0
   lang: sh
   lines: 16c71da1 263e4531 f84e6062 8c8c4228 05b3a3d7 8af957d1 36184fa5 82726b6f 3035507a 233e460f 2efcbf93 698e6a20 4aee8d36 bc24674f 0998f548 cb3f91d5 8c67597e 56bf9360 8c8c4228 05b3a3d7 8af957d1 36184fa5 d3d416e7 fbe2b50c 3de9d845 b733d726 aeca2b3d bf068a96 7138bf39 94ae491e e9a46ca1 f84e6062 05b3a3d7 cb3f91d5 fbc30693 7f57603a 8c8c4228 5ebd1a33 8af957d1 36184fa5 588a5d84 b5a028c9 56bf9360 05b3a3d7 e4f6a86d a9110e4f d3cb008e a1343bf6 1f41fa96 b3abcad4 44ec9b74 b93c9907 70c97555 22aec9ce f84e6062 56331f31 4742b74a aa373d0a abc56510
+  form:
+    attr: paths="mcp-elicitation-brokered-agent"
+    only: true
+    lead: ' '
+- paths: mcp-elicitation-brokered-agent
+  block: 7
+  fingerprint: 52bee19b3de0eeba
+  lang: sh
+  lines: 3ce96bee fde80217 58b3d871
+  form:
+    attr: paths="mcp-elicitation-brokered-agent"
+    only: true
+    lead: ' '
+- paths: mcp-elicitation-brokered-agent
+  block: 8
+  fingerprint: 2f1262364538e2e9
+  lang: sh
+  lines: 16c71da1 00c69c65 5cad5c90 8c8c4228 15be72b3 8af957d1 36184fa5 588a5d84 e9a46ca1 f84e6062 05b3a3d7 bb85cefe 7602c0a5 6f403570 b6e7e95c 33d39895 ebeee92c 883e1a24 b5cd0173 78df40f7 fd43bf6c 90594d7e 61d7ef05 69cc8b07 837dd2e9 79677ded 5614227e e8b1cb2e abc56510
   form:
     attr: paths="mcp-elicitation-brokered-agent"
     only: true
@@ -125,57 +152,57 @@ tags:
     lead: ' '
 hidden:
 - after:
-    block: 6
-    fingerprint: 1760ee5c61e204b0
+    block: 8
+    fingerprint: 2f1262364538e2e9
     lang: sh
-    lines: 16c71da1 263e4531 f84e6062 8c8c4228 05b3a3d7 8af957d1 36184fa5 82726b6f 3035507a 233e460f 2efcbf93 698e6a20 4aee8d36 bc24674f 0998f548 cb3f91d5 8c67597e 56bf9360 8c8c4228 05b3a3d7 8af957d1 36184fa5 d3d416e7 fbe2b50c 3de9d845 b733d726 aeca2b3d bf068a96 7138bf39 94ae491e e9a46ca1 f84e6062 05b3a3d7 cb3f91d5 fbc30693 7f57603a 8c8c4228 5ebd1a33 8af957d1 36184fa5 588a5d84 b5a028c9 56bf9360 05b3a3d7 e4f6a86d a9110e4f d3cb008e a1343bf6 1f41fa96 b3abcad4 44ec9b74 b93c9907 70c97555 22aec9ce f84e6062 56331f31 4742b74a aa373d0a abc56510
-  content: |2-
-       {{< doc-test paths="mcp-elicitation-brokered-agent" >}}
-       YAMLTest -f - <<'EOF'
-       - name: wait for EnterpriseAgentgatewayPolicy agent-mcp-elicit Accepted
-         wait:
-           target:
-             kind: EnterpriseAgentgatewayPolicy
-             metadata:
-               namespace: {{< reuse "agw-docs/snippets/namespace.md" >}}
-               name: agent-mcp-elicit
-           jsonPath: "$.status.ancestors[0].conditions[?(@.type=='Accepted')].status"
-           jsonPathExpectation:
-             comparator: equals
-             value: "True"
-           polling:
-             timeoutSeconds: 120
-             intervalSeconds: 2
-       - name: wait for EnterpriseAgentgatewayPolicy agent-mcp-elicit Attached
-         wait:
-           target:
-             kind: EnterpriseAgentgatewayPolicy
-             metadata:
-               namespace: {{< reuse "agw-docs/snippets/namespace.md" >}}
-               name: agent-mcp-elicit
-           jsonPath: "$.status.ancestors[0].conditions[?(@.type=='Attached')].status"
-           jsonPathExpectation:
-             comparator: equals
-             value: "True"
-           polling:
-             timeoutSeconds: 120
-             intervalSeconds: 2
-       - name: wait for HTTPRoute agent-mcp Accepted
-         wait:
-           target:
-             kind: HTTPRoute
-             metadata:
-               namespace: {{< reuse "agw-docs/snippets/namespace.md" >}}
-               name: agent-mcp
-           jsonPath: "$.status.parents[0].conditions[?(@.type=='Accepted')].status"
-           jsonPathExpectation:
-             comparator: equals
-             value: "True"
-           polling:
-             timeoutSeconds: 120
-             intervalSeconds: 2
-       EOF
-       {{< /doc-test >}}
+    lines: 16c71da1 00c69c65 5cad5c90 8c8c4228 15be72b3 8af957d1 36184fa5 588a5d84 e9a46ca1 f84e6062 05b3a3d7 bb85cefe 7602c0a5 6f403570 b6e7e95c 33d39895 ebeee92c 883e1a24 b5cd0173 78df40f7 fd43bf6c 90594d7e 61d7ef05 69cc8b07 837dd2e9 79677ded 5614227e e8b1cb2e abc56510
+  content: |-
+    {{< doc-test paths="mcp-elicitation-brokered-agent" >}}
+    YAMLTest -f - <<'EOF'
+    - name: wait for EnterpriseAgentgatewayPolicy agent-mcp-elicit Accepted
+      wait:
+        target:
+          kind: EnterpriseAgentgatewayPolicy
+          metadata:
+            namespace: {{< reuse "agw-docs/snippets/namespace.md" >}}
+            name: agent-mcp-elicit
+        jsonPath: "$.status.ancestors[0].conditions[?(@.type=='Accepted')].status"
+        jsonPathExpectation:
+          comparator: equals
+          value: "True"
+        polling:
+          timeoutSeconds: 120
+          intervalSeconds: 2
+    - name: wait for EnterpriseAgentgatewayPolicy agent-mcp-elicit Attached
+      wait:
+        target:
+          kind: EnterpriseAgentgatewayPolicy
+          metadata:
+            namespace: {{< reuse "agw-docs/snippets/namespace.md" >}}
+            name: agent-mcp-elicit
+        jsonPath: "$.status.ancestors[0].conditions[?(@.type=='Attached')].status"
+        jsonPathExpectation:
+          comparator: equals
+          value: "True"
+        polling:
+          timeoutSeconds: 120
+          intervalSeconds: 2
+    - name: wait for HTTPRoute agent-mcp Accepted
+      wait:
+        target:
+          kind: HTTPRoute
+          metadata:
+            namespace: {{< reuse "agw-docs/snippets/namespace.md" >}}
+            name: agent-mcp
+        jsonPath: "$.status.parents[0].conditions[?(@.type=='Accepted')].status"
+        jsonPathExpectation:
+          comparator: equals
+          value: "True"
+        polling:
+          timeoutSeconds: 120
+          intervalSeconds: 2
+    EOF
+    {{< /doc-test >}}
 - after:
     block: 11
     fingerprint: e7fb036a42f0b0cf
