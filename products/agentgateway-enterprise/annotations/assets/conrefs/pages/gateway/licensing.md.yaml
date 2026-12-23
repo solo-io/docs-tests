@@ -14,6 +14,7 @@ blocks:
 - 12f398d993156eaf sh
 - 35bd3ef804e81bc9
 - 1b5f8b27730c708c sh
+- a13e01a6942a565a promql
 - 4460a322d3025cee bash
 - 274079499b6408e7 sh
 - f108eba057e499c0 bash
@@ -39,7 +40,7 @@ tags:
     only: true
     lead: ' '
 - paths: enterprise-licensing
-  block: 13
+  block: 14
   fingerprint: 274079499b6408e7
   lang: sh
   lines: 87fb9ffa bb33f2e0 d2f34d1e bc73c86d
@@ -48,7 +49,7 @@ tags:
     only: true
     lead: ' '
 - paths: enterprise-licensing
-  block: 14
+  block: 15
   fingerprint: f108eba057e499c0
   lang: bash
   lines: f108eba0
@@ -57,7 +58,7 @@ tags:
     only: true
     lead: ' '
 - paths: enterprise-licensing
-  block: 16
+  block: 17
   fingerprint: 12f398d993156eaf
   lang: sh
   lines: 12f398d9
@@ -157,7 +158,7 @@ hidden:
     EOF
     {{< /doc-test >}}
 - after:
-    block: 12
+    block: 13
     fingerprint: 4460a322d3025cee
     lang: bash
     lines: 4460a322
@@ -168,7 +169,7 @@ hidden:
        export LICENSE_KEY="${AGENTGATEWAY_LICENSE_KEY}" && echo "LICENSE_KEY set for update"
        {{< /doc-test >}}
 - after:
-    block: 14
+    block: 15
     fingerprint: f108eba057e499c0
     lang: bash
     lines: f108eba0
@@ -179,7 +180,7 @@ hidden:
        kubectl -n {{< reuse "kgw-docs/snippets/namespace.md" >}} rollout status deploy/{{< reuse "kgw-docs/snippets/pod-name.md" >}} --timeout=300s
        {{< /doc-test >}}
 - after:
-    block: 16
+    block: 17
     fingerprint: 12f398d993156eaf
     lang: sh
     lines: 12f398d9
