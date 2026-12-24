@@ -17,13 +17,24 @@ blocks:
 - a6b46edf8a802fee console
 - 32f107ade2329822 bash
 - bdff47253649176b yaml
+- 268089f3f4d8112f yaml
 - 6b2d5a33433ed742 bash
 - a120f69a922f1a43 bash
 - 95618f511565546a bash
 - 47af5384eef2f67e yaml
+- d37765ee1c29a608 yaml
 - 6b2d5a33433ed742 bash
 - a120f69a922f1a43 bash
 - 95618f511565546a bash
+- 37c6078ed3c0b040 bash
+- 5a37affda41d678f bash
+- 8ee6a3745a39b7c4 bash
+- 5aab6148bf35038a bash
+- 44799b8ed1b79d8e yaml
+- d6b62cde9edd4097 bash
+- f9167a933398001c bash
+- 438eebb555a7a595 bash
+- 64057e24d3f1c370 yaml
 - e204794e06e52bae bash
 - 23536fa86c2f9bbe bash
 - 88192e8b0c28e3da bash
@@ -90,6 +101,16 @@ tags:
     lead: ' '
 - paths: egress-policies
   block: 16
+  fingerprint: 268089f3f4d8112f
+  lang: yaml
+  lines: abbd1bdc 3920e732 06fd0e34 8c8c4228 95e08c71 221dc5be 36184fa5 80607fe1 4906022b 3de9d845 f9084713 702e22fb 98a7707f 8ae555be 10721e3f abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="egress-policies"
+    only: true
+    lead: ' '
+- paths: egress-policies
+  block: 17
   fingerprint: 6b2d5a33433ed742
   lang: bash
   lines: c9d3a1ff e1f85ff6
@@ -99,7 +120,7 @@ tags:
     only: true
     lead: ' '
 - paths: egress-policies
-  block: 19
+  block: 20
   fingerprint: 47af5384eef2f67e
   lang: yaml
   lines: abbd1bdc 3920e732 06fd0e34 8c8c4228 95e08c71 221dc5be 36184fa5 80607fe1 4906022b 85380355 4e25f622 702e22fb 4fff01da a0bce646 d5f98b71 abc56510
@@ -109,7 +130,17 @@ tags:
     only: true
     lead: ' '
 - paths: egress-policies
-  block: 20
+  block: 21
+  fingerprint: d37765ee1c29a608
+  lang: yaml
+  lines: abbd1bdc 3920e732 06fd0e34 8c8c4228 95e08c71 221dc5be 36184fa5 80607fe1 4906022b 3de9d845 f9084713 702e22fb 4fff01da a0bce646 d5f98b71 abc56510
+  preview: kubectl apply -f - <<EOF
+  form:
+    attr: paths="egress-policies"
+    only: true
+    lead: ' '
+- paths: egress-policies
+  block: 22
   fingerprint: 6b2d5a33433ed742
   lang: bash
   lines: c9d3a1ff e1f85ff6
@@ -119,7 +150,7 @@ tags:
     only: true
     lead: ' '
 - paths: egress-policies
-  block: 23
+  block: 34
   fingerprint: e204794e06e52bae
   lang: bash
   lines: 87d26b30 6dc05f7d
@@ -129,7 +160,7 @@ tags:
     only: true
     lead: ' '
 - paths: egress-policies
-  block: 25
+  block: 36
   fingerprint: 88192e8b0c28e3da
   lang: bash
   lines: f71622ae 071987de
@@ -203,7 +234,7 @@ hidden:
        kubectl create secret generic ticket-auth -n kagent --from-literal=token=doc-test-token
        {{< /doc-test >}}
 - after:
-    block: 16
+    block: 17
     fingerprint: 6b2d5a33433ed742
     lang: bash
     lines: c9d3a1ff e1f85ff6
@@ -220,7 +251,7 @@ hidden:
        kubectl get agent my-first-agent -n kagent -o jsonpath='{range .status.conditions[?(@.type=="EgressPoliciesApplied")]}{.observedGeneration} {.status} {.reason}{end}' | grep -qx "$gen True Applied"
        {{< /doc-test >}}
 - after:
-    block: 19
+    block: 20
     fingerprint: 47af5384eef2f67e
     lang: yaml
     lines: abbd1bdc 3920e732 06fd0e34 8c8c4228 95e08c71 221dc5be 36184fa5 80607fe1 4906022b 85380355 4e25f622 702e22fb 4fff01da a0bce646 d5f98b71 abc56510
@@ -232,7 +263,19 @@ hidden:
        kubectl get egresspolicy ticket-api -n kagent -o jsonpath='{.spec.destinations[0].authentication.actorJwt.audiences[0]}' | grep -qx ticket-api
        {{< /doc-test >}}
 - after:
-    block: 20
+    block: 21
+    fingerprint: d37765ee1c29a608
+    lang: yaml
+    lines: abbd1bdc 3920e732 06fd0e34 8c8c4228 95e08c71 221dc5be 36184fa5 80607fe1 4906022b 3de9d845 f9084713 702e22fb 4fff01da a0bce646 d5f98b71 abc56510
+    preview: kubectl apply -f - <<EOF
+  blank_before: []
+  content: |2-
+       {{< doc-test paths="egress-policies" >}}
+       # The policy now injects an Actor token instead of the Secret value.
+       kubectl get egresspolicy ticket-api -n kagent -o jsonpath='{.spec.destinations[0].rules[0].actorJwt.audiences[0]}' | grep -qx ticket-api
+       {{< /doc-test >}}
+- after:
+    block: 22
     fingerprint: 6b2d5a33433ed742
     lang: bash
     lines: c9d3a1ff e1f85ff6
@@ -250,7 +293,7 @@ hidden:
        kubectl get agent my-first-agent -n kagent -o jsonpath='{range .status.conditions[?(@.type=="EgressPoliciesApplied")]}{.observedGeneration} {.status} {.reason}{end}' | grep -qx "$gen True Applied"
        {{< /doc-test >}}
 - after:
-    block: 23
+    block: 34
     fingerprint: e204794e06e52bae
     lang: bash
     lines: 87d26b30 6dc05f7d

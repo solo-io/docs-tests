@@ -89,7 +89,7 @@ hidden:
       check '"status":"success"' --data-urlencode 'query=sum by (controller) (rate(controller_runtime_reconcile_errors_total{job="kagent-controller-metrics"}[5m]))'
       check '"status":"success"' --data-urlencode 'query=histogram_quantile(0.95, sum by (le, gen_ai_agent_name) (rate(gen_ai_invoke_agent_duration_seconds_bucket[5m])))'
       {{< /version >}}
-      {{< version include-if="1.1.x" >}}
+      {{< version exclude-if="1.0.x" >}}
       # Query Prometheus from a pod in the cluster until the metrics in the reference tables arrive.
       # Agent Substrate exports every 60 seconds.
       check() {

@@ -336,7 +336,8 @@ hidden:
          grep -qE "$want" <<<"$out"
        }
        retry() { for i in $(seq 1 30); do "$@" && return 0; sleep 10; done; "$@"; }
-       TEMPO=http://tempo.telemetry.svc.cluster.local:3100
+       # Community Tempo 3.x serves its query API on 3200, as the page's Grafana data source says.
+       TEMPO=http://tempo.telemetry.svc.cluster.local:3200
        LOKI=http://loki.telemetry.svc.cluster.local:3100
        PROM=http://kube-prometheus-stack-prometheus.telemetry.svc.cluster.local:9090
        # Traces: Tempo holds a trace from the service that the Agent reports as.

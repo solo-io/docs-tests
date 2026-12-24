@@ -34,6 +34,15 @@ tags:
     only: true
     lead: ' '
 - paths: mcp-elicitation-brokered-agent
+  block: 1
+  fingerprint: 12725aee2a9f0595
+  lang: sh
+  lines: 62892a1d 4df603da eae459fd 2662d05f 7d8d0e52
+  form:
+    attr: paths="mcp-elicitation-brokered-agent"
+    only: true
+    lead: ' '
+- paths: mcp-elicitation-brokered-agent
   block: 2
   fingerprint: 49efb9cc4d364086
   lang: sh
@@ -192,7 +201,9 @@ hidden:
          chainedAuth:
            oauth:
              clientId: agw-upstream
-             clientSecret: {file: ./upstream-client-secret.txt}
+             privateKeyJwt:
+               key: {file: ./upstream-signing.key}
+               alg: ES256
              authorizeUrl: http://localhost:8080/realms/upstream-mcp/protocol/openid-connect/auth
              accessTokenUrl: http://localhost:8080/realms/upstream-mcp/protocol/openid-connect/token
              scopes: [openid, profile]

@@ -896,6 +896,46 @@ def write_job_summary(skipped: Dict[str, Dict[str, Any]]) -> None:
         fh.write("\n".join(lines) + "\n\n")
 
 
+# Environment variables whose values must never be logged or reach an artifact. CI
+# passes API keys and license keys to the tests through the environment, and
+# a page's `helm install --set ...apiKey=$OPENAI_API_KEY` stores the literal
+# value in the release, so `helm get values` and pod specs repeat it. GitHub
+# masks secrets in logs but not in uploaded artifacts, and the artifacts of a
+# public repo can be downloaded by anyone signed in to GitHub.
+SECRET_ENV_NAME = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|LICENSE|CREDENTIAL", re.IGNORECASE)
+# Shorter values are too likely to match ordinary text ("true", a port number).
+MIN_SECRET_LEN = 8
+REDACTED = "<redacted>"
+
+
+def secret_env_values(env: Optional[Dict[str, str]] = None) -> List[str]:
+    """Values of secret-looking environment variables, longest first."""
+    env = os.environ if env is None else env
+    values = {v.strip() for k, v in env.items() if SECRET_ENV_NAME.search(k) and len(v.strip()) >= MIN_SECRET_LEN}
+    return sorted(values, key=len, reverse=True)
+
+
+def redact(text: str, values: Optional[List[str]] = None) -> str:
+    """`text` with every secret environment value replaced by REDACTED."""
+    if not text:
+        return text
+    for value in secret_env_values() if values is None else values:
+        if value in text:
+            text = text.replace(value, REDACTED)
+    return text
+
+
+class RedactingFilter(logging.Filter):
+    """Redacts secret values from every log record, whatever logs it."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        message = record.getMessage()
+        clean = redact(message)
+        if clean != message:
+            record.msg, record.args = clean, None
+        return True
+
+
 def run_command(command: List[str], cwd: Path, env: Optional[Dict[str, str]] = None) -> Tuple[int, str]:
     logger.debug("$ %s", " ".join(command))
 
@@ -914,12 +954,34 @@ def run_command(command: List[str], cwd: Path, env: Optional[Dict[str, str]] = N
 
     output_lines: List[str] = []
     if proc.stdout is not None:
+        secrets = secret_env_values({**os.environ, **env} if env else None)
         for line in proc.stdout:
+            line = redact(line, secrets)
             output_lines.append(line)
             logger.debug("%s", line.rstrip())
 
     return_code = proc.wait()
     return return_code, "".join(output_lines)
+
+
+def scrub_secrets(context_dir: Path, values: Optional[List[str]] = None) -> int:
+    """Replace every secret value in the files under context_dir. Returns files changed."""
+    values = secret_env_values() if values is None else values
+    if not values or not context_dir.is_dir():
+        return 0
+    changed = 0
+    for path in context_dir.rglob("*"):
+        if not path.is_file():
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        scrubbed = redact(text, values)
+        if scrubbed != text:
+            path.write_text(scrubbed, encoding="utf-8")
+            changed += 1
+    return changed
 
 
 def collect_cluster_context(cluster_name: str, context_dir: Path) -> None:
@@ -1084,6 +1146,10 @@ def collect_cluster_context(cluster_name: str, context_dir: Path) -> None:
         logger.info("Context collection complete: %s", context_dir)
     finally:
         os.unlink(kubeconfig_path)
+        # Also on a partial collection: whatever was written is uploaded.
+        scrubbed = scrub_secrets(context_dir)
+        if scrubbed:
+            logger.info("Redacted secret values in %d context file(s)", scrubbed)
 
 
 # Number of times to retry "kind create cluster" when it fails pulling the node
@@ -1463,6 +1529,7 @@ def run_test_case_without_cluster(
             context_dir = context_base_dir / context_slug
             context_dir.mkdir(parents=True, exist_ok=True)
             (context_dir / "test-execution.log").write_text(output, encoding="utf-8")
+            scrub_secrets(context_dir)
             result["context_dir"] = str(context_dir.relative_to(repo_root))
     return result
 
@@ -1652,7 +1719,7 @@ def write_report(
     if skipped:
         report["skipped_needs_update"] = skipped
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(yaml.safe_dump(report, sort_keys=False), encoding="utf-8")
+    report_path.write_text(redact(yaml.safe_dump(report, sort_keys=False)), encoding="utf-8")
 
 
 def main() -> int:
@@ -1753,6 +1820,8 @@ def main() -> int:
         format="%(levelname)s: %(message)s",
         stream=sys.stderr,
     )
+    for handler in logging.getLogger().handlers:
+        handler.addFilter(RedactingFilter())
 
     repo_root = Path(args.repo_root).resolve()
     generated_dir = (repo_root / args.generated_dir).resolve()

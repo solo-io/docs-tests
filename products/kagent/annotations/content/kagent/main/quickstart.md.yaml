@@ -34,7 +34,7 @@ hidden:
   blank_before: []
   content: |-
     {{< doc-test paths="install" >}}
-    {{< version include-if="1.1.x" >}}
+    {{< version include-if="main" >}}
     # The main tree documents kagent's main branch, so the tests install the
     # newest nightly build instead of the newest release. The nightly kagent CLI
     # is published only as an artifact of kagent's Nightly Release workflow, and
@@ -79,7 +79,7 @@ hidden:
     kubectl rollout status deployment/kagent-controller -n kagent --timeout=600s
     kubectl wait workerpool/kagent-default -n kagent --for=jsonpath='{.status.readyReplicas}'=1 --timeout=900s
     kubectl get modelconfig default-model-config -n kagent
-    {{< version include-if="1.1.x" >}}
+    {{< version include-if="main" >}}
     # Later pages pin the release chart versions, such as `helm upgrade ...
     # --version 1.0.1`, which would downgrade this nightly installation. For the
     # rest of the test, a kagent or Agent Substrate chart gets the version that
