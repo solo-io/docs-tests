@@ -1584,6 +1584,7 @@ scenarios:
     page: documentation/security/backend-authn/token-exchange/idps/keycloak.md
     path: all
     scaffolded: "2026-11-13"
+    functional: "Declined because the workflow requires administrator access to a Keycloak server, a matching issuer URL, client credentials, the kcadm admin CLI, and a user token; the listed prerequisites do not stand up that identity provider end to end."
   label:
     needs:
     - install-standard
@@ -2522,6 +2523,7 @@ scenarios:
     page: documentation/security/authorization/role-based/jwt.md
     path: all
     scaffolded: "2026-11-13"
+    functional: "A drafted functional test did not pass on a cluster (2026-12-24). Delete this line to draft it again."
   routing-kserve-schema:
     type: schema
     page: integrations/llm/routing/kserve.md
@@ -2891,9 +2893,14 @@ scenarios:
     page: documentation/llm/cost-controls/virtual-keys.md
     path: virtual-keys-ratelimit-test
   virtual-keys-schema:
-    type: schema
+    needs:
+    - install-standard
+    - gateway
+    type:
+    - schema
+    - functional
     page: documentation/security/authorization/role-based/virtual-keys.md
-    path: all
+    path: role-based-virtual-keys
     scaffolded: "2026-11-13"
   virtual-mcp:
     type:

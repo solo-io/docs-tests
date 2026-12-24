@@ -35,7 +35,7 @@ hidden:
     #     `/chat/completions`, and carries the key plus the Copilot protocol headers.
     #   * Request formats: a Responses request to `gpt-4.1` is converted to Chat Completions; a
     #     Messages request to a `claude-*` model passes through to `/v1/messages`; a Chat
-    #     Completions request to `gpt-5` fails with `unsupported conversion`.
+    #     Completions request to `gpt-5` is converted to Responses.
     #   * Troubleshoot: with no credential anywhere, a request returns 500 and agentgateway
     #     reports `Copilot token not found`; with a custom `params.baseUrl` and no `params.apiKey`,
     #     no Authorization header is sent even though GH_COPILOT_TOKEN is set.
@@ -222,12 +222,12 @@ hidden:
     python3 -c 'import json,sys; p=json.load(open(sys.argv[1]))["path"]; assert p.endswith("/v1/messages"), p' "$REC"
     echo "Messages request to a claude-* model passed through to /v1/messages"
 
-    # A Chat Completions request to a Responses-only model fails.
-    CODE=$(curl -s -o copilot-gpt5.txt -w '%{http_code}' http://localhost:4000/v1/chat/completions \
+    # A Chat Completions request to gpt-5 is converted to Responses.
+    CODE=$(curl -s -o copilot-gpt5.json -w '%{http_code}' http://localhost:4000/v1/chat/completions \
       -H "Content-Type: application/json" -d '{"model": "gpt-5", "messages": [{"role": "user", "content": "Hello"}]}')
-    [ "$CODE" = "400" ] && grep -q 'unsupported conversion' copilot-gpt5.txt \
-      || { echo "FAIL: expected 400 unsupported conversion for gpt-5, got $CODE"; cat copilot-gpt5.txt; exit 1; }
-    echo "Chat Completions to gpt-5 fails with unsupported conversion"
+    [ "$CODE" = "200" ] || { echo "FAIL: Chat Completions to gpt-5 returned $CODE"; cat copilot-gpt5.json; exit 1; }
+    python3 -c 'import json,sys; p=json.load(open(sys.argv[1]))["path"]; assert p.endswith("/responses"), p' "$REC"
+    echo "Chat Completions to gpt-5 was sent as Responses"
     stop_agw
 
     # Troubleshoot: a custom baseUrl without params.apiKey sends no Authorization header, even
