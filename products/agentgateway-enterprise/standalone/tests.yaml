@@ -25,6 +25,10 @@
 version: 1
 mode: standalone
 content_root: content/en/agentgateway
+# Not the default `latest` and `main`: the hidden `main` tree documents code that
+# is not in a release, so no chart that these tests can install has it.
+versions:
+- latest
 prerequisites: {}
 skip:
 - page: _index.md
