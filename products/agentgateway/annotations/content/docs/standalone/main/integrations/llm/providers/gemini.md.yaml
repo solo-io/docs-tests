@@ -24,9 +24,9 @@ hidden:
     #   * "Configuration": the example config is accepted by agentgateway
     #     (--validate-only), so `provider: gemini` is a recognized provider and the
     #     `name` / `params.apiKey` fields are correct.
-    #   * With the config loaded, agentgateway serves the wildcard model from the
-    #     example and resolves it to the `gemini` provider, which is what the `name`
-    #     and `provider` rows of the settings table describe.
+    #   * With the config loaded, agentgateway serves the prefix wildcard model from
+    #     the example and resolves it to the `gemini` provider, which is what the
+    #     `name` and `provider` rows of the settings table describe.
     #
     # WHAT THIS TEST DOES NOT VALIDATE (and why):
     #   * "Example request" and any example responses - external dependency; the
@@ -53,19 +53,22 @@ hidden:
 
     llm:
       models:
-      - name: "*"
+      - name: "gemini/*"
         provider: gemini
         params:
           apiKey: "$GEMINI_API_KEY"
+        transformation:
+          model: llmRequest.model.stripPrefix("gemini/")
     EOF
     agentgateway -f config.yaml --validate-only
     {{< /doc-test >}}
 - after:
     section: Configuration
-    line: 560a7b9d28b990f7
+    line: 7b42c398d8e5a1c2
     occurrence: 0
-    words: 5110c478 b9776d7d 5d724362 14c2529e 2c70e12b 10c22bcf b9d90628 bb0347a4 9f584196 52367a66 ba528516 7af0b3e4 a24e10fd b9776d7d 323f1deb 93b8edb0
+    words: d2566be7 be6d0fc3 b9776d7d 5d724362 e7a2e8b2 75857a45 b9776d7d 9372c470 82a3537f 6db7d803 b9776d7d 1f58b914 fa51fd49 8e12cac1 a1d98908 b9776d7d 5c4c1964 a768e100 ea103d6c 5b397565 9372c470 82a3537f
     block_before:
+      block: 1
       fingerprint: 55317ffb3f7efb36
       lang: yaml
       lines: 91a049e6 3af99526 e01ccf75 8220de23 848625eb 009395dd 8263d052 8905bcef bdb871ce
@@ -80,8 +83,8 @@ hidden:
     trap 'kill $AGW_PID 2>/dev/null' EXIT
     sleep 3
 
-    # The default `llm.discovery: catalog` expands `*` into catalog model IDs, so
-    # check for a non-empty list rather than a literal `*`.
+    # The default `llm.discovery: catalog` expands `gemini/*` into catalog model IDs,
+    # so check for a non-empty list rather than a literal `gemini/*`.
     SERVED=$(curl -sf --max-time 10 http://localhost:4000/v1/models | jq -r '.data | length')
     if [ "${SERVED:-0}" -eq 0 ]; then
       echo "FAIL: /v1/models lists no models for the example config"
@@ -97,6 +100,5 @@ hidden:
       echo "FAIL: expected provider gemini but agentgateway resolved $PROVIDER"
       exit 1
     fi
-    echo "✓ The wildcard model is served and resolves to the gemini provider"
+    echo "The prefix wildcard model is served and resolves to the gemini provider"
     {{< /doc-test >}}
-  status: needs-update
