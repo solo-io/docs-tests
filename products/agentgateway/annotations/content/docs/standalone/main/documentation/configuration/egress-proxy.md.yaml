@@ -191,19 +191,37 @@ hidden:
     {{< reuse "agw-docs/snippets/install-agentgateway-binary.md" >}}
     # Placeholder key: the mock LLM ignores it and no real provider is called.
     export OPENAI_API_KEY="${OPENAI_API_KEY:-test}"
+    exec 9>/tmp/doc-test-egress-proxy.lock
+    flock 9
     AGW_PID=""
     MOCK_LLM_PID="${MOCK_LLM_PID:-}"
     trap 'kill ${AGW_PID:-} ${MOCK_LLM_PID:-} 2>/dev/null || true' EXIT
     # Run agentgateway in the background and wait for its readiness endpoint.
     start_agw() {
-      agentgateway -f "$1" > /tmp/doc-test-egress-agw.log 2>&1 &
-      AGW_PID=$!
-      for _ in $(seq 1 30); do
-        curl -sf -o /dev/null -m 2 http://localhost:15021/healthz/ready && return 0
-        kill -0 "$AGW_PID" 2>/dev/null || break
-        sleep 1
+      local config="$1"
+      local attempt
+      for attempt in $(seq 1 6); do
+        agentgateway -f "$config" > /tmp/doc-test-egress-agw.log 2>&1 &
+        AGW_PID=$!
+        for _ in $(seq 1 30); do
+          if curl -sf -o /dev/null -m 2 http://localhost:15021/healthz/ready; then
+            sleep 1
+            kill -0 "$AGW_PID" 2>/dev/null && ! grep -q 'Address already in use' /tmp/doc-test-egress-agw.log && return 0
+            break
+          fi
+          kill -0 "$AGW_PID" 2>/dev/null || break
+          sleep 1
+        done
+        if grep -q 'Address already in use' /tmp/doc-test-egress-agw.log; then
+          wait "${AGW_PID:-}" 2>/dev/null || true
+          AGW_PID=""
+          echo "agentgateway listener port is in use for $config; retrying"
+          sleep 10
+          continue
+        fi
+        echo "agentgateway did not become ready on $config"; cat /tmp/doc-test-egress-agw.log; return 1
       done
-      echo "agentgateway did not become ready on $1"; cat /tmp/doc-test-egress-agw.log; return 1
+      echo "agentgateway did not become ready on $config"; cat /tmp/doc-test-egress-agw.log; return 1
     }
     stop_agw() {
       kill "${AGW_PID:-}" 2>/dev/null || true
