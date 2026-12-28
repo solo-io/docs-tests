@@ -37,7 +37,9 @@ hidden:
       printf '%s' "${body:-}" | grep -o 'mcpCatalog: [a-z]*' || true
     }
     run_with() {
-      env "$@" agentgateway -f config.yaml > agw.log 2>&1 &
+      # Since agentgateway/agentgateway#4771 (v2026.12.2), the admin interface serves the
+      # UI only with ADMIN_UI_ENABLED=true, as the page says. Older versions ignore it.
+      env "$@" ADMIN_UI_ENABLED=true agentgateway -f config.yaml > agw.log 2>&1 &
       AGW_PID=$!
     }
     trap 'kill $AGW_PID 2>/dev/null' EXIT
