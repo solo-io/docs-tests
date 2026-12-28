@@ -177,65 +177,52 @@ hidden:
     # SIGPIPE in the upstream command and trips `set -o pipefail`.
     location_of() { grep -i '^location:' | tail -1 | tr -d '\r' | sed 's/^[Ll]ocation: //'; }
     form_action_of() { grep -o 'action="[^"]*"' | sed -n '1p' | sed 's/action="//; s/"$//; s/&amp;/\&/g'; }
-    # DEBUG (Keycloak 26.8.4, agentgateway/website#1861): this step failed with no
-    # output, so print each stage, stderr, and the line that fails. Remove after.
-    exec 2>&1
-    trap 'rc=$?; echo "DEBUG: failed at line $LINENO (exit $rc)"; echo "DEBUG: LOCATION=$LOCATION"; echo "DEBUG: LOGIN_FORM=$LOGIN_FORM"; echo "DEBUG: CONSENT_FORM=$CONSENT_FORM"; echo "DEBUG: login page (first 1500 chars):"; printf "%s" "$LOGIN_PAGE" | head -c 1500; echo; echo "DEBUG: consent page forms and inputs:"; printf "%s" "$CONSENT_PAGE" | grep -o -E "<form[^>]*>|<input[^>]*>" || true; kubectl -n keycloak logs deploy/keycloak --tail=60 || true' ERR
 
     # 1. Discovery. The client learns the authorization server from the gateway.
-    echo "DEBUG: step 1 discovery"
     AS_METADATA=$(curl --fail --silent --show-error "$GW/.well-known/oauth-authorization-server/mcp")
-    echo "DEBUG: AS metadata endpoints: $(jq -c '{registration_endpoint, authorization_endpoint, token_endpoint}' <<<"$AS_METADATA")"
     REGISTRATION_ENDPOINT=$(jq -r .registration_endpoint <<<"$AS_METADATA")
     AUTHORIZATION_ENDPOINT=$(jq -r .authorization_endpoint <<<"$AS_METADATA")
     TOKEN_ENDPOINT=$(jq -r .token_endpoint <<<"$AS_METADATA")
 
     # 2. Dynamic client registration.
-    echo "DEBUG: step 2 DCR"
     REGISTRATION=$(curl --fail --silent --show-error -H "Content-Type: application/json" \
       -d "{\"client_name\":\"doc test mcp client\",\"redirect_uris\":[\"$REDIRECT\"],\"grant_types\":[\"authorization_code\"],\"response_types\":[\"code\"],\"token_endpoint_auth_method\":\"client_secret_basic\"}" \
       "$REGISTRATION_ENDPOINT")
     CLIENT_ID=$(jq -r .client_id <<<"$REGISTRATION")
     CLIENT_SECRET=$(jq -r .client_secret <<<"$REGISTRATION")
-    echo "DEBUG: registered client_id=$CLIENT_ID"
 
     # 3. PKCE verifier and S256 challenge.
     VERIFIER=$(openssl rand -hex 32)
     CHALLENGE=$(printf '%s' "$VERIFIER" | openssl dgst -binary -sha256 | openssl base64 | tr '+/' '-_' | tr -d '=')
 
     # 4. Sign in as user1 on the Keycloak login form.
-    echo "DEBUG: step 4 login"
     LOGIN_PAGE=$(curl --silent -c "$COOKIES" -b "$COOKIES" -L \
       "$AUTHORIZATION_ENDPOINT?client_id=$CLIENT_ID&response_type=code&scope=openid&redirect_uri=$REDIRECT&code_challenge=$CHALLENGE&code_challenge_method=S256&state=doc-test")
     LOGIN_FORM=$(form_action_of <<<"$LOGIN_PAGE")
     if [ -z "$LOGIN_FORM" ]; then echo "no Keycloak login form at the authorization endpoint"; exit 1; fi
     LOCATION=$(curl --silent -c "$COOKIES" -b "$COOKIES" -o /dev/null -D - -X POST "$LOGIN_FORM" \
       --data-urlencode "username=user1" --data-urlencode "password=password" | location_of)
-    echo "DEBUG: LOGIN_FORM=$LOGIN_FORM"
-    echo "DEBUG: location after login=$LOCATION"
 
     # 5. Approve the consent screen. Keycloak requires consent for an anonymously
     #    registered client, so a real MCP client shows this screen to the user too.
-    echo "DEBUG: step 5 consent"
     CODE=$(sed -n 's/.*[?&]code=\([^&]*\).*/\1/p' <<<"$LOCATION")
     if [ -z "$CODE" ]; then
       CONSENT_PAGE=$(curl --silent -c "$COOKIES" -b "$COOKIES" -L "$LOCATION")
-      echo "DEBUG: consent page forms and inputs:"
-      printf '%s' "$CONSENT_PAGE" | grep -o -E '<form[^>]*>|<input[^>]*>' || true
       CONSENT_FORM=$(form_action_of <<<"$CONSENT_PAGE")
       case "$CONSENT_FORM" in /*) CONSENT_FORM="${KEYCLOAK_URL}${CONSENT_FORM}" ;; esac
-      CONSENT_CODE=$(grep -oE 'name="(session_)?code" value="[^"]*"' <<<"$CONSENT_PAGE" | sed -n '1p' | sed 's/.*value="//; s/"$//')
-      echo "DEBUG: CONSENT_FORM=$CONSENT_FORM"
-      CONSENT_HEADERS=$(curl --silent -c "$COOKIES" -b "$COOKIES" -o /dev/null -D - -X POST "$CONSENT_FORM" \
-        --data-urlencode "session_code=$CONSENT_CODE" --data-urlencode "accept=Yes")
-      echo "DEBUG: consent POST response headers:"; printf '%s\n' "$CONSENT_HEADERS" | tr -d '\r' | grep -i -E '^HTTP|^location' || true
-      LOCATION=$(location_of <<<"$CONSENT_HEADERS" || true)
+      # Keycloak 26.8.4 and later name the hidden consent field `session_code`;
+      # earlier versions name it `code`. Post it back under whichever name the form uses.
+      CONSENT_FIELD=$(grep -oE 'name="(session_)?code" value="[^"]*"' <<<"$CONSENT_PAGE" | sed -n '1p' || true)
+      if [ -z "$CONSENT_FIELD" ]; then echo "no session code field on the Keycloak consent form"; exit 1; fi
+      CONSENT_NAME=$(sed 's/^name="\([^"]*\)".*/\1/' <<<"$CONSENT_FIELD")
+      CONSENT_VALUE=$(sed 's/.*value="//; s/"$//' <<<"$CONSENT_FIELD")
+      LOCATION=$(curl --silent -c "$COOKIES" -b "$COOKIES" -o /dev/null -D - -X POST "$CONSENT_FORM" \
+        --data-urlencode "$CONSENT_NAME=$CONSENT_VALUE" --data-urlencode "accept=Yes" | location_of)
       CODE=$(sed -n 's/.*[?&]code=\([^&]*\).*/\1/p' <<<"$LOCATION")
     fi
-    if [ -z "$CODE" ]; then echo "DEBUG: final LOCATION=$LOCATION"; kubectl -n keycloak logs deploy/keycloak --tail=60 || true; echo "the login flow returned no authorization code"; exit 1; fi
+    if [ -z "$CODE" ]; then echo "the login flow returned no authorization code"; exit 1; fi
 
     # 6. Exchange the code for a token by using the PKCE verifier.
-    echo "DEBUG: step 6 token"
     MCP_USER_TOKEN=$(curl --fail --silent --show-error -u "$CLIENT_ID:$CLIENT_SECRET" \
       -X POST "$TOKEN_ENDPOINT" \
       -d grant_type=authorization_code -d "code=$CODE" -d "redirect_uri=$REDIRECT" \
