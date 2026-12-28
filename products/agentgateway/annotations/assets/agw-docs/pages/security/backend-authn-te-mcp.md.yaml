@@ -179,7 +179,18 @@ hidden:
       [ -n "$INBOUND_TOKEN" ] && break
       sleep 2
     done
-    test -n "$INBOUND_TOKEN" || { echo "FAILED: could not mint the incoming token"; exit 1; }
+    if [ -z "$INBOUND_TOKEN" ]; then
+      # DEBUG (Keycloak 26.8.4, agentgateway/website#1861): show why no token came back. Remove after.
+      echo "DEBUG: last token endpoint response:"
+      curl -s --max-time 10 -w '\nHTTP %{http_code}\n' "http://${INGRESS_GW_ADDRESS}:80/realms/backend-oauth/protocol/openid-connect/token" -H "host: keycloak.local" -u initial-client:initial-secret -d grant_type=password -d username=testuser -d password=testpass | head -c 2000 || true
+      echo "DEBUG: keycloak pods:"
+      kubectl -n httpbin get pods -l app=keycloak -o wide || true
+      echo "DEBUG: keycloak logs from the crashed container (--previous):"
+      kubectl -n httpbin logs deploy/keycloak --previous --tail=200 2>&1 || true
+      echo "DEBUG: keycloak logs from the current container:"
+      kubectl -n httpbin logs deploy/keycloak --tail=200 2>&1 || true
+      echo "FAILED: could not mint the incoming token"; exit 1
+    fi
 
     # Speak MCP streamable HTTP directly, so the test needs no npx. Open a session, complete the
     # handshake, then call the echo tool asking it to reflect the headers the MCP server received.
