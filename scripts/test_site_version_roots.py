@@ -67,5 +67,28 @@ class DiscoveryTests(unittest.TestCase):
         self.assertNotIn("content/en/kgateway/2.3.x/quickstart.md", docs)
 
 
+class UntestedTreeTests(unittest.TestCase):
+    """A changed-file run says "not tested" for a page in one of these trees. It
+    used to say "No test metadata found", as if the page had lost its test."""
+
+    ROOTS = [("content/en/agentgateway/kubernetes/latest/", "kubernetes/latest"),
+             ("content/en/kgateway/2.4.x/", "kgateway/2.4.x")]
+
+    def test_trees_that_no_manifest_tests(self):
+        for page, key in (
+            ("content/en/agentgateway/kubernetes/main/a/b.md", "kubernetes/main"),
+            ("content/en/agentgateway/kubernetes/2026.11.1/b.md", "kubernetes/2026.11.1"),
+            ("content/en/kgateway/2.3.x/b.md", "kgateway/2.3.x"),
+            ("content/docs/kubernetes/1.3.x/b.md", "kubernetes/1.3.x"),
+        ):
+            self.assertEqual(R.untested_tree_key(page, self.ROOTS), key)
+
+    def test_tested_trees_and_pages_outside_a_tree(self):
+        for page in ("content/en/agentgateway/kubernetes/latest/b.md", "content/en/kgateway/2.4.x/b.md",
+                     "content/docs/kubernetes/main/b.md", "content/en/kgateway/_index.md",
+                     "content/en/kgateway/other/b.md", "assets/agw-docs/pages/b.md"):
+            self.assertIsNone(R.untested_tree_key(page, self.ROOTS), page)
+
+
 if __name__ == "__main__":
     unittest.main()
