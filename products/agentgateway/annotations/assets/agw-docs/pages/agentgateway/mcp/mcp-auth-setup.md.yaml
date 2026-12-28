@@ -224,10 +224,10 @@ hidden:
       printf '%s' "$CONSENT_PAGE" | grep -o -E '<form[^>]*>|<input[^>]*>' || true
       CONSENT_FORM=$(form_action_of <<<"$CONSENT_PAGE")
       case "$CONSENT_FORM" in /*) CONSENT_FORM="${KEYCLOAK_URL}${CONSENT_FORM}" ;; esac
-      CONSENT_CODE=$(grep -o 'name="code" value="[^"]*"' <<<"$CONSENT_PAGE" | sed -n '1p' | sed 's/.*value="//; s/"$//')
+      CONSENT_CODE=$(grep -oE 'name="(session_)?code" value="[^"]*"' <<<"$CONSENT_PAGE" | sed -n '1p' | sed 's/.*value="//; s/"$//')
       echo "DEBUG: CONSENT_FORM=$CONSENT_FORM"
       CONSENT_HEADERS=$(curl --silent -c "$COOKIES" -b "$COOKIES" -o /dev/null -D - -X POST "$CONSENT_FORM" \
-        --data-urlencode "code=$CONSENT_CODE" --data-urlencode "accept=Yes")
+        --data-urlencode "session_code=$CONSENT_CODE" --data-urlencode "accept=Yes")
       echo "DEBUG: consent POST response headers:"; printf '%s\n' "$CONSENT_HEADERS" | tr -d '\r' | grep -i -E '^HTTP|^location' || true
       LOCATION=$(location_of <<<"$CONSENT_HEADERS" || true)
       CODE=$(sed -n 's/.*[?&]code=\([^&]*\).*/\1/p' <<<"$LOCATION")
