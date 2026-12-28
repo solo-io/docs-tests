@@ -376,6 +376,7 @@ scenarios:
     page: documentation/security/extauth/apikey.md
     path: all
     scaffolded: "2026-11-13"
+    functional: "Declined because this page already has functional coverage in the apikey-auth scenario, which applies the API key policy and asserts both rejected unauthenticated requests and accepted requests with a valid key. Adding a functional test for the scaffolded schema row would duplicate that coverage."
   argo-rollouts:
     type:
     - schema
@@ -1208,6 +1209,7 @@ scenarios:
     page: documentation/security/rate-limit/global.md
     path: all
     scaffolded: "2026-11-13"
+    functional: "Declined a duplicate functional draft because this page already has functional coverage for the global rate-limit policies and their 429 enforcement behavior."
   grafana-cloud-schema:
     type: schema
     page: documentation/observability/traces/configs/grafana-cloud.md
@@ -1447,6 +1449,7 @@ scenarios:
     page: documentation/security/backend-authn/token-exchange/idps/okta.md
     path: all
     scaffolded: "2026-11-13"
+    functional: "Declined because an end-to-end Okta token exchange test needs a real Okta org with the required SKU, administrator access, app registrations, client credentials, a user token, and Okta token endpoint access. Those dependencies are outside a kind-only doc test."
   idps-schema:
     type: schema
     page: documentation/security/backend-authn/token-exchange/idps/_index.md
@@ -1574,6 +1577,7 @@ scenarios:
     page: documentation/security/extauth/jwt/setup.md
     path: all
     scaffolded: "2026-11-13"
+    functional: "Declined because this page already has functional coverage in the jwt-claims scenario, which runs the Keycloak setup prerequisite, applies the JWT policy, obtains tokens, and asserts accepted and rejected requests. Adding a functional test for the scaffolded schema row would duplicate existing coverage."
   jwt-sign:
     type:
     - schema
@@ -1859,6 +1863,7 @@ scenarios:
     page: documentation/security/rate-limit/local.md
     path: all
     scaffolded: "2026-11-13"
+    functional: "Declined a duplicate functional draft because this page already has functional coverage for local and claim-level rate limiting, including policy acceptance and 429 enforcement."
   locality-aware-routing:
     needs:
     - install-standard

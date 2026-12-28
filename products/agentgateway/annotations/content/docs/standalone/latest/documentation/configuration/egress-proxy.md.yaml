@@ -191,6 +191,8 @@ hidden:
     {{< reuse "agw-docs/snippets/install-agentgateway-binary.md" >}}
     # Placeholder key: the mock LLM ignores it and no real provider is called.
     export OPENAI_API_KEY="${OPENAI_API_KEY:-test}"
+    exec 9>/tmp/doc-test-egress-proxy.lock
+    flock 9
     AGW_PID=""
     MOCK_LLM_PID="${MOCK_LLM_PID:-}"
     trap 'kill ${AGW_PID:-} ${MOCK_LLM_PID:-} 2>/dev/null || true' EXIT
