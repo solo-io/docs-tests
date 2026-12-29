@@ -2,12 +2,140 @@ format: 1
 source: assets/agw-docs/pages/agentgateway/integrations/llm-clients/devin.md
 blocks:
 - 90dc93d83d09bd7b sh
-- 75866e7ccc3c24f8 yaml
+- 7ff28df5dd73144d yaml
 - e75c69583a14c3d2 sh
 - bbe607456c831dab sh
 - 2476110bb59a2872 console
 - 3571beaa7870c38c sh
 - 92413e9787e7d079 console
 - 0398673719884a62
-- ee84b2556fd9d156 console
-- 87fe3e4ca4261df3 yaml
+- 8ef2d10ee2a2f0d5 console
+- e2b56a968b216466 yaml
+tags:
+- paths: devin-egress
+  block: 0
+  fingerprint: 90dc93d83d09bd7b
+  lang: sh
+  lines: 90dc93d8
+  preview: printf 'devin:%s\n' "$(openssl passwd -apr1 'secretpw')" > htpasswd.txt
+  form:
+    attr: paths="devin-egress"
+    only: true
+    lead: ' '
+- paths: devin-egress
+  block: 1
+  fingerprint: 7ff28df5dd73144d
+  lang: yaml
+  lines: 7ae3abc0 c4df755f 1b6c26b3 315099db d6a0daf6 943d11d8 0b02fb9c 2b6bc07a c10d7538 e3c53dc8 069de162 de77b3a7 80428c42 9106ce1d b0299c0e 0d241db7 b4026c96 30ff4d98 ced07ec1 06fe1038 d67b54bf a0c2f059 0b594c72 d72f261d 88755831 abc56510
+  preview: cat <<EOF > devin-proxy.yaml
+  form:
+    attr: paths="devin-egress"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    start: true
+  blank_before: []
+  content: |-
+    {{< doc-test paths="devin-egress" >}}
+    # ============================================================================
+    # Doc test coverage for this guide (these comments are not rendered on the page)
+    # ============================================================================
+    # WHAT THIS TEST VALIDATES:
+    #   * The step 2 config is accepted by agentgateway (--validate-only) and starts.
+    #   * A request without credentials gets 407 with
+    #     `proxy-authenticate: Basic realm="agentgateway-egress"`.
+    #   * With the devin credentials, example.com returns 200 through the proxy, and the
+    #     request log names the listener and route as shown on the page.
+    #   * "Restrict destinations": with the page's route fragment, a listed host returns
+    #     200 and an unlisted host gets 404 to the CONNECT request.
+    # WHAT THIS TEST DOES NOT VALIDATE (and why):
+    #   * The Devin Desktop settings, proxy login dialog, and chat - these need the desktop
+    #     app and an account.
+    # REQUIREMENTS: outbound internet access to example.com and pypi.org.
+    {{< reuse "agw-docs/snippets/install-agentgateway-binary.md" >}}
+    AGW_PID=""
+    AGW_LOG=/tmp/doc-test-devin-agw.log
+    trap 'kill ${AGW_PID:-} 2>/dev/null || true' EXIT
+    # Run agentgateway in the background and wait for its readiness endpoint.
+    start_agw() {
+      agentgateway -f "$1" > "$AGW_LOG" 2>&1 &
+      AGW_PID=$!
+      for _ in $(seq 1 30); do
+        if curl -sf -o /dev/null -m 2 http://localhost:15021/healthz/ready; then
+          sleep 1
+          kill -0 "$AGW_PID" 2>/dev/null && return 0
+        fi
+        kill -0 "$AGW_PID" 2>/dev/null || break
+        sleep 1
+      done
+      echo "agentgateway did not become ready on $1"; cat "$AGW_LOG"; return 1
+    }
+    stop_agw() {
+      kill "${AGW_PID:-}" 2>/dev/null || true
+      wait "${AGW_PID:-}" 2>/dev/null || true
+      AGW_PID=""
+    }
+    PROXY=http://127.0.0.1:3000
+    # Print the status code of a HEAD request through the proxy; 000 on failure.
+    via_proxy() { curl -s -o /dev/null -m 20 -w '%{http_code}' --noproxy '' --proxy "$PROXY" "$@" || true; }
+    {{< /doc-test >}}
+- after:
+    block: 1
+    fingerprint: 7ff28df5dd73144d
+    lang: yaml
+    lines: 7ae3abc0 c4df755f 1b6c26b3 315099db d6a0daf6 943d11d8 0b02fb9c 2b6bc07a c10d7538 e3c53dc8 069de162 de77b3a7 80428c42 9106ce1d b0299c0e 0d241db7 b4026c96 30ff4d98 ced07ec1 06fe1038 d67b54bf a0c2f059 0b594c72 d72f261d 88755831 abc56510
+    preview: cat <<EOF > devin-proxy.yaml
+  content: |2-
+       {{< doc-test paths="devin-egress" >}}
+       agentgateway -f devin-proxy.yaml --validate-only
+       start_agw devin-proxy.yaml
+       # Step 4: a request without credentials is challenged.
+       out=$(curl -s --verbose -m 20 --noproxy '' --proxy "$PROXY" --head https://example.com/ 2>&1 || true)
+       grep -q '< HTTP/1.1 407' <<<"$out" || { echo "FAIL: no 407 without credentials"; echo "$out"; exit 1; }
+       grep -qi 'proxy-authenticate: Basic realm="agentgateway-egress"' <<<"$out" \
+         || { echo "FAIL: no Basic proxy-authenticate challenge"; echo "$out"; exit 1; }
+       echo "ok: a request without credentials is challenged with 407"
+       # Step 5: a request with credentials reaches its destination.
+       code=$(via_proxy --proxy-user devin:secretpw --head https://example.com/)
+       [ "$code" = 200 ] || { echo "FAIL: authenticated example.com should return 200, got $code"; cat "$AGW_LOG"; exit 1; }
+       sleep 1
+       grep 'listener=default/connect route=default/devin-egress' "$AGW_LOG" | grep -q 'http.method=CONNECT http.host=example.com .*http.status=200' \
+         || { echo "FAIL: no CONNECT request log line as shown on the page"; cat "$AGW_LOG"; exit 1; }
+       echo "ok: an authenticated request reaches example.com and is logged"
+       stop_agw
+       {{< /doc-test >}}
+- after:
+    block: 9
+    fingerprint: e2b56a968b216466
+    lang: yaml
+    lines: d67b54bf a0c2f059 0b594c72 301e1bfa f1581fc7 14c34e85 d72f261d 88755831
+    preview: 'routes:'
+  content: |-
+    {{< doc-test paths="devin-egress" >}}
+    # Replace the config's routes section with the page's restricted route.
+    python3 - <<'PY'
+    import pathlib, re
+    src = pathlib.Path("devin-proxy.yaml").read_text()
+    routes = """routes:
+    - name: devin-egress
+      gateways: default/connect
+      hostnames:
+      - example.com
+      backends:
+      - dynamic: {}
+    """
+    out, n = re.subn(r"^routes:\n(?:[- ].*\n?)*", lambda m: routes, src, count=1, flags=re.M)
+    if not n:
+        raise SystemExit("no routes section in devin-proxy.yaml")
+    pathlib.Path("devin-restricted.yaml").write_text(out)
+    PY
+    agentgateway -f devin-restricted.yaml --validate-only
+    start_agw devin-restricted.yaml
+    code=$(via_proxy --proxy-user devin:secretpw --head https://example.com/)
+    [ "$code" = 200 ] || { echo "FAIL: listed example.com should return 200, got $code"; cat "$AGW_LOG"; exit 1; }
+    out=$(curl -s --verbose -m 20 --noproxy '' --proxy "$PROXY" --proxy-user devin:secretpw --head https://pypi.org/ 2>&1 || true)
+    grep -q '< HTTP/1.1 404' <<<"$out" || { echo "FAIL: unlisted pypi.org should get 404 to the CONNECT"; echo "$out"; exit 1; }
+    echo "ok: only listed destinations are allowed"
+    stop_agw
+    {{< /doc-test >}}
