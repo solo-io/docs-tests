@@ -80,6 +80,25 @@ prerequisites:
   entra-idp:
     page: security/oauth/entra-id/setup.md
     path: entra-idp
+  # Same stand-in for Google Identity, answering on the three real hosts the
+  # pages name (accounts.google.com, oauth2.googleapis.com, www.googleapis.com)
+  # with a certificate for all three. The authorization code page sets
+  # issuerURI without endSessionEndpoint, so the control plane runs OIDC
+  # discovery itself: the controller also gets the test CA, through
+  # SSL_CERT_FILE. Like Google, the access token is opaque and the ID token is
+  # a JWT (iss https://accounts.google.com, aud YOUR_CLIENT_ID). Then the setup
+  # page's Backend and BackendConfigPolicy. Needs `httpbin`.
+  google-idp:
+    page: security/oauth/google-id/setup.md
+    path: google-idp
+  # The authorization code page up to and including a scripted browser login,
+  # without its cleanup: the test HTTPS listener, the client Secret, the
+  # GatewayExtension and the OAuth2 TrafficPolicy. The login leaves its cookie
+  # jar in $JAR for the ID token validation page, whose step 1 copies the
+  # IdToken cookie from that browser. Needs `google-idp`.
+  google-oauth2-login:
+    source: kgw-docs/pages/security/google-id/authorization-code.md
+    path: google-oauth2-login
   # Keycloak in the keycloak namespace from the setup page's ConfigMap path
   # (realm myrealm, client kgateway-client with secret kgateway-client-secret,
   # user testuser/password, audience mapper), the keycloak Backend and its
@@ -175,6 +194,7 @@ skip:
 - page: security/oauth/_index.md
 - page: security/oauth/auth0/_index.md
 - page: security/oauth/entra-id/_index.md
+- page: security/oauth/google-id/_index.md
 - page: security/oauth/keycloak/_index.md
 - page: security/oauth/okta/_index.md
 - page: security/ratelimit/_index.md
@@ -926,6 +946,36 @@ scenarios:
     - httpbin
     source: kgw-docs/pages/security/ratelimit/global.md
     path: global-user
+  google-access-token:
+    type:
+    - schema
+    - functional
+    needs:
+    - install-standard
+    - httpbin
+    - google-idp
+    - google-oauth2-login
+    source: kgw-docs/pages/security/google-id/access-token.md
+    path: google-access-token
+  google-authorization-code:
+    type:
+    - schema
+    - functional
+    needs:
+    - install-standard
+    - httpbin
+    - google-idp
+    source: kgw-docs/pages/security/google-id/authorization-code.md
+    path: google-authorization-code
+  google-setup:
+    type:
+    - schema
+    - functional
+    needs:
+    - install-standard
+    - httpbin
+    source: kgw-docs/pages/security/google-id/setup.md
+    path: google-setup
   grpc:
     type:
     - schema

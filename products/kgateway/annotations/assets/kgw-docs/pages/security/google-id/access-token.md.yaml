@@ -1,0 +1,261 @@
+format: 1
+source: assets/kgw-docs/pages/security/google-id/access-token.md
+blocks:
+- 0d6b279019eb8d88 yaml
+- a1dce06851840a1e yaml
+- fb1c650751d0956e sh
+- ae81abf99f8d03e4 sh
+- 12bff835d474ae82 sh
+- ed1c9664a875611b json
+- 576b75f02344fe74 sh
+- 31e5ed974a729adf sh
+- b400881cfa58d562 sh
+- 983e7192e5ed9e8e text
+- 8f8f96692a0bbfa7 sh
+- 7cba6b68350d576b sh
+- 6364ab47a888e2d8 text
+- 0fd5b0147831c5a5 sh
+tags:
+- paths: google-access-token
+  block: 0
+  fingerprint: 0d6b279019eb8d88
+  lang: yaml
+  lines: 16c71da1 d664f32c 5ee5f7dc 8c8c4228 af259a2e 0bebd850 36184fa5 9b9d0530 3220e5a9 a1343bf6 1d927f98 2ae55cab 44ec9b74 b93c9907 70c97555 69f54740 ad65deb7 1accd12b 0bebd850 ce3af1be 837dc1fd a94bc6c2 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="google-access-token"
+    only: true
+    lead: ' '
+- paths: google-access-token
+  block: 1
+  fingerprint: a1dce06851840a1e
+  lang: yaml
+  lines: 16c71da1 88b9492f c548623c 8c8c4228 e3c38ba3 0f10c5bc 36184fa5 588a5d84 b5a028c9 56bf9360 d217c891 e34dc3a0 248578da af259a2e 0bebd850 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="google-access-token"
+    only: true
+    lead: ' '
+- paths: google-access-token
+  block: 2
+  fingerprint: fb1c650751d0956e
+  lang: sh
+  lines: fb1c6507
+  preview: kubectl get {{< reuse "kgw-docs/snippets/trafficpolicy.md" >}} google-jwt-policy
+  form:
+    attr: paths="google-access-token"
+    only: true
+    lead: ' '
+- paths: google-access-token
+  block: 4
+  fingerprint: 12bff835d474ae82
+  lang: sh
+  lines: 12bff835
+  preview: echo $TOKEN | jq -rR 'split(".")[1] | gsub("-"; "+") | gsub("_"; "/") | @base64d
+  form:
+    attr: paths="google-access-token"
+    only: true
+    lead: ' '
+- paths: google-access-token
+  block: 6
+  fingerprint: 576b75f02344fe74
+  lang: sh
+  lines: 576b75f0
+  preview: kubectl delete {{< reuse "kgw-docs/snippets/trafficpolicy.md" >}} google-oauth2-
+  form:
+    attr: paths="google-access-token"
+    only: true
+    lead: ' '
+- paths: google-access-token
+  block: 7
+  fingerprint: 31e5ed974a729adf
+  lang: sh
+  lines: 31e5ed97
+  preview: 'curl -vi "http://$INGRESS_GW_ADDRESS:8080/headers" -H "host: www.example.com"'
+  form:
+    attr: paths="google-access-token"
+    only: true
+    lead: ' '
+- paths: google-access-token
+  block: 10
+  fingerprint: 8f8f96692a0bbfa7
+  lang: sh
+  lines: bc345ac6 0d5c4183 8f4f97a9
+  preview: curl -vi "http://$INGRESS_GW_ADDRESS:8080/headers" \
+  form:
+    attr: paths="google-access-token"
+    only: true
+    lead: ' '
+- paths: google-access-token
+  block: 13
+  fingerprint: 0fd5b0147831c5a5
+  lang: sh
+  lines: cde6a20d 8d7d3949
+  preview: kubectl delete {{< reuse "kgw-docs/snippets/trafficpolicy.md" >}} google-jwt-pol
+  form:
+    attr: paths="google-access-token"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    section: Configure ID token validation
+    line: fc8ec0e8d782aa7f
+    occurrence: 0
+    words: 58296753 b9776d7d fa603f12 3fb45623 3f267c2a 8e7fc023 ff777205 b9776d7d 070c160a 6201111b 55d9067e 562a77a7 ba78973d b5bea41b
+    block_before:
+      block: 2
+      fingerprint: fb1c650751d0956e
+      lang: sh
+      lines: fb1c6507
+      preview: kubectl get {{< reuse "kgw-docs/snippets/trafficpolicy.md" >}} google-jwt-policy
+  content: |-
+    {{< doc-test paths="google-access-token" >}}
+    YAMLTest -f - <<'EOF'
+    - name: wait for the google-jwt-policy TrafficPolicy to be accepted (jwtAuth with the google-jwt GatewayExtension)
+      wait:
+        target:
+          kind: {{< reuse "kgw-docs/snippets/trafficpolicy.md" >}}
+          metadata:
+            namespace: httpbin
+            name: google-jwt-policy
+        jsonPath: "$.status.ancestors[0].conditions[?(@.type=='Accepted')].status"
+        jsonPathExpectation:
+          comparator: equals
+          value: "True"
+        polling:
+          timeoutSeconds: 300
+          intervalSeconds: 5
+    - name: wait for the google-jwt-policy TrafficPolicy to be attached (jwtAuth with the google-jwt GatewayExtension)
+      wait:
+        target:
+          kind: {{< reuse "kgw-docs/snippets/trafficpolicy.md" >}}
+          metadata:
+            namespace: httpbin
+            name: google-jwt-policy
+        jsonPath: "$.status.ancestors[0].conditions[?(@.type=='Attached')].status"
+        jsonPathExpectation:
+          comparator: equals
+          value: "True"
+        polling:
+          timeoutSeconds: 300
+          intervalSeconds: 5
+    EOF
+    {{< /doc-test >}}
+- after:
+    block: 3
+    fingerprint: ae81abf99f8d03e4
+    lang: sh
+    lines: ae81abf9
+    preview: export TOKEN=<id-token-cookie-value>
+  content: |-
+    {{< doc-test paths="google-access-token" >}}
+    # Step 1.2 as a reader does it: copy the value of the IdToken-<suffix> cookie
+    # that the gateway set in the browser. The browser is the cookie jar from the
+    # authorization code login (prerequisite google-oauth2-login). The page's
+    # export line holds a placeholder, so it is not run.
+    TOKEN=$(awk -F'\t' '$6 ~ /^IdToken-/ {print $7; exit}' "$JAR")
+    test -n "$TOKEN" || { echo "FAIL: no IdToken-<suffix> cookie in the browser after the authorization code login"; cat "$JAR"; exit 1; }
+    export TOKEN
+    # The next steps decode the value as a JWT and send it as a bearer token, so it
+    # must have three base64url parts. Envoy's OAuth2 filter encrypts the token
+    # cookies it sets unless disable_token_encryption is true, and kgateway does not
+    # set it; a value that is not a JWT means the page's way of getting a token
+    # does not work as written.
+    if ! grep -Eq '^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$' <<<"$TOKEN"; then
+      echo "FAIL: the IdToken-<suffix> cookie value is not a JWT (first 40 characters: ${TOKEN:0:40})."
+      echo "The gateway encrypts the token cookies, so a reader cannot copy the ID token from the browser as step 1.2 says."
+      exit 1
+    fi
+    {{< /doc-test >}}
+- after:
+    block: 5
+    fingerprint: ed1c9664a875611b
+    lang: json
+    lines: 021fb596 2cb85498 ec27af14 d10b36aa
+    preview: '{'
+  content: |-
+    {{< doc-test paths="google-access-token" >}}
+    # The page's jq command printed the claims; check them against the
+    # GatewayExtension's issuer and audience.
+    claims=$(echo "$TOKEN" | jq -rR 'split(".")[1] | gsub("-"; "+") | gsub("_"; "/") | @base64d | fromjson | {iss, aud}')
+    echo "$claims"
+    jq -e '.iss == "https://accounts.google.com" and .aud == "YOUR_CLIENT_ID"' <<<"$claims" >/dev/null \
+      || { echo "FAIL: want iss https://accounts.google.com and aud YOUR_CLIENT_ID"; exit 1; }
+    {{< /doc-test >}}
+- after:
+    block: 9
+    fingerprint: 983e7192e5ed9e8e
+    lang: text
+    lines: 983e7192
+    preview: < HTTP/1.1 401 Unauthorized
+  content: |-
+    {{< doc-test paths="google-access-token" >}}
+    YAMLTest -f - <<'EOF'
+    - name: google-access-token - a request without a token is rejected with 401
+      http:
+        url: "http://${INGRESS_GW_ADDRESS}:8080"
+        path: /headers
+        method: GET
+        headers:
+          host: www.example.com
+      source:
+        type: local
+      expect:
+        statusCode: 401
+      retries: 30
+    EOF
+    {{< /doc-test >}}
+- after:
+    section: Verify
+    line: 152bd33ab65b4067
+    occurrence: 0
+    words: fc93cb07 4183b779 c1481e2e b9776d7d 1a2fc26d 961eb436 254bb97b 4945a70f ca978112 78236fd5 2c70e12b 7175517a b9776d7d 535c6f8e 7175517a adf0e099 961eb436 254bb97b 4945a70f b9776d7d fc93cb07 823412d1 958f7783 8e7fc023 bb0347a4 f8391613 b9776d7d a5614527 3c469e9d b9776d7d 3e194352 97692e14 535c6f8e 6201111b 4d040d3f 6e306c51 948fe603 a5614527 f4bf9f7f b9776d7d adf0e099
+    block_before:
+      block: 12
+      fingerprint: 6364ab47a888e2d8
+      lang: text
+      lines: 6364ab47
+      preview: < HTTP/1.1 200 OK
+  content: |-
+    {{< doc-test paths="google-access-token" >}}
+    # Step 3: the ID token reaches httpbin. Then the table's two messages: no
+    # Authorization header, and a token whose signature does not match a key from
+    # the JWKS (the same token with its signature replaced).
+    code=""
+    for i in $(seq 1 30); do
+      code=$(curl -s --max-time 5 -o "$IDP_DIR/jwt-ok.json" -w '%{http_code}' "http://${INGRESS_GW_ADDRESS}:8080/headers" \
+        -H "host: www.example.com" -H "Authorization: Bearer $TOKEN" || true)
+      [ "$code" = 200 ] && break
+      echo "GET /headers with the ID token returned '$code', want 200 ($i/30)"; sleep 2
+    done
+    [ "$code" = 200 ] || { echo "FAIL: with the ID token, want 200, got '$code'"; cat "$IDP_DIR/jwt-ok.json"; exit 1; }
+    jq -e '.headers.Host[0] == "www.example.com"' "$IDP_DIR/jwt-ok.json" >/dev/null || { echo "FAIL: the response is not the httpbin output"; exit 1; }
+    body=$(curl -s --max-time 5 "http://${INGRESS_GW_ADDRESS}:8080/headers" -H "host: www.example.com" || true)
+    grep -qF 'Jwt is missing' <<<"$body" || { echo "FAIL: without a token, want 'Jwt is missing', got: $body"; exit 1; }
+    bad="${TOKEN%.*}.$(printf 'not-the-signature' | base64 | tr '+/' '-_' | tr -d '=\n')"
+    body=$(curl -s --max-time 5 "http://${INGRESS_GW_ADDRESS}:8080/headers" -H "host: www.example.com" -H "Authorization: Bearer $bad" || true)
+    grep -qF 'Jwt verification fails' <<<"$body" || { echo "FAIL: with a bad signature, want 'Jwt verification fails', got: $body"; exit 1; }
+    {{< /doc-test >}}
+- after:
+    block: 13
+    fingerprint: 0fd5b0147831c5a5
+    lang: sh
+    lines: cde6a20d 8d7d3949
+    preview: kubectl delete {{< reuse "kgw-docs/snippets/trafficpolicy.md" >}} google-jwt-pol
+  content: |-
+    {{< doc-test paths="google-access-token" >}}
+    YAMLTest -f - <<'EOF'
+    - name: google-access-token - after cleanup, a request without a token reaches httpbin again
+      http:
+        url: "http://${INGRESS_GW_ADDRESS}:8080"
+        path: /headers
+        method: GET
+        headers:
+          host: www.example.com
+      source:
+        type: local
+      expect:
+        statusCode: 200
+      retries: 30
+    EOF
+    {{< /doc-test >}}

@@ -1,0 +1,489 @@
+format: 1
+source: assets/kgw-docs/pages/security/google-id/setup.md
+blocks:
+- e06fa9cb9adbbd75 yaml
+- bad57633899406f2 yaml
+- 0be155e55a928ca4 sh
+tags:
+- paths: google-setup,google-idp
+  block: 0
+  fingerprint: e06fa9cb9adbbd75
+  lang: yaml
+  lines: 16c71da1 d664f32c ad65deb7 8c8c4228 1accd12b 0bebd850 36184fa5 c582fe46 2efcbf93 bfce7f60 76a7fd60 c6ba4159 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="google-setup,google-idp"
+    only: true
+    lead: ' '
+- paths: google-setup,google-idp
+  block: 1
+  fingerprint: bad57633899406f2
+  lang: yaml
+  lines: 16c71da1 d664f32c 3f173fd2 8c8c4228 56bdfdc0 0bebd850 36184fa5 588a5d84 71ab14c2 ad65deb7 1accd12b 3195c5f5 814198b1 9efe4f94 abc56510
+  preview: kubectl apply -f- <<EOF
+  form:
+    attr: paths="google-setup,google-idp"
+    only: true
+    lead: ' '
+- paths: google-setup
+  block: 2
+  fingerprint: 0be155e55a928ca4
+  lang: sh
+  lines: 50e6bd0a 8794f4fc
+  preview: kubectl delete BackendConfigPolicy google-idp-tls -n {{< reuse "kgw-docs/snippet
+  form:
+    attr: paths="google-setup"
+    only: true
+    lead: ' '
+hidden:
+- after:
+    section: Connect kgateway to Google Identity
+    line: 65c25fdac90bb887
+    occurrence: 0
+    words: ff777205 b9d90628 2e9ecdb7 be8dff00 ca978112 3009be76 a0af9f86 75857a45 b9776d7d 4ea5ee68 663ea1bf bbdefa29 689f6a62 fa8847b0 b808e156 3fc4ccfe 41d311a6 6db7d803 f0619c64 94f106e0 3b212781
+    block_before: null
+  content: |-
+    {{< doc-test paths="google-setup,google-idp" >}}
+    # ============================================================================
+    # Test-only sign-in provider stand-in (these comments are not rendered)
+    # ============================================================================
+    # CI has no Google Cloud project, so this block runs a small OIDC server in the
+    # cluster that answers on the same three hosts, paths, and issuer as Google
+    # Identity:
+    #   accounts.google.com    issuer https://accounts.google.com,
+    #                          /.well-known/openid-configuration, /o/oauth2/v2/auth
+    #   oauth2.googleapis.com  /token
+    #   www.googleapis.com     /oauth2/v3/certs (JWKS)
+    # Like Google, the discovery document has no end_session_endpoint, the access
+    # token is opaque (not a JWT), and the ID token is an RS256 JWT with
+    # iss https://accounts.google.com and aud YOUR_CLIENT_ID. It supports the grant
+    # the tests use: authorization code with PKCE. The client is YOUR_CLIENT_ID /
+    # YOUR_CLIENT_SECRET, the test user is testuser@example.com / YOUR_PASSWORD, and
+    # the registered callback is https://www.example.com/oauth2/redirect, so the
+    # guides' placeholders work as typed.
+    #
+    # How the page's own YAML reaches the stand-in, unchanged:
+    #   * The pages name the real hosts, so no command is rewritten.
+    #   * A CoreDNS rewrite (`name exact`) per host resolves each of the three hosts
+    #     in the cluster to the stand-in Service. Only pods use CoreDNS: image pulls
+    #     and commands on the runner do not, and nothing else in these scenarios
+    #     calls Google.
+    #   * HTTPS for the proxy: the stand-in's certificate comes from a test CA and
+    #     names all three hosts. The page's BackendConfigPolicy trusts the proxy's
+    #     system CA file (`wellKnownCACertificates: System`). A GatewayParameters on
+    #     the `http` Gateway mounts a copy of the runner's CA bundle plus the test CA
+    #     over that file, so other public hosts keep working.
+    #   * HTTPS for the control plane: the authorization code page sets `issuerURI`
+    #     and no `endSessionEndpoint`, so the kgateway control plane fetches the
+    #     discovery document from accounts.google.com itself, with Go's system
+    #     trust store (oidc.go, x509.SystemCertPool). The controller container gets
+    #     the same bundle through SSL_CERT_FILE. The page does not show either step;
+    #     the real Google hosts have public certificates.
+    #   * The stand-in Service is a LoadBalancer, so curl on the runner reaches it
+    #     with --resolve "<host>:443:${IDP_ADDRESS}" --cacert "${IDP_DIR}/ca.crt".
+    # The server is the shared Auth0/Okta/Entra stand-in (security/okta/setup.md.yaml,
+    # security/entra-id/setup.md.yaml) with a `google` provider added.
+    export IDP_PROVIDER=google
+    export IDP_HOST=accounts.google.com
+    export IDP_HOSTS="accounts.google.com oauth2.googleapis.com www.googleapis.com"
+    export IDP_ISSUER="https://accounts.google.com"
+    export IDP_AUTHORIZE_URL="https://accounts.google.com/o/oauth2/v2/auth"
+    export IDP_TOKEN_URL="https://oauth2.googleapis.com/token"
+    IDP_DIR="$(mktemp -d)"
+    export IDP_DIR
+
+    # Test CA, the stand-in's server certificate (all three hosts), and the token signing key.
+    cat > "$IDP_DIR/ca.cnf" <<'CNF'
+    [req]
+    distinguished_name = dn
+    prompt = no
+    x509_extensions = v3
+    [dn]
+    O = kgateway doc tests
+    CN = IdP stand-in test CA
+    [v3]
+    basicConstraints = critical,CA:TRUE
+    keyUsage = critical,keyCertSign,cRLSign
+    subjectKeyIdentifier = hash
+    CNF
+    openssl req -x509 -sha256 -nodes -days 7 -newkey rsa:2048 -config "$IDP_DIR/ca.cnf" \
+      -keyout "$IDP_DIR/ca.key" -out "$IDP_DIR/ca.crt"
+    openssl req -new -nodes -newkey rsa:2048 -subj "/CN=${IDP_HOST}" \
+      -keyout "$IDP_DIR/tls.key" -out "$IDP_DIR/tls.csr"
+    printf 'subjectAltName=DNS:accounts.google.com,DNS:oauth2.googleapis.com,DNS:www.googleapis.com\nextendedKeyUsage=serverAuth\nbasicConstraints=CA:FALSE\n' > "$IDP_DIR/tls.ext"
+    openssl x509 -req -sha256 -days 7 -in "$IDP_DIR/tls.csr" -CA "$IDP_DIR/ca.crt" -CAkey "$IDP_DIR/ca.key" \
+      -CAcreateserial -out "$IDP_DIR/tls.crt" -extfile "$IDP_DIR/tls.ext"
+    openssl verify -CAfile "$IDP_DIR/ca.crt" "$IDP_DIR/tls.crt"
+    openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$IDP_DIR/signing.key"
+
+    cat > "$IDP_DIR/server.js" <<'JS'
+    // Test-only OIDC stand-in for Google Identity. Node.js standard library only.
+    // Same shape as the Auth0/Okta/Entra stand-in, with Google's hosts and paths.
+    'use strict';
+    const https = require('https');
+    const crypto = require('crypto');
+    const fs = require('fs');
+
+    const env = process.env;
+    const REDIRECT_URIS = env.REDIRECT_URIS.split(',');
+    const P = {
+      issuer: 'https://accounts.google.com',
+      discovery: '/.well-known/openid-configuration',
+      authorize: '/o/oauth2/v2/auth', authorizeUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
+      token: '/token', tokenUrl: 'https://oauth2.googleapis.com/token',
+      jwks: '/oauth2/v3/certs', jwksUrl: 'https://www.googleapis.com/oauth2/v3/certs',
+      grants: ['authorization_code', 'refresh_token'],
+      badRedirect: 'Error 400: redirect_uri_mismatch',
+    };
+
+    const signingKey = crypto.createPrivateKey(fs.readFileSync(env.SIGNING_KEY || '/keys/signing.key'));
+    const pub = crypto.createPublicKey(signingKey).export({ format: 'jwk' });
+    const KID = crypto.createHash('sha256').update(pub.n).digest('hex').slice(0, 40);
+    const JWKS = { keys: [{ kty: 'RSA', use: 'sig', alg: 'RS256', kid: KID, n: pub.n, e: pub.e }] };
+
+    const b64 = (obj) => Buffer.from(JSON.stringify(obj)).toString('base64url');
+    function jwt(claims) {
+      const now = Math.floor(Date.now() / 1000);
+      const body = Object.assign({ iss: P.issuer, iat: now, exp: now + 3600 }, claims);
+      const data = b64({ alg: 'RS256', typ: 'JWT', kid: KID }) + '.' + b64(body);
+      return data + '.' + crypto.sign('sha256', Buffer.from(data), signingKey).toString('base64url');
+    }
+
+    const USER = { sub: '100000000000000000001', email: env.IDP_USERNAME, name: 'Test User' };
+    const transactions = new Map();
+    const codes = new Map();
+
+    function send(res, status, body, headers) {
+      const json = typeof body !== 'string';
+      res.writeHead(status, Object.assign({ 'content-type': json ? 'application/json' : 'text/html; charset=utf-8', 'cache-control': 'no-store' }, headers || {}));
+      res.end(json ? JSON.stringify(body) : body);
+    }
+    const oauthError = (res, status, error, description) => send(res, status, { error, error_description: description });
+    const cookies = (req) => Object.fromEntries((req.headers.cookie || '').split(/;\s*/).filter(Boolean).map((c) => [c.split('=')[0], c.split('=').slice(1).join('=')]));
+
+    function clientAuth(req, form) {
+      let id = form.get('client_id');
+      let secret = form.get('client_secret');
+      const basic = /^Basic (.+)$/i.exec(req.headers.authorization || '');
+      if (basic) {
+        const pair = Buffer.from(basic[1], 'base64').toString();
+        id = decodeURIComponent(pair.split(':')[0]);
+        secret = decodeURIComponent(pair.split(':').slice(1).join(':'));
+      }
+      return id === env.CLIENT_ID && secret === env.CLIENT_SECRET;
+    }
+
+    function tokenEndpoint(req, res, form) {
+      const grant = form.get('grant_type');
+      if (grant !== 'authorization_code') return oauthError(res, 400, 'unsupported_grant_type', 'Invalid grant_type: ' + grant);
+      if (!clientAuth(req, form)) return oauthError(res, 401, 'invalid_client', 'The OAuth client was not found.');
+      if (!form.get('code')) return oauthError(res, 400, 'invalid_request', 'Missing required parameter: code');
+      const entry = codes.get(form.get('code'));
+      codes.delete(form.get('code'));
+      if (!entry) return oauthError(res, 400, 'invalid_grant', 'Malformed auth code.');
+      if (form.get('redirect_uri') !== entry.redirectUri) return oauthError(res, 400, 'redirect_uri_mismatch', 'Bad Request');
+      if (entry.challenge) {
+        const verifier = form.get('code_verifier') || '';
+        const computed = entry.method === 'S256' ? crypto.createHash('sha256').update(verifier).digest('base64url') : verifier;
+        if (computed !== entry.challenge) return oauthError(res, 400, 'invalid_grant', 'Invalid code verifier.');
+      }
+      const idToken = jwt(Object.assign({ azp: env.CLIENT_ID, aud: env.CLIENT_ID, sub: USER.sub, email: USER.email, email_verified: true, name: USER.name, at_hash: crypto.randomBytes(16).toString('base64url') }, entry.nonce ? { nonce: entry.nonce } : {}));
+      // Google access tokens are opaque strings, not JWTs.
+      const accessToken = 'ya29.standin-' + crypto.randomBytes(48).toString('base64url');
+      return send(res, 200, { token_type: 'Bearer', expires_in: 3599, scope: entry.scope, access_token: accessToken, id_token: idToken });
+    }
+
+    const loginPage = (tx, message) => '<!doctype html><title>Sign in - Google Accounts (test stand-in)</title><p>' + (message || 'Sign in') + '</p>' +
+      '<form method="post" action="' + P.authorize + '"><input type="hidden" name="tx" value="' + tx + '">' +
+      '<input name="username"><input name="password" type="password"><button type="submit">Next</button></form>';
+
+    function authorizeGet(res, q) {
+      if (q.get('client_id') !== env.CLIENT_ID) return send(res, 401, '<p>Error 401: invalid_client</p>');
+      if (!REDIRECT_URIS.includes(q.get('redirect_uri'))) return send(res, 400, '<p>' + P.badRedirect + '</p>');
+      if (q.get('response_type') !== 'code') return send(res, 400, '<p>Error 400: unsupported_response_type</p>');
+      const tx = crypto.randomUUID();
+      transactions.set(tx, { redirectUri: q.get('redirect_uri'), state: q.get('state'), nonce: q.get('nonce'), scope: q.get('scope') || '', challenge: q.get('code_challenge'), method: q.get('code_challenge_method') || 'plain' });
+      return send(res, 200, loginPage(tx), { 'set-cookie': 'idp_tx=' + tx + '; Path=/; Secure; HttpOnly; SameSite=None' });
+    }
+
+    function authorizePost(req, res, form) {
+      const tx = form.get('tx');
+      const entry = transactions.get(tx);
+      if (!entry || cookies(req).idp_tx !== tx) return send(res, 400, '<p>Login session not found. Start again from the application.</p>');
+      if (form.get('username') !== env.IDP_USERNAME || form.get('password') !== env.IDP_PASSWORD) return send(res, 401, loginPage(tx, 'Wrong password. Try again.'));
+      transactions.delete(tx);
+      const code = '4/standin-' + crypto.randomBytes(24).toString('base64url');
+      codes.set(code, entry);
+      const location = new URL(entry.redirectUri);
+      location.searchParams.set('code', code);
+      if (entry.state) location.searchParams.set('state', entry.state);
+      location.searchParams.set('scope', entry.scope);
+      res.writeHead(302, { location: location.toString(), 'set-cookie': 'idp_tx=; Path=/; Max-Age=0; Secure' });
+      return res.end();
+    }
+
+    const server = https.createServer({ key: fs.readFileSync((env.TLS_DIR || '/tls') + '/tls.key'), cert: fs.readFileSync((env.TLS_DIR || '/tls') + '/tls.crt') }, (req, res) => {
+      const host = (req.headers.host || '').split(':')[0];
+      const url = new URL(req.url, 'https://' + (host || 'accounts.google.com'));
+      let raw = '';
+      req.on('data', (d) => { raw += d; });
+      req.on('end', () => {
+        console.log(new Date().toISOString(), req.method, host, url.pathname);
+        const ctype = req.headers['content-type'] || '';
+        const form = ctype.includes('application/json') ? new URLSearchParams(JSON.parse(raw || '{}')) : new URLSearchParams(raw);
+        const path = url.pathname;
+        if (path === '/healthz') return send(res, 200, { ok: true, host });
+        if (req.method === 'GET' && path === P.discovery) {
+          return send(res, 200, {
+            issuer: P.issuer, authorization_endpoint: P.authorizeUrl, token_endpoint: P.tokenUrl,
+            userinfo_endpoint: 'https://openidconnect.googleapis.com/v1/userinfo',
+            revocation_endpoint: 'https://oauth2.googleapis.com/revoke', jwks_uri: P.jwksUrl,
+            response_types_supported: ['code'], grant_types_supported: P.grants, subject_types_supported: ['public'],
+            id_token_signing_alg_values_supported: ['RS256'], code_challenge_methods_supported: ['plain', 'S256'],
+            scopes_supported: ['openid', 'email', 'profile'],
+            token_endpoint_auth_methods_supported: ['client_secret_post', 'client_secret_basic'],
+          });
+        }
+        if (req.method === 'GET' && path === P.jwks) return send(res, 200, JWKS);
+        if (req.method === 'GET' && path === P.authorize) return authorizeGet(res, url.searchParams);
+        if (req.method === 'POST' && path === P.authorize) return authorizePost(req, res, form);
+        if (req.method === 'POST' && path === P.token) return tokenEndpoint(req, res, form);
+        return send(res, 404, { error: 'not_found', path });
+      });
+    });
+    server.listen(Number(env.PORT || 8443), () => console.log('IdP stand-in for Google Identity at ' + P.issuer));
+    JS
+
+    kubectl create namespace idp-standin
+    kubectl create secret tls idp-standin-tls -n idp-standin --cert="$IDP_DIR/tls.crt" --key="$IDP_DIR/tls.key"
+    kubectl create secret generic idp-standin-signing-key -n idp-standin --from-file=signing.key="$IDP_DIR/signing.key"
+    kubectl create configmap idp-standin-server -n idp-standin --from-file=server.js="$IDP_DIR/server.js"
+    kubectl apply -f- <<EOF
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: idp-standin
+      namespace: idp-standin
+    spec:
+      replicas: 1
+      selector:
+        matchLabels:
+          app: idp-standin
+      template:
+        metadata:
+          labels:
+            app: idp-standin
+        spec:
+          containers:
+          - name: server
+            image: node:22-alpine
+            command: ["node", "/app/server.js"]
+            env:
+            - {name: PORT, value: "8443"}
+            - {name: REDIRECT_URIS, value: "https://www.example.com/oauth2/redirect"}
+            - {name: CLIENT_ID, value: "YOUR_CLIENT_ID"}
+            - {name: CLIENT_SECRET, value: "YOUR_CLIENT_SECRET"}
+            - {name: IDP_USERNAME, value: "testuser@example.com"}
+            - {name: IDP_PASSWORD, value: "YOUR_PASSWORD"}
+            ports:
+            - containerPort: 8443
+            readinessProbe:
+              httpGet: {path: /healthz, port: 8443, scheme: HTTPS}
+              periodSeconds: 2
+            volumeMounts:
+            - {name: app, mountPath: /app}
+            - {name: tls, mountPath: /tls}
+            - {name: keys, mountPath: /keys}
+          volumes:
+          - name: app
+            configMap: {name: idp-standin-server}
+          - name: tls
+            secret: {secretName: idp-standin-tls}
+          - name: keys
+            secret: {secretName: idp-standin-signing-key}
+    ---
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: idp-standin
+      namespace: idp-standin
+    spec:
+      type: LoadBalancer
+      selector:
+        app: idp-standin
+      ports:
+      - name: https
+        port: 443
+        targetPort: 8443
+    EOF
+    kubectl rollout status deployment/idp-standin -n idp-standin --timeout=300s
+    IDP_ADDRESS=""
+    for i in $(seq 1 60); do
+      IDP_ADDRESS=$(kubectl get svc idp-standin -n idp-standin -o jsonpath="{.status.loadBalancer.ingress[0]['ip','hostname']}")
+      [ -n "$IDP_ADDRESS" ] && break
+      echo "waiting for the stand-in LoadBalancer address ($i/60)"; sleep 5
+    done
+    test -n "$IDP_ADDRESS" || { echo "the idp-standin Service got no LoadBalancer address"; exit 1; }
+    export IDP_ADDRESS
+    ok=false
+    for i in $(seq 1 30); do
+      doc=$(curl -sS --max-time 5 --cacert "$IDP_DIR/ca.crt" --resolve "${IDP_HOST}:443:${IDP_ADDRESS}" \
+        "${IDP_ISSUER}/.well-known/openid-configuration" || true)
+      if grep -qF "\"issuer\":\"${IDP_ISSUER}\"" <<<"$doc"; then ok=true; break; fi
+      echo "stand-in discovery document not served yet ($i/30)"; sleep 2
+    done
+    [ "$ok" = true ] || { echo "the stand-in does not serve its discovery document with issuer ${IDP_ISSUER}"; kubectl logs -n idp-standin deploy/idp-standin --tail=30 || true; exit 1; }
+
+    # DNS: in the cluster, each Google host resolves to the stand-in Service.
+    kubectl get configmap coredns -n kube-system -o jsonpath='{.data.Corefile}' > "$IDP_DIR/Corefile"
+    python3 - "$IDP_DIR/Corefile" $IDP_HOSTS <<'PY'
+    import re, sys
+    path, hosts = sys.argv[1], sys.argv[2:]
+    svc = "idp-standin.idp-standin.svc.cluster.local"
+    corefile = open(path).read()
+    rules = "".join("    rewrite stop {\n"
+                    "        name exact " + host + " " + svc + "\n"
+                    "        answer name " + svc + " " + host + "\n"
+                    "    }\n" for host in hosts)
+    corefile, n = re.subn(r"^(\.:53 \{\n)", lambda m: m.group(1) + rules, corefile, count=1, flags=re.M)
+    assert n == 1, "no .:53 server block in the CoreDNS Corefile"
+    open(path, "w").write(corefile)
+    PY
+    kubectl create configmap coredns -n kube-system --from-file=Corefile="$IDP_DIR/Corefile" --dry-run=client -o yaml | kubectl apply -f -
+    kubectl rollout restart deployment coredns -n kube-system
+    kubectl rollout status deployment coredns -n kube-system --timeout=180s
+    # One long-lived pod, and `kubectl exec` for each try. The body names the host
+    # it was asked for and comes only from the stand-in, not from Google.
+    kubectl run idp-dns-check -n idp-standin --restart=Never --image=curlimages/curl:8.10.1 --command -- sleep 3600
+    kubectl wait pod/idp-dns-check -n idp-standin --for=condition=Ready --timeout=120s
+    for host in $IDP_HOSTS; do
+      ok=false
+      for i in $(seq 1 30); do
+        out=$(kubectl exec -n idp-standin idp-dns-check -- \
+          curl -sk --max-time 5 "https://${host}/healthz" 2>/dev/null || true)
+        if grep -qF "{\"ok\":true,\"host\":\"${host}\"}" <<<"$out"; then ok=true; break; fi
+        echo "${host} does not resolve to the stand-in in the cluster yet ($i/30)"; sleep 5
+      done
+      [ "$ok" = true ] || { echo "the CoreDNS rewrite for ${host} does not work"; exit 1; }
+    done
+    kubectl delete pod idp-dns-check -n idp-standin --wait=false >/dev/null 2>&1 || true
+
+    # Trust for the proxy: its system CA file gets the test CA.
+    { cat /etc/ssl/certs/ca-certificates.crt 2>/dev/null || true; cat "$IDP_DIR/ca.crt"; } > "$IDP_DIR/ca-certificates.crt"
+    kubectl create configmap idp-standin-ca-bundle -n kgateway-system --from-file=ca-certificates.crt="$IDP_DIR/ca-certificates.crt"
+    kubectl apply -f- <<'EOF'
+    apiVersion: {{< reuse "kgw-docs/snippets/gatewayparam-apiversion.md" >}}
+    kind: {{< reuse "kgw-docs/snippets/gatewayparameters.md" >}}
+    metadata:
+      name: idp-standin-ca
+      namespace: kgateway-system
+    spec:
+      kube:
+        podTemplate:
+          extraVolumes:
+          - name: idp-standin-ca
+            configMap:
+              name: idp-standin-ca-bundle
+        envoyContainer:
+          extraVolumeMounts:
+          - name: idp-standin-ca
+            mountPath: /etc/ssl/certs/ca-certificates.crt
+            subPath: ca-certificates.crt
+            readOnly: true
+    EOF
+    kubectl patch gateway http -n kgateway-system --type=merge \
+      -p '{"spec":{"infrastructure":{"parametersRef":{"group":"gateway.kgateway.dev","kind":"GatewayParameters","name":"idp-standin-ca"}}}}'
+    ok=false
+    for i in $(seq 1 60); do
+      vols=$(kubectl get deployment http -n kgateway-system -o jsonpath='{.spec.template.spec.volumes[*].name}' || true)
+      if grep -qw idp-standin-ca <<<"$vols"; then ok=true; break; fi
+      echo "waiting for the http proxy Deployment to mount the test CA ($i/60)"; sleep 3
+    done
+    [ "$ok" = true ] || { echo "the http proxy Deployment never got the idp-standin-ca volume"; kubectl get gateway http -n kgateway-system -o yaml; exit 1; }
+    kubectl rollout status deployment/http -n kgateway-system --timeout=300s
+
+    # Trust for the control plane: OIDC discovery runs in the controller container
+    # with Go's system trust store, which honors SSL_CERT_FILE.
+    CONTROLLER=$(kubectl get deployment -n kgateway-system \
+      -o jsonpath='{range .items[?(@.spec.template.spec.containers[0].name=="controller")]}{.metadata.name}{"\n"}{end}' | head -n 1)
+    test -n "$CONTROLLER" || { echo "no kgateway controller Deployment in kgateway-system"; kubectl get deployment -n kgateway-system; exit 1; }
+    kubectl patch deployment "$CONTROLLER" -n kgateway-system --type=strategic -p '{"spec":{"template":{"spec":{
+      "volumes":[{"name":"idp-standin-ca","configMap":{"name":"idp-standin-ca-bundle"}}],
+      "containers":[{"name":"controller",
+        "env":[{"name":"SSL_CERT_FILE","value":"/idp-standin-ca/ca-certificates.crt"}],
+        "volumeMounts":[{"name":"idp-standin-ca","mountPath":"/idp-standin-ca","readOnly":true}]}]}}}}'
+    kubectl rollout status deployment/"$CONTROLLER" -n kgateway-system --timeout=300s
+    {{< /doc-test >}}
+- after:
+    block: 1
+    fingerprint: bad57633899406f2
+    lang: yaml
+    lines: 16c71da1 d664f32c 3f173fd2 8c8c4228 56bdfdc0 0bebd850 36184fa5 588a5d84 71ab14c2 ad65deb7 1accd12b 3195c5f5 814198b1 9efe4f94 abc56510
+    preview: kubectl apply -f- <<EOF
+  content: |-
+    {{< doc-test paths="google-setup,google-idp" >}}
+    YAMLTest -f - <<'EOF'
+    - name: wait for the google-idp-tls BackendConfigPolicy to be accepted (TLS to oauth2.googleapis.com, system CA)
+      wait:
+        target:
+          kind: BackendConfigPolicy
+          metadata:
+            namespace: kgateway-system
+            name: google-idp-tls
+        jsonPath: "$.status.ancestors[0].conditions[?(@.type=='Accepted')].status"
+        jsonPathExpectation:
+          comparator: equals
+          value: "True"
+        polling:
+          timeoutSeconds: 300
+          intervalSeconds: 5
+    EOF
+    {{< /doc-test >}}
+- after:
+    block: 1
+    fingerprint: bad57633899406f2
+    lang: yaml
+    lines: 16c71da1 d664f32c 3f173fd2 8c8c4228 56bdfdc0 0bebd850 36184fa5 588a5d84 71ab14c2 ad65deb7 1accd12b 3195c5f5 814198b1 9efe4f94 abc56510
+    preview: kubectl apply -f- <<EOF
+  content: |-
+    {{< doc-test paths="google-setup" >}}
+    # Test-only check of "the gateway can reach Google Identity": a temporary route
+    # sends a request through the google-idp Backend, over TLS with the page's
+    # BackendConfigPolicy (system CA file, SNI oauth2.googleapis.com), with the
+    # Host www.googleapis.com that the JWKS fetch on the ID token page uses. The
+    # route is removed right after, so the page's cleanup stays the same.
+    kubectl apply -f- <<'EOF'
+    apiVersion: gateway.networking.k8s.io/v1
+    kind: HTTPRoute
+    metadata:
+      name: idp-standin-check
+      namespace: kgateway-system
+    spec:
+      parentRefs:
+      - name: http
+        namespace: kgateway-system
+      hostnames:
+      - idp-check.example.com
+      rules:
+      - backendRefs:
+        - name: google-idp
+          kind: Backend
+          group: gateway.kgateway.dev
+        filters:
+        - type: URLRewrite
+          urlRewrite:
+            hostname: www.googleapis.com
+    EOF
+    code=""; body=""; ok=false
+    for i in $(seq 1 60); do
+      body=$(curl -s --max-time 5 -w '\n%{http_code}' "http://${INGRESS_GW_ADDRESS}:8080/oauth2/v3/certs" -H "host: idp-check.example.com" || true)
+      code=${body##*$'\n'}
+      if [ "$code" = 200 ] && grep -qF '"keys":[' <<<"$body"; then ok=true; break; fi
+      echo "GET /oauth2/v3/certs through the google-idp Backend returned '$code', want 200 with a JWKS ($i/60)"; sleep 2
+    done
+    if [ "$ok" != true ]; then
+      echo "FAIL: the gateway did not reach the Google Identity stand-in through the google-idp Backend and the google-idp-tls BackendConfigPolicy"
+      echo "$body"; exit 1
+    fi
+    kubectl delete httproute idp-standin-check -n kgateway-system
+    {{< /doc-test >}}
