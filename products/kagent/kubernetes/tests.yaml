@@ -300,6 +300,16 @@ scenarios:
     - first-agent
     page: features/agents/human-in-the-loop.md
     path: human-in-the-loop
+  human-in-the-loop-client:
+    # Split from human-in-the-loop (kagent-dev/website #884). The page's own
+    # Agent uses the kagent-default Harness, so first-agent is not needed.
+    type:
+    - schema
+    - functional
+    needs:
+    - install
+    page: features/agents/human-in-the-loop-client.md
+    path: human-in-the-loop-client
   identity:
     # No schema check: the page's YAML is Helm values and an actorJwt
     # fragment, not resources that a CRD or kubeconform can validate.

@@ -12,14 +12,16 @@ blocks:
 - 2f6c68bb6b63fb5c powershell
 - ce063ec808f8a77b bash
 - ef94e690a66b9edc bash
+- ef94e690a66b9edc bash
+- 9f1e9299631543be bash
 - 5a37affda41d678f bash
 - 5a947d0971e422a2 bash
 - 756e047935b09caa bash
 - 7671540370af7c92 bash
 - bc9b6ad338c0ecf8 bash
-- 7e4a37c867e0c716 bash
-- c76fbb0e0bcf9e92 bash
-- e8ebe389fbd15e09 bash
+- c6088ae85aab2d37 bash
+- 6f90322ea589917c bash
+- 3bc063270c89c589 bash
 - 76d47be2102b8e97 bash
 - 87414cf9c706b1de bash
 - e6f9bd96878a2c8e bash
@@ -54,7 +56,7 @@ blocks:
 - 4c91178c3558c1a5 bash
 tags:
 - paths: installation-helm
-  block: 14
+  block: 16
   fingerprint: 7671540370af7c92
   lang: bash
   lines: 71644fd2 cf500a36 736eb2b9 6810bd04
@@ -64,7 +66,7 @@ tags:
     only: true
     lead: ' '
 - paths: installation-helm
-  block: 15
+  block: 17
   fingerprint: bc9b6ad338c0ecf8
   lang: bash
   lines: b8957942 b7d1afbe 2de629b6 6590b422
@@ -74,37 +76,37 @@ tags:
     only: true
     lead: ' '
 - paths: installation-helm
-  block: 16
-  fingerprint: 7e4a37c867e0c716
+  block: 18
+  fingerprint: c6088ae85aab2d37
   lang: bash
-  lines: ef1034fe 523d891c cd476113 2fe9a998 a4c3ed04
+  lines: ef1034fe 523d891c 2f5b7f3a 2fe9a998 a4c3ed04
   preview: kubectl create namespace podcertificate-controller-system --dry-run=client -o ya
   form:
     attr: paths="installation-helm"
     only: true
     lead: ' '
 - paths: installation-helm
-  block: 17
-  fingerprint: c76fbb0e0bcf9e92
+  block: 19
+  fingerprint: 6f90322ea589917c
   lang: bash
-  lines: b791552f 649d1c7f cd476113 c87b1c9e
+  lines: b791552f 649d1c7f 2f5b7f3a c87b1c9e
   preview: kubectl ate admin make-jwt-pool --key-id=1 \
   form:
     attr: paths="installation-helm"
     only: true
     lead: ' '
 - paths: installation-helm
-  block: 18
-  fingerprint: e8ebe389fbd15e09
+  block: 20
+  fingerprint: 3bc063270c89c589
   lang: bash
-  lines: 3c4601ab ae9527aa
-  preview: kubectl ate admin make-ca-pool --ca-id=1 --key-type=ECDSAP256 \
+  lines: afa92ebd ae9527aa
+  preview: kubectl ate admin make-ca-pool --ca-id=1 --key-type={{< version include-if="1.0.
   form:
     attr: paths="installation-helm"
     only: true
     lead: ' '
 - paths: installation-helm
-  block: 19
+  block: 21
   fingerprint: 76d47be2102b8e97
   lang: bash
   lines: 403e6e71 ed4e952c 56232b1d d0097302 bae85c5b f1f2c7a5
@@ -114,7 +116,7 @@ tags:
     only: true
     lead: ' '
 - paths: installation-helm
-  block: 20
+  block: 22
   fingerprint: 87414cf9c706b1de
   lang: bash
   lines: 52008fcd 57880c5e
@@ -124,7 +126,7 @@ tags:
     only: true
     lead: ' '
 - paths: installation-helm
-  block: 21
+  block: 23
   fingerprint: e6f9bd96878a2c8e
   lang: bash
   lines: 10639f5f cca9782c 6c21b397 2d6cdc04 0f0fe1f3 e99093c6 5bd1e6f1 8a331fdd
@@ -134,7 +136,7 @@ tags:
     only: true
     lead: ' '
 - paths: installation-helm
-  block: 23
+  block: 25
   fingerprint: ae5f398f2801d98f
   lang: bash
   lines: 9e84fe28 e71dc468 2de629b6 92f605aa 4e6f0fb0
@@ -144,7 +146,7 @@ tags:
     only: true
     lead: ' '
 - paths: installation-helm
-  block: 29
+  block: 31
   fingerprint: 14a7a01cf29d7c2b
   lang: bash
   lines: d8ffcb46 f030d687 25bf20db
@@ -154,7 +156,7 @@ tags:
     only: true
     lead: ' '
 - paths: installation-helm
-  block: 30
+  block: 32
   fingerprint: 2ad9296f245e6a88
   lang: bash
   lines: 54622091 78eb5a3e 1e5df359 c7e4ada3 821bda78 662e09ae a60cfc77 f2f05e49 712feb75 2bac8f49 abc56510
@@ -164,7 +166,7 @@ tags:
     only: true
     lead: ' '
 - paths: installation-helm
-  block: 31
+  block: 33
   fingerprint: e9a4ab417eaada6e
   lang: bash
   lines: bfef1f30 54f46170 2de629b6 1414caa9 42788024 e27c36cc 1a9aa4e2
@@ -174,7 +176,7 @@ tags:
     only: true
     lead: ' '
 - paths: installation-helm
-  block: 33
+  block: 35
   fingerprint: 4196513b517c3163
   lang: bash
   lines: fb9f7141 e89fbda6 2de629b6 1414caa9 42788024 aa1381e2 4e7d2366 e4bc2178 78eb5a3e 1e5df359 c7e4ada3 bd280bdd d48a6346 a2e8fa71 56e70d87 9ae6242c 4be22432 981e47eb 56e70d87 3a16d4dd 2d369b08 44571284 c51d15ab abc56510
@@ -184,7 +186,7 @@ tags:
     only: true
     lead: ' '
 - paths: installation-helm
-  block: 34
+  block: 36
   fingerprint: cc3efc8ec9fcc4fe
   lang: bash
   lines: cc3efc8e
@@ -194,7 +196,7 @@ tags:
     only: true
     lead: ' '
 - paths: installation-helm
-  block: 37
+  block: 39
   fingerprint: d5f4d21a5adae075
   lang: bash
   lines: d5f4d21a
@@ -204,7 +206,7 @@ tags:
     only: true
     lead: ' '
 - paths: installation-helm
-  block: 38
+  block: 40
   fingerprint: 2a686752d1d705cd
   lang: bash
   lines: 5dcf60a1 da8301de 736eb2b9 c964a8f7 aa1381e2 2180b199 9a061c62 72669bfc adc43cf7 5ee04c6f ff7360cf 28547d25 b0d83a7c 74ed8848 4ee7809b ff7360cf abc56510
@@ -214,7 +216,7 @@ tags:
     only: true
     lead: ' '
 - paths: installation-helm
-  block: 39
+  block: 41
   fingerprint: 6690a1d233631a47
   lang: bash
   lines: 5dcf60a1 da8301de 736eb2b9 c964a8f7 aa1381e2 2180b199 9a061c62 72669bfc adc43cf7 5ee04c6f ff7360cf 28547d25 b0d83a7c 74ed8848 4ee7809b ff7360cf c1f3d490 ff7360cf abc56510
@@ -224,7 +226,7 @@ tags:
     only: true
     lead: ' '
 - paths: installation-helm
-  block: 40
+  block: 42
   fingerprint: 995f8dee11e3755a
   lang: bash
   lines: 995f8dee
@@ -234,7 +236,7 @@ tags:
     only: true
     lead: ' '
 - paths: installation-helm
-  block: 42
+  block: 44
   fingerprint: 42530bb8d0aa7114
   lang: bash
   lines: 42530bb8
@@ -244,7 +246,7 @@ tags:
     only: true
     lead: ' '
 - paths: installation-helm
-  block: 44
+  block: 46
   fingerprint: d56e5768d38f6905
   lang: bash
   lines: d56e5768
@@ -254,7 +256,7 @@ tags:
     only: true
     lead: ' '
 - paths: installation-helm
-  block: 46
+  block: 48
   fingerprint: 6ad1c295be96555b
   lang: bash
   lines: 6ad1c295
@@ -265,7 +267,7 @@ tags:
     lead: ' '
 hidden:
 - after:
-    block: 12
+    block: 14
     fingerprint: 5a947d0971e422a2
     lang: bash
     lines: 031fa950 c126ed58 911323aa 239566ef f9bee0d4
@@ -282,7 +284,7 @@ hidden:
          kubectl ate --help >/dev/null
          {{< /doc-test >}}
 - after:
-    block: 26
+    block: 28
     fingerprint: 1367c5008785db55
     lang: bash
     lines: 36dd9d55 7b205c95 89882fad 1f034b4a 13a65147 46621b4b 25753d3c 3ff6c7c0
@@ -392,7 +394,7 @@ hidden:
          --from-literal=readWriteConnectionString="postgresql://substrate_readwrite_user:${SUBSTRATE_READWRITE_PASSWORD}@${pghost}:5432/kagent?sslmode=require"
        {{< /doc-test >}}
 - after:
-    block: 34
+    block: 36
     fingerprint: cc3efc8ec9fcc4fe
     lang: bash
     lines: cc3efc8e
@@ -405,7 +407,7 @@ hidden:
        kubectl rollout status daemonset/atelet -n ate-system --timeout=300s
        {{< /doc-test >}}
 - after:
-    block: 36
+    block: 38
     fingerprint: 723699d4ec38fba2
     lang: bash
     lines: ee2b6fb7 89caaf5f 8b8b0a66
@@ -419,7 +421,7 @@ hidden:
          --from-literal=OPENAI_API_KEY="${OPENAI_API_KEY}"
        {{< /doc-test >}}
 - after:
-    block: 40
+    block: 42
     fingerprint: 995f8dee11e3755a
     lang: bash
     lines: 995f8dee
@@ -433,7 +435,7 @@ hidden:
        kubectl get modelconfig default-model-config -n kagent
        {{< /doc-test >}}
 - after:
-    block: 46
+    block: 48
     fingerprint: 6ad1c295be96555b
     lang: bash
     lines: 6ad1c295
