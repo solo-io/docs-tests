@@ -272,3 +272,17 @@ hidden:
        assert_path_code /anything/..%2Fheaders 400
        assert_path_code /head%00ers 400
        {{< /doc-test >}}
+- after:
+    block: 7
+    fingerprint: dbe2af3604d16efc
+    lang: console
+    lines: 634cf962 dacb5269 db449bff c3443a43 7a9df1d3 2a006759
+    preview: /headers 403
+  content: |2-
+       {{< doc-test paths="path-normalization" >}}
+       final_encoded_code=$(path_code /%68eaders)
+       if [ "$final_encoded_code" != "403" ]; then
+         echo "expected /%68eaders to stay denied after normalization, got $final_encoded_code"
+         exit 1
+       fi
+       {{< /doc-test >}}
