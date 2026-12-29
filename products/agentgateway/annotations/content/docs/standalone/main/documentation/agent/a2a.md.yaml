@@ -1,7 +1,7 @@
 format: 1
 source: content/docs/standalone/main/documentation/agent/a2a.md
 blocks:
-- f41c92eb6ab8c6b0 yaml
+- 3e3a4b6ccfa151dc yaml
 - f6931a7b2e59dbc5 sh
 - 8411ee14cce5c685 sh
 - 40621bd0e9cf5a34 sh
@@ -9,8 +9,18 @@ blocks:
 - 34c516f962769cfb json
 - dfe149501a3e2861 sh
 - 43a3a9e9052f0e2b json
-- 09f401313176f0f8 json
+- ab2f78b1f27b4a51 json
 tags:
+- paths: a2a
+  block: 0
+  fingerprint: 3e3a4b6ccfa151dc
+  lang: yaml
+  lines: 358c4c15 c4df755f 2180b199 da3b967e 83b9aa9c 1b6c26b3 52e214e3 274fdf3f 640563d6 943d11d8 0b02fb9c 2b6bc07a d67b54bf 76aea28c 19c2fa74 ead663af 4681afcf fd12af70 d31d0ec6 3f789485 f41a34e9 e184a18b d72f261d d7cf7df5 abc56510
+  preview: cat <<EOF > config.yaml
+  form:
+    attr: paths="a2a"
+    only: true
+    lead: ' '
 - paths: a2a
   block: 2
   fingerprint: 8411ee14cce5c685
@@ -50,8 +60,8 @@ hidden:
     # Doc test coverage for this guide (these comments are not rendered on the page)
     # ============================================================================
     # WHAT THIS TEST VALIDATES:
-    #   * "Set up the agentgateway": the published traffic-a2a example config (which the
-    #     page embeds) runs, proxying port 3000 to localhost:9999 with the `a2a` policy.
+    #   * "Set up the agentgateway": the config file from step 1 runs,
+    #     proxying port 3000 to localhost:9999 with the `a2a` policy.
     #   * "Set up an ADK agent": the A2A samples clone and the Hello World agent runs
     #     with the A2A SDK version that its requirements.txt file pins.
     #   * "Verify the A2A connection" step 1: the agent card through agentgateway names
@@ -68,9 +78,9 @@ hidden:
     {{< /doc-test >}}
 - after:
     block: 0
-    fingerprint: f41c92eb6ab8c6b0
+    fingerprint: 3e3a4b6ccfa151dc
     lang: yaml
-    lines: 358c4c15 eb172b71 abc56510
+    lines: 358c4c15 c4df755f 2180b199 da3b967e 83b9aa9c 1b6c26b3 52e214e3 274fdf3f 640563d6 943d11d8 0b02fb9c 2b6bc07a d67b54bf 76aea28c 19c2fa74 ead663af 4681afcf fd12af70 d31d0ec6 3f789485 f41a34e9 e184a18b d72f261d d7cf7df5 abc56510
     preview: cat <<EOF > config.yaml
   content: |2-
        {{< doc-test paths="a2a" >}}
@@ -96,8 +106,7 @@ hidden:
          echo "$1 did not answer"; return 1
        }
 
-       # Step 1's config.yaml embeds the published example; download the same file.
-       curl -fsSL https://agentgateway.dev/examples/traffic-a2a/config.yaml -o config.yaml
+       # Step 1 wrote config.yaml.
        agentgateway -f config.yaml --validate-only
        # Step 2 runs it in the foreground; run it in the background instead.
        start_gateway config.yaml
@@ -134,9 +143,9 @@ hidden:
        {{< /doc-test >}}
 - after:
     block: 8
-    fingerprint: 09f401313176f0f8
+    fingerprint: ab2f78b1f27b4a51
     lang: json
-    lines: 09f40131
+    lines: ab2f78b1
     preview: '{"level":"info","time":"2026-10-28T12:46:21.057969Z","scope":"request","gateway"'
   content: |2-
        {{< doc-test paths="a2a" >}}
