@@ -400,6 +400,10 @@ def parse_versioned(values: List[str]) -> Dict[Optional[str], List[Path]]:
 # from a step's own pages, and read_files leaves link-only pages out), and
 # following them was over 80% of the run time.
 SCHEMA_OPTIONS = {**DEFAULT_OPTIONS, "follow_internal_links": False}
+# Trees where a page with nothing to check is a failure even under --versions.
+# Not `main`: the docs hub's hidden `main` tree has pages, such as its release
+# notes, that legitimately have nothing to check.
+LIVE_VERSIONS = ("latest",)
 LANGS = ("yaml", "yml", "sh", "bash", "shell")
 
 
@@ -1089,8 +1093,12 @@ def main() -> int:
         # With --versions (frozen release trees), a page whose objects are all
         # version-gated out of this tree has nothing to check: the feature is not
         # in that release. In the live trees the same result means the scenario's
-        # type no longer fits its page, so there it stays a failure.
-        if args.versions and schemas is not None and checked == 0 and len(errors) == 1:
+        # type no longer fits its page, so there it stays a failure. `latest` is
+        # always live, even when --versions names it: the docs hub passes
+        # `--versions latest main` to add its hidden `main` tree, and before
+        # this a `latest` page whose only block stopped parsing passed silently.
+        if (args.versions and version not in LIVE_VERSIONS and schemas is not None
+                and checked == 0 and len(errors) == 1):
             logger.info("NOT APPLICABLE: %s: nothing to check in %s", key, version)
             continue
         if errors:

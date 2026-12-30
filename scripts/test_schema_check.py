@@ -197,6 +197,19 @@ class SchemaCheckTests(Base):
         self.assertEqual(code, 0, tests)
         self.assertNotIn(key, tests or {})
 
+    def test_latest_with_nothing_to_check_fails_even_under_versions(self):
+        """`--versions latest main` (the docs hub) must not exempt `latest` the way it exempts frozen trees."""
+        key = self.write("latest", ROUTE_ONLY)
+        code, tests = self.run_check("--versions=latest", f"latest={self.new}")
+        self.assertEqual(code, 1)
+        self.assertEqual(tests[key]["status"], "failed")
+
+    def test_main_with_nothing_to_check_is_not_applicable_under_versions(self):
+        key = self.write("main", ROUTE_ONLY)
+        code, tests = self.run_check("--versions=main", f"main={self.new}")
+        self.assertEqual(code, 0, tests)
+        self.assertNotIn(key, tests or {})
+
     def test_apiserver_versions_per_tree(self):
         import doc_test_schema_check as sc
         self.assertEqual(sc.parse_apiserver_versions(["1.36", "2.1.x=1.31"]), {None: "1.36", "2.1.x": "1.31"})
