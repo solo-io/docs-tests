@@ -56,7 +56,7 @@ stops, and nothing is re-run or published, if any rule fails.
 `files` in the summary are workspace-relative: "<path>/<file>", or "<file>"
 for the repo at ".". The failure rows of the agent's summary:
 
-    {"failures": [{"key": ..., "kind": "content" | "test" | "environment" | "product" | "unknown",
+    {"failures": [{"key": ..., "kind": "content" | "test" | "environment" | "product" | "unknown" | "unreleased",
                    "fix": true | false, "reason": ..., "public_reason": ..., "files": [...]}]}
 
 --rerun-out lists the failures with a fix, for the verify job to re-run.
@@ -78,7 +78,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from reuse_consumers import inclusion_targets  # noqa: E402
 
 CANDIDATE_KINDS = {"drafted", "declined"}
-KINDS = {"content", "test", "environment", "product", "unknown"} | CANDIDATE_KINDS
+KINDS = {"content", "test", "environment", "product", "unknown", "unreleased"} | CANDIDATE_KINDS
 FIXABLE = {"content", "test", "drafted"}
 DOC_TEST_CHECK = re.compile(r"\{\{[<%]\s*doc-test\b")
 

@@ -71,6 +71,63 @@ class SignatureTests(unittest.TestCase):
         self.assertIsNone(s.signature(f))
 
 
+class UnreleasedTests(unittest.TestCase):
+    """Rule 0: a `latest` schema failure for a field only `main` (the unreleased schema) has."""
+
+    LATEST = "content/en/agw/standalone/latest/llm/models.md::models-schema"
+    MAIN = "content/en/agw/standalone/main/llm/models.md::models-schema"
+    UNKNOWN = ("content/en/agw/standalone/latest/llm/models.md:27: config file at llm/models/0: "
+               "Additional properties are not allowed ('metadata' was unexpected)")
+
+    def schema_failure(self, output=UNKNOWN, key=LATEST):
+        return failure(key, output, step=False, type="schema")
+
+    def test_screened_when_the_main_twin_passed(self):
+        res = s.screen([self.schema_failure()], {}, TODAY, 3, passed={self.MAIN})
+        self.assertEqual(res["to_model"], [])
+        row = res["prescreened"][0]["row"]
+        self.assertEqual(row["kind"], s.UNRELEASED_KIND)
+        self.assertFalse(row["fix"])
+        self.assertIn("'metadata'", row["reason"])
+
+    def test_row_survives_merge(self):
+        res = s.screen([self.schema_failure()], {}, TODAY, 3, passed={self.MAIN})
+        summary, failures = s.merge({"prescreened": res["prescreened"]}, {"failures": []}, [])
+        self.assertEqual([r["kind"] for r in summary["failures"]], [s.UNRELEASED_KIND])
+        self.assertEqual(len(failures), 1)
+
+    def test_not_screened_when_the_main_twin_did_not_pass(self):
+        res = s.screen([self.schema_failure()], {}, TODAY, 3, passed=set())
+        self.assertEqual(len(res["to_model"]), 1)
+
+    def test_not_screened_without_results(self):
+        res = s.screen([self.schema_failure()], {}, TODAY, 3)
+        self.assertEqual(len(res["to_model"]), 1)
+
+    def test_a_type_error_is_not_screened(self):
+        out = "x.md:3: config file at llm/models/0/name: 5 is not of type 'string'"
+        res = s.screen([self.schema_failure(out)], {}, TODAY, 3, passed={self.MAIN})
+        self.assertEqual(len(res["to_model"]), 1)
+
+    def test_one_other_error_line_keeps_it_for_the_model(self):
+        out = self.UNKNOWN + "\nx.md:9: kind Foo does not exist in agentgateway.dev for this version"
+        res = s.screen([self.schema_failure(out)], {}, TODAY, 3, passed={self.MAIN})
+        self.assertEqual(len(res["to_model"]), 1)
+
+    def test_a_main_page_is_never_screened(self):
+        res = s.screen([self.schema_failure(key=self.MAIN)], {}, TODAY, 3, passed={self.MAIN})
+        self.assertEqual(len(res["to_model"]), 1)
+
+    def test_a_functional_failure_is_never_screened(self):
+        f = failure(self.LATEST, self.UNKNOWN)
+        res = s.screen([f], {}, TODAY, 3, passed={self.MAIN})
+        self.assertEqual(len(res["to_model"]), 1)
+
+    def test_passed_keys_reads_the_merged_report(self):
+        report = {"tests": {self.MAIN: {"status": "passed"}, self.LATEST: {"status": "failed"}}}
+        self.assertEqual(s.passed_keys(report), {self.MAIN})
+
+
 class FingerprintTests(unittest.TestCase):
     def test_noise_does_not_change_the_hash(self):
         a = failure("k::t", "2026-12-14T03:01:02Z pod/agw-7d9f8c6b5d-x2k9p not ready after 120s at 10.244.0.5:8080")

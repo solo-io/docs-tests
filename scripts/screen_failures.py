@@ -5,6 +5,15 @@ WHY: the daily fixer's model key has a spend cap, so each failure the
 model reads costs room for another. This script takes the list from
 collect_failures.py and takes out the failures that need no model:
 
+0. DOCUMENTED AHEAD OF ITS RELEASE (needs --results). A `schema` failure on
+   a `latest` page whose only errors are unknown fields, while the same
+   scenario in the hidden `main` tree passed in the same nightly against the
+   unreleased schema. The page documents a merged field that no release has
+   yet. No fix is right, so the row is kind `unreleased`, and it clears by
+   itself at the next release. Before this rule the model called these
+   `unknown` (December 2026: llm.models[].metadata and guardrail
+   rejection.bodyExpression on agentgateway enterprise).
+
 1. ENVIRONMENT, BY PATTERN. A failure whose output shows one of the
    environment signatures in "Fixing a failing doc test" (step 3) in the
    README: a timeout or rate limit pulling an image, a registry or API rate
@@ -69,7 +78,13 @@ import sys
 from typing import Dict, List, Optional, Tuple
 
 MEMORY_DAYS = 7
-REMEMBERED_KINDS = {"product", "environment", "unknown"}
+# Rule 0: a field the page documents that the release does not have yet.
+UNRELEASED_KIND = "unreleased"
+REMEMBERED_KINDS = {"product", "environment", "unknown", UNRELEASED_KIND}
+# jsonschema's message for a field the schema does not define, as
+# doc_test_schema_check.py reports it. Only this message: a wrong type or a
+# bad enum value on `latest` is a real mistake even when `main` accepts it.
+UNKNOWN_FIELD_RE = re.compile(r"Additional properties are not allowed \((.+?) (?:was|were) unexpected\)")
 # Remembered only when the row has no fix, and only while its fix surface is unchanged (rule 2).
 NO_FIX_KINDS = {"content", "test"}
 # `{{< reuse "path" >}}` and `{{% reuse "path" %}}`: a snippet under assets/ that the page pulls in.
@@ -151,6 +166,44 @@ def signature(f: dict) -> Optional[Tuple[str, str]]:
         if m:
             return name, m.group(0).strip()[:200]
     return None
+
+
+def main_twin(key: str) -> Optional[str]:
+    """The same scenario in the hidden `main` tree: `.../latest/...::t` -> `.../main/...::t`."""
+    page, sep, rest = key.partition("::")
+    if not sep or "/latest/" not in page:
+        return None
+    return page.replace("/latest/", "/main/", 1) + sep + rest
+
+
+def unreleased(f: dict, passed: set) -> Optional[str]:
+    """The unknown field(s), when a `latest` schema failure is a field the release does not have yet.
+
+    All three must hold: the failure is a `schema` failure on a `latest` page;
+    every error line is jsonschema's unknown-field message; and the same
+    scenario in the `main` tree passed in the same nightly, against the
+    unreleased schema. Then the page documents a field that is merged but not
+    released, and no content or test change is right: it clears when the
+    release that has the field becomes `latest`.
+    """
+    if f.get("type") != "schema" or not passed:
+        return None
+    twin = main_twin(f.get("key") or "")
+    if twin is None or twin not in passed:
+        return None
+    lines = [l for l in (f.get("output") or "").splitlines() if l.strip()]
+    found = [UNKNOWN_FIELD_RE.search(l) for l in lines]
+    if not found or not all(found):
+        return None
+    return ", ".join(sorted({m.group(1) for m in found}))
+
+
+def passed_keys(results) -> set:
+    """The keys of the scenarios that passed, from a merged test-results.yaml (doc_test_run.py's report)."""
+    tests = results.get("tests") if isinstance(results, dict) else None
+    if not isinstance(tests, dict):
+        return set()
+    return {k for k, v in tests.items() if isinstance(v, dict) and v.get("status") == "passed"}
 
 
 def normalize(text: str) -> str:
@@ -322,8 +375,11 @@ def rotate(to_model: List[dict], memory, today: dt.date) -> List[dict]:
 
 
 def screen(failures: List[dict], memory: Dict[str, dict], today: dt.date, max_n: int,
-           surface: Optional[Surface] = None) -> dict:
-    """Split the failures. Returns {"to_model", "prescreened", "deferred", "hashes", "surfaces"}."""
+           surface: Optional[Surface] = None, passed: Optional[set] = None) -> dict:
+    """Split the failures. Returns {"to_model", "prescreened", "deferred", "hashes", "surfaces"}.
+
+    `passed`: the keys that passed in the same nightly, for rule 0.
+    """
     to_model: List[dict] = []
     prescreened: List[dict] = []
     hashes: Dict[str, str] = {}
@@ -331,6 +387,15 @@ def screen(failures: List[dict], memory: Dict[str, dict], today: dt.date, max_n:
     for f in sorted(failures, key=lambda x: x["key"]):
         h = fingerprint(f)
         hashes[f["key"]] = h
+        fields = unreleased(f, passed or set())
+        if fields:
+            prescreened.append({"failure": f, "row": {
+                "key": f["key"], "kind": UNRELEASED_KIND, "fix": False, "files": [], "screened": "pattern",
+                "reason": (f"Documented ahead of its release: {fields} is not in the released schema, and the "
+                           f"same scenario in the `main` tree passed against the unreleased one. No fix: it "
+                           f"clears when a release with the field becomes `latest`."),
+                "public_reason": f"Documented ahead of its release ({fields}); clears at the next release."}})
+            continue
         try:
             fs = fix_surface(f, surface)
         except Exception as e:  # noqa: BLE001 -- fail safe: no surface, so no `no_fix` screening
@@ -435,6 +500,7 @@ def main(argv=None) -> int:
                    help="a content repo the failures' paths are relative to, the page's own first "
                         "(repeat for the upstream repo); with --docs-tests-root, turns on no-fix screening")
     s.add_argument("--docs-tests-root", help="the docs-tests checkout, for annotations and manifests")
+    s.add_argument("--results", help="the nightly's merged test-results.yaml, for rule 0 (missing = rule 0 off)")
     m = sub.add_parser("merge")
     m.add_argument("--state", required=True)
     m.add_argument("--summary", required=True, help="fix-summary.json, rewritten in place")
@@ -455,7 +521,11 @@ def main(argv=None) -> int:
             print("::warning::verdict memory is not a JSON object; ignoring it")
             memory = {}
         surface = Surface(args.content_root, args.docs_tests_root) if args.content_root and args.docs_tests_root else None
-        res = screen(failures, memory, today, args.max, surface)
+        passed: set = set()
+        if args.results and pathlib.Path(args.results).exists():
+            import yaml  # only here: screening without --results needs no PyYAML
+            passed = passed_keys(yaml.safe_load(pathlib.Path(args.results).read_text(encoding="utf-8")))
+        res = screen(failures, memory, today, args.max, surface, passed)
         write(args.out, res["to_model"])
         write(args.state, {"prescreened": res["prescreened"], "hashes": res["hashes"], "surfaces": res["surfaces"],
                            "to_model": [f["key"] for f in res["to_model"]]})
