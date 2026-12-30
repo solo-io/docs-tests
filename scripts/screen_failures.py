@@ -20,12 +20,15 @@ collect_failures.py and takes out the failures that need no model:
    durations, addresses, and random pod suffixes). A `content` or `test`
    verdict WITH A FIX is never remembered: a fix is tried again every day.
    A `content` or `test` verdict with NO fix (the model found nothing to
-   change, usually because an open fix already covers it) is remembered for
-   NO_FIX_MEMORY_DAYS days only, tagged `no_fix`. Without that, the model read
-   the same failure every day to say the same thing: in December 2026 one
-   ext-auth failure, already fixed by an open pull request, went to the model
-   on seven runs. The shorter window means that a fix that merged and did not
-   help is looked at again soon.
+   change, usually because an open fix already covers it) is remembered too,
+   tagged `no_fix`, but only while the failure's FIX SURFACE is unchanged:
+   the files a fix to it would edit (see `fix_surface`). When a fix merges,
+   the surface changes, and a failure that is still there goes back to the
+   model on the next run. MEMORY_DAYS is the backstop, for a fix that never
+   merges. Without a surface (no --content-root), a `no_fix` verdict is not
+   screened. Without this rule the model read the same failure every day to
+   say the same thing: in December 2026 one ext-auth failure, already fixed
+   by an open pull request, went to the model on seven runs.
 
 3. OVER THE CAP, IN ROTATION. Of what is left, the first --max go to the
    model and the rest wait. The order is: never sent to the model first, then
@@ -42,12 +45,14 @@ written by `merge` after the model runs, so the run's report lists it, tagged
 `"screened": "pattern"` or `"screened": "memory"`.
 
     screen_failures.py screen   --failures collected.json --memory verdicts.json --today 2026-12-15 \\
-                                --max 3 --out failures.json --state state.json --deferred deferred.json
+                                --max 3 --out failures.json --state state.json --deferred deferred.json \\
+                                [--content-root . --content-root consumer --docs-tests-root docs-tests]
     screen_failures.py merge    --state state.json --summary fix-summary.json --failures failures.json
     screen_failures.py remember --state state.json --summary fix-summary.json --memory verdicts.json \\
                                 --today 2026-12-15 --out verdicts.json
 
-The memory file maps a failure key to {"hash", "kind", "date", "reason"}, and
+The memory file maps a failure key to {"hash", "kind", "date", "reason"} (plus
+"no_fix" and "surface" for a `content` or `test` verdict with no fix), and
 ATTEMPTS_KEY to {failure key: the date it was last sent to the model}.
 `remember` with a --summary that does not exist records only those dates, for
 a run whose fix check did not pass.
@@ -65,9 +70,10 @@ from typing import Dict, List, Optional, Tuple
 
 MEMORY_DAYS = 7
 REMEMBERED_KINDS = {"product", "environment", "unknown"}
-# Remembered only when the row has no fix (see rule 2), and for fewer days.
+# Remembered only when the row has no fix, and only while its fix surface is unchanged (rule 2).
 NO_FIX_KINDS = {"content", "test"}
-NO_FIX_MEMORY_DAYS = 3
+# `{{< reuse "path" >}}` and `{{% reuse "path" %}}`: a snippet under assets/ that the page pulls in.
+REUSE_RE = re.compile(r'\{\{[<%]\s*reuse\s+"([^"]+)"')
 REASON_CHARS = 300
 # The memory key that holds {failure key: date last sent to the model}. Not a
 # failure key: those are `page::test`.
@@ -175,8 +181,110 @@ def fresh(entry: dict, today: dt.date) -> bool:
         when = dt.date.fromisoformat(entry["date"])
     except (KeyError, TypeError, ValueError):
         return False
-    days = NO_FIX_MEMORY_DAYS if entry.get("no_fix") else MEMORY_DAYS
-    return 0 <= (today - when).days < days
+    return 0 <= (today - when).days < MEMORY_DAYS
+
+
+class Surface:
+    """Where the files a fix could edit live: the content roots (the page's repo first, then the
+    upstream repo a rebase shell pulls in) and the docs-tests checkout. Annotation files and
+    manifests are read once, on first use."""
+
+    def __init__(self, content_roots: List[str], docs_tests_root: Optional[str]):
+        self.roots = [pathlib.Path(r) for r in content_roots if r]
+        self.dt = pathlib.Path(docs_tests_root) if docs_tests_root else None
+        self._annotations: Optional[List[Tuple[str, str]]] = None
+        self._manifests: Optional[List[Tuple[str, object]]] = None
+
+    def find(self, rel: str) -> Optional[pathlib.Path]:
+        for root in self.roots:
+            p = root / rel
+            if p.is_file():
+                return p
+        return None
+
+    def annotations(self) -> List[Tuple[str, str]]:
+        """(path under products/<product>/annotations/, text) for every annotation file."""
+        if self._annotations is None:
+            self._annotations = []
+            if self.dt:
+                for p in sorted(self.dt.glob("products/*/annotations/**/*.yaml")):
+                    rel = p.relative_to(self.dt / "products").parts
+                    self._annotations.append(("/".join(rel[2:]), p.read_text(encoding="utf-8", errors="replace")))
+        return self._annotations
+
+    def manifests(self) -> List[Tuple[str, object]]:
+        if self._manifests is None:
+            self._manifests = []
+            if self.dt:
+                import yaml  # only here: screening without a surface needs no PyYAML
+                for p in sorted(self.dt.glob("products/*/*/tests.yaml")):
+                    self._manifests.append((str(p.relative_to(self.dt)),
+                                            yaml.safe_load(p.read_text(encoding="utf-8")) or {}))
+        return self._manifests
+
+
+def _entries(node, name: str):
+    """Every manifest entry keyed `name`, at any depth."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k == name and isinstance(v, dict):
+                yield v
+            yield from _entries(v, name)
+    elif isinstance(node, list):
+        for v in node:
+            yield from _entries(v, name)
+
+
+def _sources(node):
+    """Every `source:` value in a manifest entry, its `before:` and `after:` steps included."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k == "source" and isinstance(v, str):
+                yield v
+            else:
+                yield from _sources(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from _sources(v)
+
+
+def fix_surface(f: dict, surface: Optional[Surface]) -> Optional[str]:
+    """A hash of the files a fix to this failure would edit, or None if it cannot be worked out.
+
+    Content: the page, the upstream page a rebase shell pulls in, the step's files, the snippets
+    those pull in with `reuse` (one level), the content files whose annotation names the scenario,
+    and every `source:` of the scenario's manifest entry. docs-tests: the annotation files that name
+    the scenario, and the scenario's manifest entries. A file that is missing counts as missing, so
+    a file that appears or goes away changes the hash too.
+    """
+    if surface is None or not surface.roots or surface.dt is None:
+        return None
+    test = f.get("test") or ""
+    if not test:
+        return None
+    step = f.get("step") or {}
+    content = {f.get("page"), f.get("upstream_page"), step.get("file"), step.get("upstream_file")}
+    parts: Dict[str, str] = {}
+    name_re = re.compile(r"(?<![\w-])" + re.escape(test) + r"(?![\w-])")
+    for rel, text in surface.annotations():
+        if name_re.search(text):
+            parts[f"annotation:{rel}"] = text
+            content.add(rel[:-len(".yaml")])
+    for rel, data in surface.manifests():
+        for i, entry in enumerate(_entries(data, test)):
+            parts[f"manifest:{rel}#{i}"] = json.dumps(entry, sort_keys=True, default=str)
+            content.update(f"assets/{s}" for s in _sources(entry))
+    snippets = set()
+    for rel in [c for c in content if c]:
+        p = surface.find(rel)
+        if p is not None:
+            text = p.read_text(encoding="utf-8", errors="replace")
+            snippets.update(f"assets/{s}" for s in REUSE_RE.findall(text))
+    for rel in sorted(c for c in content | snippets if c):
+        p = surface.find(rel)
+        parts[f"content:{rel}"] = p.read_text(encoding="utf-8", errors="replace") if p else "<missing>"
+    blob = "\x00".join(f"{k}\x00{v}" for k, v in sorted(parts.items()))
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:20]
 
 
 def screenable(entry: dict) -> bool:
@@ -213,14 +321,23 @@ def rotate(to_model: List[dict], memory, today: dt.date) -> List[dict]:
         return by_key
 
 
-def screen(failures: List[dict], memory: Dict[str, dict], today: dt.date, max_n: int) -> dict:
-    """Split the failures. Returns {"to_model", "prescreened", "deferred", "hashes"}."""
+def screen(failures: List[dict], memory: Dict[str, dict], today: dt.date, max_n: int,
+           surface: Optional[Surface] = None) -> dict:
+    """Split the failures. Returns {"to_model", "prescreened", "deferred", "hashes", "surfaces"}."""
     to_model: List[dict] = []
     prescreened: List[dict] = []
     hashes: Dict[str, str] = {}
+    surfaces: Dict[str, str] = {}
     for f in sorted(failures, key=lambda x: x["key"]):
         h = fingerprint(f)
         hashes[f["key"]] = h
+        try:
+            fs = fix_surface(f, surface)
+        except Exception as e:  # noqa: BLE001 -- fail safe: no surface, so no `no_fix` screening
+            print(f"::warning::{f['key']}: could not hash its fix surface ({e}); a no-fix verdict will not screen it")
+            fs = None
+        if fs:
+            surfaces[f["key"]] = fs
         sig = signature(f)
         if sig:
             name, matched = sig
@@ -230,7 +347,8 @@ def screen(failures: List[dict], memory: Dict[str, dict], today: dt.date, max_n:
                 "public_reason": f"Environment failure ({name}), screened by pattern."}})
             continue
         m = memory.get(f["key"])
-        if isinstance(m, dict) and m.get("hash") == h and screenable(m) and fresh(m, today):
+        same_surface = not (isinstance(m, dict) and m.get("no_fix")) or (fs is not None and m.get("surface") == fs)
+        if isinstance(m, dict) and m.get("hash") == h and screenable(m) and same_surface and fresh(m, today):
             verdict = f"{m['kind']} with no fix" if m.get("no_fix") else m["kind"]
             row = {"key": f["key"], "kind": m["kind"], "fix": False, "files": [], "screened": "memory",
                    "since": m["date"],
@@ -245,7 +363,8 @@ def screen(failures: List[dict], memory: Dict[str, dict], today: dt.date, max_n:
     deferred: List[dict] = []
     if max_n and max_n > 0 and len(to_model) > max_n:
         to_model, deferred = to_model[:max_n], to_model[max_n:]
-    return {"to_model": to_model, "prescreened": prescreened, "deferred": deferred, "hashes": hashes}
+    return {"to_model": to_model, "prescreened": prescreened, "deferred": deferred, "hashes": hashes,
+            "surfaces": surfaces}
 
 
 def merge(state: dict, summary: dict, failures: List[dict]) -> Tuple[dict, List[dict]]:
@@ -275,11 +394,13 @@ def remember(state: dict, summary: dict, memory: Dict[str, dict], today: dt.date
         if isinstance(key, str):
             sent[key] = today.isoformat()
     hashes = state.get("hashes") or {}
+    surfaces = state.get("surfaces") or {}
     for r in summary.get("failures") or []:
         key = r.get("key")
         if r.get("screened") or key not in hashes:
             continue  # pattern rows are cheap to redo; memory rows keep their first date
-        no_fix = r.get("kind") in NO_FIX_KINDS and not r.get("fix") and not r.get("files")
+        no_fix = (r.get("kind") in NO_FIX_KINDS and not r.get("fix") and not r.get("files")
+                  and bool(surfaces.get(key)))  # without a surface, nothing could tell when a fix landed
         if r.get("fix") or not (r.get("kind") in REMEMBERED_KINDS or no_fix):
             out.pop(key, None)  # a fix, or any other verdict, is tried again
             continue
@@ -287,6 +408,7 @@ def remember(state: dict, summary: dict, memory: Dict[str, dict], today: dt.date
                     "reason": str(r.get("reason") or "")[:REASON_CHARS]}
         if no_fix:
             out[key]["no_fix"] = True
+            out[key]["surface"] = surfaces[key]
     if sent:
         out[ATTEMPTS_KEY] = sent
     return out
@@ -309,6 +431,10 @@ def main(argv=None) -> int:
     s.add_argument("--out", required=True, help="the failures the model gets")
     s.add_argument("--state", required=True, help="screened rows and hashes, for merge and remember")
     s.add_argument("--deferred", help="the failures left for a later run")
+    s.add_argument("--content-root", action="append", default=[],
+                   help="a content repo the failures' paths are relative to, the page's own first "
+                        "(repeat for the upstream repo); with --docs-tests-root, turns on no-fix screening")
+    s.add_argument("--docs-tests-root", help="the docs-tests checkout, for annotations and manifests")
     m = sub.add_parser("merge")
     m.add_argument("--state", required=True)
     m.add_argument("--summary", required=True, help="fix-summary.json, rewritten in place")
@@ -328,9 +454,10 @@ def main(argv=None) -> int:
         if not isinstance(memory, dict):
             print("::warning::verdict memory is not a JSON object; ignoring it")
             memory = {}
-        res = screen(failures, memory, today, args.max)
+        surface = Surface(args.content_root, args.docs_tests_root) if args.content_root and args.docs_tests_root else None
+        res = screen(failures, memory, today, args.max, surface)
         write(args.out, res["to_model"])
-        write(args.state, {"prescreened": res["prescreened"], "hashes": res["hashes"],
+        write(args.state, {"prescreened": res["prescreened"], "hashes": res["hashes"], "surfaces": res["surfaces"],
                            "to_model": [f["key"] for f in res["to_model"]]})
         if args.deferred:
             write(args.deferred, res["deferred"])

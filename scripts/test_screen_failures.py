@@ -202,40 +202,136 @@ class MergeAndRememberTests(unittest.TestCase):
         self.assertEqual(out["a"], {"hash": "h1", "kind": "product", "date": "2026-12-15", "reason": "bug"})
         self.assertEqual(out["d"]["date"], "2026-12-12")
 
-    def test_remember_keeps_a_content_or_test_verdict_with_no_fix(self):
-        state = {"hashes": {"a": "h1", "b": "h2", "c": "h3"}}
+    def test_remember_keeps_a_no_fix_verdict_with_its_surface(self):
+        state = {"hashes": {"a": "h1", "b": "h2", "c": "h3", "d": "h4"}, "surfaces": {"a": "s1", "b": "s2", "c": "s3"}}
         summary = {"failures": [
             {"key": "a", "kind": "content", "fix": False, "files": [], "reason": "already fixed by the open fixer"},
             {"key": "b", "kind": "test", "fix": False},
             {"key": "c", "kind": "content", "fix": True, "files": ["x"]},
+            {"key": "d", "kind": "content", "fix": False},  # no surface: nothing could tell when a fix landed
         ]}
         out = s.remember(state, summary, {}, TODAY)
         self.assertEqual(sorted(out), ["a", "b"])
         self.assertEqual(out["a"], {"hash": "h1", "kind": "content", "date": "2026-12-15",
-                                    "reason": "already fixed by the open fixer", "no_fix": True})
-
-    def test_a_no_fix_verdict_skips_the_model_for_three_days_only(self):
-        f = failure("p.md::t", "still 403 pulling the ext-authz image")
-        mem = {"p.md::t": {"hash": s.fingerprint(f), "kind": "content", "date": "2026-12-13", "no_fix": True,
-                           "reason": "already fixed"}}
-        res = s.screen([f], mem, TODAY, 3)
-        self.assertEqual(res["to_model"], [])
-        row = res["prescreened"][0]["row"]
-        self.assertEqual((row["kind"], row["fix"], row["no_fix"], row["screened"]), ("content", False, True, "memory"))
-        self.assertIn("content with no fix", row["reason"])
-        mem["p.md::t"]["date"] = "2026-12-12"  # three days ago: expired
-        self.assertEqual(len(s.screen([f], mem, TODAY, 3)["to_model"]), 1)
+                                    "reason": "already fixed by the open fixer", "no_fix": True, "surface": "s1"})
 
     def test_a_content_verdict_without_the_no_fix_tag_is_not_screened(self):
         f = failure("p.md::t", "boom")
         mem = {"p.md::t": {"hash": s.fingerprint(f), "kind": "content", "date": "2026-12-14"}}
         self.assertEqual(len(s.screen([f], mem, TODAY, 3)["to_model"]), 1)
 
-    def test_a_no_fix_row_with_a_changed_output_goes_to_the_model(self):
-        f = failure("p.md::t", "a new error")
-        mem = {"p.md::t": {"hash": "old", "kind": "test", "date": "2026-12-14", "no_fix": True}}
+    def test_a_no_fix_verdict_is_not_screened_without_a_surface(self):
+        f = failure("p.md::t", "boom")
+        mem = {"p.md::t": {"hash": s.fingerprint(f), "kind": "content", "date": "2026-12-14",
+                           "no_fix": True, "surface": "s1"}}
         self.assertEqual(len(s.screen([f], mem, TODAY, 3)["to_model"]), 1)
 
+
+class FixSurfaceTests(unittest.TestCase):
+    """A no-fix verdict holds while the files a fix would edit are unchanged, and for MEMORY_DAYS at most."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        root = pathlib.Path(self.tmp.name)
+        self.content, self.upstream, self.dt = root / "hub", root / "consumer", root / "docs-tests"
+        self.files = {
+            self.content / "content/en/x/page.md": 'Intro\n{{< reuse "agw-docs/pages/snip.md" >}}\n',
+            self.upstream / "assets/agw-docs/pages/snip.md": "kubectl apply -f image.yaml\n",
+            self.upstream / "assets/agw-docs/pages/setup.md": "setup steps\n",
+            self.upstream / "assets/agw-docs/pages/other.md": "unrelated\n",
+            self.dt / "products/p/annotations/assets/agw-docs/pages/snip.md.yaml": "tests:\n- name: my-test\n",
+            self.dt / "products/p/annotations/assets/agw-docs/pages/other.md.yaml": "tests:\n- name: my-test-schema\n",
+            self.dt / "products/p/kubernetes/tests.yaml": (
+                "scenarios:\n  my-test:\n    before:\n    - source: agw-docs/pages/setup.md\n"
+                "    source: agw-docs/pages/snip.md\n  my-test-schema:\n    source: agw-docs/pages/other.md\n"),
+        }
+        for path, text in self.files.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+        self.f = {"key": "content/en/x/page.md::my-test::functional", "page": "content/en/x/page.md",
+                  "test": "my-test", "type": "functional", "step": {"kind": "assert", "file": "content/en/x/page.md"},
+                  "output": "403 pulling the image"}
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def surface(self):
+        return s.Surface([str(self.content), str(self.upstream)], str(self.dt))
+
+    def day(self, memory, today):
+        """Screen, and if the model ran, answer `content` with no fix. Returns (sent to the model, new memory)."""
+        res = s.screen([self.f], memory, today, 3, self.surface())
+        state = {"prescreened": res["prescreened"], "hashes": res["hashes"], "surfaces": res["surfaces"],
+                 "to_model": [f["key"] for f in res["to_model"]]}
+        summary = {"failures": [{"key": k, "kind": "content", "fix": False, "files": [],
+                                 "reason": "already fixed"} for k in state["to_model"]]}
+        return bool(state["to_model"]), s.remember(state, summary, memory, today)
+
+    def edit(self, path, text):
+        path.write_text(text)
+
+    def test_unchanged_surface_skips_the_model_until_the_backstop(self):
+        sent, memory = self.day({}, TODAY)
+        self.assertTrue(sent)
+        for n in range(1, s.MEMORY_DAYS):
+            sent, memory = self.day(memory, TODAY + dt.timedelta(days=n))
+            self.assertFalse(sent, f"day {n}")
+        sent, _ = self.day(memory, TODAY + dt.timedelta(days=s.MEMORY_DAYS))
+        self.assertTrue(sent)
+
+    def test_the_screened_row_says_why(self):
+        _, memory = self.day({}, TODAY)
+        res = s.screen([self.f], memory, TODAY + dt.timedelta(days=1), 3, self.surface())
+        row = res["prescreened"][0]["row"]
+        self.assertEqual((row["kind"], row["fix"], row["no_fix"], row["screened"]), ("content", False, True, "memory"))
+        self.assertIn("content with no fix", row["reason"])
+
+    def test_a_change_to_any_file_a_fix_would_edit_sends_it_back(self):
+        tomorrow = TODAY + dt.timedelta(days=1)
+        for path in [self.content / "content/en/x/page.md",                           # the page
+                     self.upstream / "assets/agw-docs/pages/snip.md",                  # a snippet it reuses
+                     self.upstream / "assets/agw-docs/pages/setup.md",                 # a `before:` source
+                     self.dt / "products/p/annotations/assets/agw-docs/pages/snip.md.yaml",  # its annotation
+                     self.dt / "products/p/kubernetes/tests.yaml"]:                    # its manifest entry
+            with self.subTest(path=path.name):
+                _, memory = self.day({}, TODAY)
+                original = path.read_text()
+                if path.name == "tests.yaml":
+                    self.edit(path, original.replace("    source: agw-docs/pages/snip.md\n",
+                                                     "    source: agw-docs/pages/snip.md\n    timeout: 600\n"))
+                else:
+                    self.edit(path, original + "fixed\n")
+                sent, _ = self.day(memory, tomorrow)
+                self.edit(path, original)
+                self.assertTrue(sent)
+
+    def test_a_change_elsewhere_does_not(self):
+        _, memory = self.day({}, TODAY)
+        # A sibling scenario whose name starts with this one's, and its own page and annotation.
+        self.edit(self.upstream / "assets/agw-docs/pages/other.md", "changed\n")
+        self.edit(self.dt / "products/p/annotations/assets/agw-docs/pages/other.md.yaml",
+                  "tests:\n- name: my-test-schema\n  timeout: 9\n")
+        tests = self.dt / "products/p/kubernetes/tests.yaml"
+        self.edit(tests, tests.read_text() + "  unrelated:\n    source: agw-docs/pages/other.md\n")
+        sent, _ = self.day(memory, TODAY + dt.timedelta(days=1))
+        self.assertFalse(sent)
+
+    def test_a_changed_output_sends_it_back_even_with_the_same_surface(self):
+        _, memory = self.day({}, TODAY)
+        self.f["output"] = "a different error"
+        sent, _ = self.day(memory, TODAY + dt.timedelta(days=1))
+        self.assertTrue(sent)
+
+    def test_a_file_that_appears_sends_it_back(self):
+        _, memory = self.day({}, TODAY)
+        p = self.content / "assets/agw-docs/pages/snip.md"  # the page's own repo now has the snippet
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("new copy\n")
+        sent, _ = self.day(memory, TODAY + dt.timedelta(days=1))
+        self.assertTrue(sent)
+
+
+class MoreMergeAndRememberTests(unittest.TestCase):
     def test_merge_takes_a_no_fix_row_but_not_one_that_lost_its_tag(self):
         ok = {"failure": {"key": "a"}, "row": {"key": "a", "kind": "content", "fix": False, "files": [],
                                                "screened": "memory", "no_fix": True}}

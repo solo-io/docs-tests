@@ -894,7 +894,11 @@ the failing scenario passes on a cluster with the fix applied, and nothing reach
    and output are unchanged since a `product`, `environment`, or `unknown` verdict of
    the last seven days is reported again with that verdict. So is a failure that is
    unchanged since a `content` or `test` verdict with no fix (the model found nothing
-   to change, usually because an open fix already covers it), for three days only. Both rows carry
+   to change, usually because an open fix already covers it), but only while the files
+   a fix would edit are unchanged too: the page, the upstream page, the snippets they
+   reuse, the scenario's `source:` pages, and its annotation and manifest entry. When a
+   fix merges, those files change, and a failure that is still there goes back to the
+   model on the next run. The seven days are the limit for a fix that never merges. Both rows carry
    `screened` in the summary. Of the rest, three go to the model and the others wait
    for a later run. The three are taken in rotation: a failure that was never sent to
    the model comes first, then the one that was sent longest ago. The verdict memory
