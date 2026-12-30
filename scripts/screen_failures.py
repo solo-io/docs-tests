@@ -18,7 +18,14 @@ collect_failures.py and takes out the failures that need no model:
    `product`, `environment` or `unknown` within the last MEMORY_DAYS days,
    whose step and output are the same (after NORMALIZERS take out timestamps,
    durations, addresses, and random pod suffixes). A `content` or `test`
-   verdict is never remembered: a fix is tried again every day.
+   verdict WITH A FIX is never remembered: a fix is tried again every day.
+   A `content` or `test` verdict with NO fix (the model found nothing to
+   change, usually because an open fix already covers it) is remembered for
+   NO_FIX_MEMORY_DAYS days only, tagged `no_fix`. Without that, the model read
+   the same failure every day to say the same thing: in December 2026 one
+   ext-auth failure, already fixed by an open pull request, went to the model
+   on seven runs. The shorter window means that a fix that merged and did not
+   help is looked at again soon.
 
 3. OVER THE CAP, IN ROTATION. Of what is left, the first --max go to the
    model and the rest wait. The order is: never sent to the model first, then
@@ -58,6 +65,9 @@ from typing import Dict, List, Optional, Tuple
 
 MEMORY_DAYS = 7
 REMEMBERED_KINDS = {"product", "environment", "unknown"}
+# Remembered only when the row has no fix (see rule 2), and for fewer days.
+NO_FIX_KINDS = {"content", "test"}
+NO_FIX_MEMORY_DAYS = 3
 REASON_CHARS = 300
 # The memory key that holds {failure key: date last sent to the model}. Not a
 # failure key: those are `page::test`.
@@ -165,7 +175,16 @@ def fresh(entry: dict, today: dt.date) -> bool:
         when = dt.date.fromisoformat(entry["date"])
     except (KeyError, TypeError, ValueError):
         return False
-    return 0 <= (today - when).days < MEMORY_DAYS
+    days = NO_FIX_MEMORY_DAYS if entry.get("no_fix") else MEMORY_DAYS
+    return 0 <= (today - when).days < days
+
+
+def screenable(entry: dict) -> bool:
+    """Whether a remembered verdict, or a screened row, may stand in for the model: never one with a fix."""
+    if not isinstance(entry, dict) or entry.get("fix") or entry.get("files"):
+        return False
+    kind = entry.get("kind")
+    return kind in REMEMBERED_KINDS or (entry.get("no_fix") is True and kind in NO_FIX_KINDS)
 
 
 def attempts(memory, today: dt.date) -> Dict[str, str]:
@@ -211,12 +230,15 @@ def screen(failures: List[dict], memory: Dict[str, dict], today: dt.date, max_n:
                 "public_reason": f"Environment failure ({name}), screened by pattern."}})
             continue
         m = memory.get(f["key"])
-        if isinstance(m, dict) and m.get("hash") == h and m.get("kind") in REMEMBERED_KINDS and fresh(m, today):
-            prescreened.append({"failure": f, "row": {
-                "key": f["key"], "kind": m["kind"], "fix": False, "files": [], "screened": "memory",
-                "since": m["date"],
-                "reason": f"Unchanged since {m['date']}, verdict {m['kind']}: {m.get('reason') or ''}".strip(),
-                "public_reason": f"Unchanged since {m['date']}, verdict {m['kind']}."}})
+        if isinstance(m, dict) and m.get("hash") == h and screenable(m) and fresh(m, today):
+            verdict = f"{m['kind']} with no fix" if m.get("no_fix") else m["kind"]
+            row = {"key": f["key"], "kind": m["kind"], "fix": False, "files": [], "screened": "memory",
+                   "since": m["date"],
+                   "reason": f"Unchanged since {m['date']}, verdict {verdict}: {m.get('reason') or ''}".strip(),
+                   "public_reason": f"Unchanged since {m['date']}, verdict {verdict}."}
+            if m.get("no_fix"):
+                row["no_fix"] = True
+            prescreened.append({"failure": f, "row": row})
             continue
         to_model.append(f)
     to_model = rotate(to_model, memory, today)
@@ -234,7 +256,7 @@ def merge(state: dict, summary: dict, failures: List[dict]) -> Tuple[dict, List[
     for p in state.get("prescreened") or []:
         row = p["row"]
         # Only report rows: never a fix, never a file, never a new-page kind.
-        if row.get("fix") or row.get("files") or row.get("kind") not in REMEMBERED_KINDS:
+        if not screenable(row):
             continue
         if row["key"] not in have_rows:
             rows.append(row)
@@ -257,11 +279,14 @@ def remember(state: dict, summary: dict, memory: Dict[str, dict], today: dt.date
         key = r.get("key")
         if r.get("screened") or key not in hashes:
             continue  # pattern rows are cheap to redo; memory rows keep their first date
-        if r.get("fix") or r.get("kind") not in REMEMBERED_KINDS:
-            out.pop(key, None)  # a fix, or a fixable verdict, is tried again
+        no_fix = r.get("kind") in NO_FIX_KINDS and not r.get("fix") and not r.get("files")
+        if r.get("fix") or not (r.get("kind") in REMEMBERED_KINDS or no_fix):
+            out.pop(key, None)  # a fix, or any other verdict, is tried again
             continue
         out[key] = {"hash": hashes[key], "kind": r["kind"], "date": today.isoformat(),
                     "reason": str(r.get("reason") or "")[:REASON_CHARS]}
+        if no_fix:
+            out[key]["no_fix"] = True
     if sent:
         out[ATTEMPTS_KEY] = sent
     return out

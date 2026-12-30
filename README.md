@@ -892,7 +892,9 @@ the failing scenario passes on a cluster with the fix applied, and nothing reach
    image pull timeout or rate limit, a registry or GitHub API rate limit, a missing
    credential) is reported as `environment` without the model. A failure whose step
    and output are unchanged since a `product`, `environment`, or `unknown` verdict of
-   the last seven days is reported again with that verdict. Both rows carry
+   the last seven days is reported again with that verdict. So is a failure that is
+   unchanged since a `content` or `test` verdict with no fix (the model found nothing
+   to change, usually because an open fix already covers it), for three days only. Both rows carry
    `screened` in the summary. Of the rest, three go to the model and the others wait
    for a later run. The three are taken in rotation: a failure that was never sent to
    the model comes first, then the one that was sent longest ago. The verdict memory

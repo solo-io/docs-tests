@@ -122,14 +122,18 @@ class ScreenTests(unittest.TestCase):
         res = s.screen(fs, memory, today, 3)
         state = {"prescreened": res["prescreened"], "hashes": res["hashes"],
                  "to_model": [f["key"] for f in res["to_model"]]}
-        summary = {"failures": [{"key": f["key"], "kind": verdict, "fix": False} for f in res["to_model"]]}
+        # A `content` or `test` row carries a fix here (one that did not help, so the failure is back
+        # the next day): with no fix it would be remembered for NO_FIX_MEMORY_DAYS days.
+        fixed = verdict in s.NO_FIX_KINDS
+        summary = {"failures": [{"key": f["key"], "kind": verdict, "fix": fixed, "files": ["x"] if fixed else []}
+                                for f in res["to_model"]]}
         return state["to_model"], s.remember(state, summary, memory, today)
 
     def test_the_cap_rotates_so_unfixable_failures_do_not_hold_the_places(self):
         fs = [failure(f"{k}.md::t", "real error") for k in "fedcba"]
         day1, memory = self.run_day(fs, {}, TODAY)
         self.assertEqual(day1, ["a.md::t", "b.md::t", "c.md::t"])
-        # `content` is never remembered as a verdict, but the date it was sent is.
+        # A `content` fix is never remembered as a verdict, but the date it was sent is.
         self.assertEqual(sorted(memory), [s.ATTEMPTS_KEY])
         day2, memory = self.run_day(fs, memory, TODAY + dt.timedelta(days=1))
         self.assertEqual(day2, ["d.md::t", "e.md::t", "f.md::t"])
@@ -197,6 +201,49 @@ class MergeAndRememberTests(unittest.TestCase):
         self.assertEqual(sorted(out), ["a", "d"])
         self.assertEqual(out["a"], {"hash": "h1", "kind": "product", "date": "2026-12-15", "reason": "bug"})
         self.assertEqual(out["d"]["date"], "2026-12-12")
+
+    def test_remember_keeps_a_content_or_test_verdict_with_no_fix(self):
+        state = {"hashes": {"a": "h1", "b": "h2", "c": "h3"}}
+        summary = {"failures": [
+            {"key": "a", "kind": "content", "fix": False, "files": [], "reason": "already fixed by the open fixer"},
+            {"key": "b", "kind": "test", "fix": False},
+            {"key": "c", "kind": "content", "fix": True, "files": ["x"]},
+        ]}
+        out = s.remember(state, summary, {}, TODAY)
+        self.assertEqual(sorted(out), ["a", "b"])
+        self.assertEqual(out["a"], {"hash": "h1", "kind": "content", "date": "2026-12-15",
+                                    "reason": "already fixed by the open fixer", "no_fix": True})
+
+    def test_a_no_fix_verdict_skips_the_model_for_three_days_only(self):
+        f = failure("p.md::t", "still 403 pulling the ext-authz image")
+        mem = {"p.md::t": {"hash": s.fingerprint(f), "kind": "content", "date": "2026-12-13", "no_fix": True,
+                           "reason": "already fixed"}}
+        res = s.screen([f], mem, TODAY, 3)
+        self.assertEqual(res["to_model"], [])
+        row = res["prescreened"][0]["row"]
+        self.assertEqual((row["kind"], row["fix"], row["no_fix"], row["screened"]), ("content", False, True, "memory"))
+        self.assertIn("content with no fix", row["reason"])
+        mem["p.md::t"]["date"] = "2026-12-12"  # three days ago: expired
+        self.assertEqual(len(s.screen([f], mem, TODAY, 3)["to_model"]), 1)
+
+    def test_a_content_verdict_without_the_no_fix_tag_is_not_screened(self):
+        f = failure("p.md::t", "boom")
+        mem = {"p.md::t": {"hash": s.fingerprint(f), "kind": "content", "date": "2026-12-14"}}
+        self.assertEqual(len(s.screen([f], mem, TODAY, 3)["to_model"]), 1)
+
+    def test_a_no_fix_row_with_a_changed_output_goes_to_the_model(self):
+        f = failure("p.md::t", "a new error")
+        mem = {"p.md::t": {"hash": "old", "kind": "test", "date": "2026-12-14", "no_fix": True}}
+        self.assertEqual(len(s.screen([f], mem, TODAY, 3)["to_model"]), 1)
+
+    def test_merge_takes_a_no_fix_row_but_not_one_that_lost_its_tag(self):
+        ok = {"failure": {"key": "a"}, "row": {"key": "a", "kind": "content", "fix": False, "files": [],
+                                               "screened": "memory", "no_fix": True}}
+        bad = {"failure": {"key": "b"}, "row": {"key": "b", "kind": "content", "fix": False, "files": [],
+                                                "screened": "memory"}}
+        summary, failures = s.merge({"prescreened": [ok, bad]}, {}, [])
+        self.assertEqual([r["key"] for r in summary["failures"]], ["a"])
+        self.assertEqual(failures, [{"key": "a"}])
 
     def test_cli_round_trip_with_missing_memory(self):
         with tempfile.TemporaryDirectory() as d:
