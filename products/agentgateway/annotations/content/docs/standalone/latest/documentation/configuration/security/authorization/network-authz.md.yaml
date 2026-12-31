@@ -4,7 +4,7 @@ blocks:
 - cffc18a9f1e43fec yaml
 - 8c484f3a85bbd247 yaml
 - 2de671b1cac48dbd yaml
-- 52d2a170c7be7579 yaml
+- e186907d8cd2a3d6 yaml
 - a49202043d9d9605 yaml
 hidden:
 - after:
@@ -254,22 +254,6 @@ hidden:
     echo "✓ Network authorization admitted only the client whose certificate carries the required SPIFFE ID"
     {{< /doc-test >}}
 - after:
-    block: 3
-    fingerprint: 52d2a170c7be7579
-    lang: yaml
-    lines: 1b6c26b3 f9685371 3de9d845 1e791710
-    preview: 'frontendPolicies:'
-  content: |-
-    {{< doc-test paths="network-authz" >}}
-    cat <<'EOF' > config-sni.yaml
-    frontendPolicies:
-      networkAuthorization:
-        rules:
-        - require: 'destination.hostname == "db.internal.example.com"'
-    EOF
-    agentgateway -f config-sni.yaml --validate-only
-    {{< /doc-test >}}
-- after:
     block: 4
     fingerprint: a49202043d9d9605
     lang: yaml
@@ -296,3 +280,19 @@ hidden:
     EOF
     agentgateway -f config-layered.yaml --validate-only
     {{< /doc-test >}}
+- after:
+    fingerprint: 52d2a170c7be7579
+    lang: yaml
+    lines: 1b6c26b3 f9685371 3de9d845 1e791710
+    preview: 'frontendPolicies:'
+  content: |-
+    {{< doc-test paths="network-authz" >}}
+    cat <<'EOF' > config-sni.yaml
+    frontendPolicies:
+      networkAuthorization:
+        rules:
+        - require: 'destination.hostname == "db.internal.example.com"'
+    EOF
+    agentgateway -f config-sni.yaml --validate-only
+    {{< /doc-test >}}
+  status: needs-update

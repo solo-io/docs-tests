@@ -22,48 +22,13 @@ blocks:
 - 85482d3b548132cf sh
 - e24a0e1fe3e9e2f4 yaml
 - f6931a7b2e59dbc5 sh
-- 7eb20b23c2144586
 - cf1c0ed2493cba2a sh
 - 27badc983df1780b txt
-- ab3381d9c8395489 yaml
-- 17616f93f266385a sh
+- 8b8c9ed9e61bcbbb yaml
+- 9e7eee3d2511854e sh
 hidden:
 - after:
-    section: Change the admin address
-    line: bb80f7c90a96623e
-    occurrence: 0
-    words: 663ea1bf ed4561f6 b9776d7d d3ef7de5 75857a45 ae448ac8 4740ae63 a9190076 b9776d7d d3ef7de5 663ea1bf ca978112 4ea5ee68 99262a02 28391d3b 6e862940 b9776d7d 8c6976e5 d80c9bf9 ca978112 4ea5ee68 fa51fd49 b9776d7d f905b195 e6eaea18 8e7fc023 bb0347a4 9f584196 373cb2c6 ea325d76 b9d90628 823412d1 b8d31e85 10c22bcf 187897ce dea7111a aa9e9b5c 24c458cf b9776d7d d3ef7de5 b8d31e85 ca978112 4ea5ee68 fa42bed0 a0af9f86 caf9f906 8fb6d5f3 d3ef7de5 e9b51442
-    block_before:
-      block: 18
-      fingerprint: 85482d3b548132cf
-      lang: sh
-      lines: 85482d3b
-      preview: 'go tool pprof -http=: heap.pprof'
-  content: |-
-    {{< doc-test paths="admin-address" >}}
-    # Install agentgateway binary for tests
-    {{< reuse "agw-docs/snippets/install-agentgateway-binary.md" >}}
-    {{< /doc-test >}}
-- after:
-    block: 21
-    fingerprint: 7eb20b23c2144586
-    lang: ''
-    lines: 7eb20b23
-    preview: INFO app  serving UI at http://localhost:9090/ui
-  content: |-
-    {{< doc-test paths="admin-address" >}}
-    pkill -f "agentgateway -f" 2>/dev/null || true
-    sleep 1
-    cat > /tmp/agw-admin-custom.yaml <<'EOF'
-    config:
-      adminAddr: localhost:9090
-    EOF
-    agentgateway -f /tmp/agw-admin-custom.yaml &
-    AGW_CUSTOM_PID=$!
-    sleep 3
-    {{< /doc-test >}}
-- after:
-    block: 23
+    block: 22
     fingerprint: 27badc983df1780b
     lang: txt
     lines: 27badc98
@@ -87,3 +52,37 @@ hidden:
     test "$ADMIN_DUMP_CODE" = "200"
     kill $AGW_CUSTOM_PID 2>/dev/null || true
     {{< /doc-test >}}
+- after:
+    section: Change the admin address
+    line: bb80f7c90a96623e
+    occurrence: 0
+    words: 663ea1bf ed4561f6 b9776d7d d3ef7de5 75857a45 ae448ac8 4740ae63 a9190076 b9776d7d d3ef7de5 663ea1bf ca978112 4ea5ee68 99262a02 28391d3b 6e862940 b9776d7d 8c6976e5 d80c9bf9 ca978112 4ea5ee68 fa51fd49 b9776d7d f905b195 e6eaea18 8e7fc023 bb0347a4 9f584196 373cb2c6 ea325d76 b9d90628 823412d1 b8d31e85 10c22bcf 187897ce dea7111a aa9e9b5c 24c458cf b9776d7d d3ef7de5 b8d31e85 ca978112 4ea5ee68 fa42bed0 a0af9f86 caf9f906 8fb6d5f3 d3ef7de5 e9b51442
+    block_before:
+      fingerprint: 85482d3b548132cf
+      lang: sh
+      lines: 85482d3b
+      preview: 'go tool pprof -http=: heap.pprof'
+  content: |-
+    {{< doc-test paths="admin-address" >}}
+    # Install agentgateway binary for tests
+    {{< reuse "agw-docs/snippets/install-agentgateway-binary.md" >}}
+    {{< /doc-test >}}
+  status: needs-update
+- after:
+    fingerprint: 7eb20b23c2144586
+    lang: ''
+    lines: 7eb20b23
+    preview: INFO app  serving UI at http://localhost:9090/ui
+  content: |-
+    {{< doc-test paths="admin-address" >}}
+    pkill -f "agentgateway -f" 2>/dev/null || true
+    sleep 1
+    cat > /tmp/agw-admin-custom.yaml <<'EOF'
+    config:
+      adminAddr: localhost:9090
+    EOF
+    agentgateway -f /tmp/agw-admin-custom.yaml &
+    AGW_CUSTOM_PID=$!
+    sleep 3
+    {{< /doc-test >}}
+  status: needs-update

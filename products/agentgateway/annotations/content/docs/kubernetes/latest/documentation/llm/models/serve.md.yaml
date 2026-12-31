@@ -1,9 +1,9 @@
 format: 1
 source: content/docs/kubernetes/latest/documentation/llm/models/serve.md
 blocks:
-- 12f49506459e395e yaml
+- 3e7ba1bb5147586a yaml
 - 7d92cdded1f70633 sh
-- 2b48bb938cfd5a8c json
+- eb0e75a7992d5dc5 json
 - c400d0bd38e55679 sh
 - d13ade6c62874937 sh
 - 452e2e34d9956db4 sh
@@ -18,19 +18,19 @@ blocks:
 - f64ee25a12a74cd9 yaml
 - c622b076f5204243 yaml
 - 0a75a3fb6611868f sh
-- 6da891962ddf1bd8 json
+- c7af2f8255ec7f33 json
 - df96cb6391a2f3f8 json
-- 69e2754bb0356358 sh
-- 9e1177c11539c83d text
+- 424f0befbc04b722 sh
+- 5e39f0f1c57ae0df text
 - 6a6e4741464b41a3 sh
 - 0a75a3fb6611868f sh
-- dac83ec24a2168e8 sh
+- 0e5fbfd1bf609d71 sh
 tags:
 - paths: serve-model
   block: 0
-  fingerprint: 12f49506459e395e
+  fingerprint: 3e7ba1bb5147586a
   lang: yaml
-  lines: 16c71da1 8c67597e cd44d8cd 8c8c4228 89b06424 8af957d1 36184fa5 ddf06799 c10d7538 82601aaa da480536 069de162 5f37c61e c3201545 e83d405d d94df5c7 b5a028c9 56bf9360 e9a46ca1 eef5a849 abc56510
+  lines: 16c71da1 8c67597e cd44d8cd 8c8c4228 89b06424 8af957d1 36184fa5 ddf06799 c10d7538 82601aaa da480536 069de162 5f37c61e c3201545 e83d405d d94df5c7 b5a028c9 56bf9360 453bdfd0 eef5a849 abc56510
   preview: kubectl apply -f- <<EOF
   form:
     attr: paths="serve-model"
@@ -77,7 +77,6 @@ tags:
     only: true
     lead: ' '
 - paths: serve-model-cleanup
-  block: 23
   fingerprint: dac83ec24a2168e8
   lang: sh
   lines: 0c39afe5 bee798d4
@@ -86,20 +85,8 @@ tags:
     attr: paths="serve-model-cleanup"
     only: true
     lead: ' '
+  status: needs-update
 hidden:
-- after:
-    block: 2
-    fingerprint: 2b48bb938cfd5a8c
-    lang: json
-    lines: 2b48bb93
-    preview: '[{"group":"gateway.networking.k8s.io","kind":"HTTPRoute"},{"group":"agentgateway'
-  content: |2-
-       {{< doc-test paths="serve-model" >}}
-       # NOTE: status.listeners[].supportedKinds does not currently advertise
-       # AgentgatewayModel even when the API is enabled and the kind is in
-       # allowedRoutes, so we do not gate on it here. The model-serving checks below
-       # (with their own warmup loops) verify the listener actually serves models.
-       {{< /doc-test >}}
 - after:
     block: 8
     fingerprint: 3286ef74e04ce1e6
@@ -172,30 +159,6 @@ hidden:
        EOF
        {{< /doc-test >}}
 - after:
-    block: 17
-    fingerprint: 6da891962ddf1bd8
-    lang: json
-    lines: 021fb596 d90ae9ee 28e69659 021fb596 f37f6b19 c610d27c 39ce5e84 276d3698 90553106 0907353c 508f5eaa 3b65f02e d627eda8 62ea9660 4eba2574 c0f8d8ad 257a4f5f e52a1813 81bcd5f5 0ccd8800 ab5df625 39d4b54e 7738d670 d10b36aa
-    preview: '{'
-  content: |-
-    {{< doc-test paths="serve-model" >}}
-    # Assert on the raw /v1/models body instead of YAMLTest bodyJsonPath. The OpenAI
-    # catalog expansion now returns a long list, and the model order is not stable.
-    # The wildcard expansion itself is covered by the serving check above.
-    models=""
-    want='{{< reuse "agw-docs/snippets/openai-model.md" >}}'
-    for i in $(seq 1 30); do
-      models=$(curl -sf --max-time 10 "http://${INGRESS_GW_ADDRESS}/v1/models" || true)
-      if jq -e --arg want "$want" '([.data[]?.id] | index("gpt-4") and index($want))' >/dev/null 2>&1 <<<"$models"; then
-        break
-      fi
-      sleep 2
-    done
-    jq -e --arg want "$want" '([.data[]?.id] | index("gpt-4") and index($want))' >/dev/null <<<"$models" \
-      || { echo "FAIL: /v1/models did not list gpt-4 and ${want}"; echo "$models"; exit 1; }
-    echo "model discovery endpoint lists gpt-4 and ${want}"
-    {{< /doc-test >}}
-- after:
     block: 13
     fingerprint: 799b83ef9fbde470
     lang: json
@@ -250,3 +213,40 @@ hidden:
        # The mock LLM ignores credentials; use a placeholder so the Secret is well formed.
        export OPENAI_API_KEY=sk-placeholder
        {{< /doc-test >}}
+- after:
+    block: 17
+    fingerprint: c7af2f8255ec7f33
+    lang: json
+    lines: 021fb596 d90ae9ee 28e69659 021fb596 f37f6b19 c610d27c 535cb8b5 276d3698 b877665b 0907353c 508f5eaa 3b65f02e d627eda8 3981b731 6e809f50 38b82ac3 62ea9660 37e44f98 f1ffb355 257a4f5f e52a1813 81bcd5f5 0ccd8800 ab5df625 39d4b54e 7738d670 d10b36aa
+    preview: '{'
+  content: |-
+    {{< doc-test paths="serve-model" >}}
+    # Assert on the raw /v1/models body instead of YAMLTest bodyJsonPath. The OpenAI
+    # catalog expansion now returns a long list, and the model order is not stable.
+    # The wildcard expansion itself is covered by the serving check above.
+    models=""
+    want='{{< reuse "agw-docs/snippets/openai-model.md" >}}'
+    for i in $(seq 1 30); do
+      models=$(curl -sf --max-time 10 "http://${INGRESS_GW_ADDRESS}/v1/models" || true)
+      if jq -e --arg want "$want" '([.data[]?.id] | index("gpt-4") and index($want))' >/dev/null 2>&1 <<<"$models"; then
+        break
+      fi
+      sleep 2
+    done
+    jq -e --arg want "$want" '([.data[]?.id] | index("gpt-4") and index($want))' >/dev/null <<<"$models" \
+      || { echo "FAIL: /v1/models did not list gpt-4 and ${want}"; echo "$models"; exit 1; }
+    echo "model discovery endpoint lists gpt-4 and ${want}"
+    {{< /doc-test >}}
+- after:
+    fingerprint: 2b48bb938cfd5a8c
+    lang: json
+    lines: 2b48bb93
+    preview: '[{"group":"gateway.networking.k8s.io","kind":"HTTPRoute"},{"group":"agentgateway'
+  content: |2-
+       {{< doc-test paths="serve-model" >}}
+       # NOTE: status.listeners[].supportedKinds does not currently advertise
+       # AgentgatewayModel even when the API is enabled and the kind is in
+       # allowedRoutes, so we do not gate on it here. The model-serving checks below
+       # (with their own warmup loops) verify the listener actually serves models.
+       {{< /doc-test >}}
+  status: needs-update

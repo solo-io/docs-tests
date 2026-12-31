@@ -12,6 +12,11 @@ blocks:
 - e6f29baf0030bc17 sh
 - 46ee9e6efbeaab5d console
 - 714f2d5845a420da sh
+- b226e93792efcb1a yaml
+- 291bd47f5dff4597 sh
+- b581b1a7cf072ca1 sh
+- 9ab84ba3084895b2 console
+- 3902f6f5562b33e0 sh
 - 65d308439540a642 sh
 - 0173469cd93524b0 yaml
 - f6931a7b2e59dbc5 sh
@@ -22,10 +27,13 @@ blocks:
 - f0218381b279109c console
 - ebfadf3adfd368eb sh
 - 142ddb306b53b231 console
+- 8d62cfd77c3fd285 yaml
+- de025c01c272fe0e sh
+- 9ab84ba3084895b2 console
 - 4aff7e1f4b83fe57 sh
 tags:
 - paths: connection-limits
-  block: 11
+  block: 16
   fingerprint: 65d308439540a642
   lang: sh
   lines: 65d30843
@@ -35,7 +43,7 @@ tags:
     only: true
     lead: ' '
 - paths: connection-limits
-  block: 12
+  block: 17
   fingerprint: 0173469cd93524b0
   lang: yaml
   lines: 5953c068 f4a9035a 1b6c26b3 1c31dda0 c6beaf4c 943d11d8 0b02fb9c 2b6bc07a d67b54bf d897654b 41e65779 abc56510
@@ -45,7 +53,7 @@ tags:
     only: true
     lead: ' '
 - paths: connection-limits
-  block: 14
+  block: 19
   fingerprint: d3edfe50536d9a83
   lang: sh
   lines: 40e174a2 9f4607f2 5fbce559 99b6fbb3
@@ -55,7 +63,7 @@ tags:
     only: true
     lead: ' '
 - paths: connection-limits
-  block: 19
+  block: 24
   fingerprint: ebfadf3adfd368eb
   lang: sh
   lines: ebfadf3a
@@ -65,7 +73,7 @@ tags:
     only: true
     lead: ' '
 - paths: connection-limits
-  block: 21
+  block: 29
   fingerprint: 4aff7e1f4b83fe57
   lang: sh
   lines: f1dfdfb1 32ba5d98
@@ -81,11 +89,11 @@ hidden:
     occurrence: 0
     words: 6b86b273 cced28c6 b9776d7d abbea20e af2bdbe1 a172cedc 58296753 d548c5b8 b9776d7d a172cedc b277885e b8d31e85 f8d397a3 ad5f9478 b8d31e85 4d040d3f bc020a35
     block_before:
-      block: 10
-      fingerprint: 714f2d5845a420da
+      block: 15
+      fingerprint: 3902f6f5562b33e0
       lang: sh
-      lines: 714f2d58
-      preview: 'kubectl delete {{< reuse "agw-docs/snippets/policy.md" >}} connection-limits -n '
+      lines: 3902f6f5
+      preview: 'kubectl delete {{< reuse "agw-docs/snippets/policy.md" >}} per-user-concurrency '
   content: |2-
        {{< doc-test paths="connection-limits" >}}
        # WHAT THIS TEST VALIDATES:
@@ -119,7 +127,7 @@ hidden:
        }
        {{< /doc-test >}}
 - after:
-    block: 12
+    block: 17
     fingerprint: 0173469cd93524b0
     lang: yaml
     lines: 5953c068 f4a9035a 1b6c26b3 1c31dda0 c6beaf4c 943d11d8 0b02fb9c 2b6bc07a d67b54bf d897654b 41e65779 abc56510
@@ -132,7 +140,7 @@ hidden:
        wait_http http://localhost:3000/headers
        {{< /doc-test >}}
 - after:
-    block: 15
+    block: 20
     fingerprint: e960cc49e633b107
     lang: console
     lines: c12af9e7 7af6eb00 94ddab78
@@ -154,7 +162,7 @@ hidden:
        fi
        {{< /doc-test >}}
 - after:
-    block: 16
+    block: 21
     fingerprint: 13fcb4217adca6c0
     lang: yaml
     lines: 1b6c26b3 c126c71d 1f1e7868
@@ -177,7 +185,7 @@ hidden:
        sleep 2
        {{< /doc-test >}}
 - after:
-    block: 18
+    block: 23
     fingerprint: f0218381b279109c
     lang: console
     lines: 223ef3e0 af9c151d f1e7e57a
@@ -197,7 +205,7 @@ hidden:
        fi
        {{< /doc-test >}}
 - after:
-    block: 19
+    block: 24
     fingerprint: ebfadf3adfd368eb
     lang: sh
     lines: ebfadf3a

@@ -1,13 +1,17 @@
 format: 1
 source: assets/agw-docs/standalone/setup/ui/launch.md
 blocks:
+- 8b8c9ed9e61bcbbb yaml
 - f6931a7b2e59dbc5 sh
-- bda225860092a297
+- 32ccb70a718a41a2
 - b912323ca067d2c7 sh
 - fcf35cc8fd30f4ca txt
 - d81991507712c321 sh
 - 02e85bf60ada8e8a sh
+- f3a61ad19bbc3026 sh
 - 46ea6c9568be3ebd yaml
+- fb501494b5e49ba1 yaml
+- d013e7f1d377b8db yaml
 hidden:
 - after:
     section: Before you begin
@@ -26,11 +30,11 @@ hidden:
     occurrence: 0
     words: 32d3feda
     block_before:
-      block: 5
-      fingerprint: 02e85bf60ada8e8a
+      block: 7
+      fingerprint: f3a61ad19bbc3026
       lang: sh
-      lines: 02e85bf6
-      preview: open http://localhost:15000/ui
+      lines: 3e55e8eb e886f0b9
+      preview: kubectl port-forward -n {{< reuse "agw-docs/snippets/namespace.md" >}} \
   content: |-
     {{< doc-test paths="ui-standalone-default" >}}
     pkill -f "agentgateway -f" 2>/dev/null || true
