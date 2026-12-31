@@ -12,7 +12,7 @@ hidden:
     # ============================================================================
     # WHAT THIS TEST VALIDATES:
     #   * Step 1-2: with agentgateway running, the CEL playground page is served at
-    #     http://localhost:15000/ui/cel/.
+    #     http://localhost:4000/ui/cel/.
     #   * Step 5, through the API the playground calls rather than the UI: an expression
     #     is evaluated and its result returned.
     #   * "Custom functions loaded from your configuration are available": a function
@@ -54,7 +54,7 @@ hidden:
          echo "$1 did not answer"; return 1
        }
 
-       # The CEL playground page posts to the admin API's CEL endpoint; call it directly.
+       # The CEL playground page posts to the gateway UI's CEL endpoint; call it directly.
        # cel_eval EXPRESSION [DATA_JSON]: print the JSON response {result, error}.
        cel_eval() {
          python3 - "$1" "${2:-null}" <<'PY'
@@ -64,7 +64,7 @@ hidden:
        if data is not None:
            body["data"] = data
        for path in ("/api/cel", "/cel"):
-           req = urllib.request.Request("http://localhost:15000" + path, json.dumps(body).encode(),
+           req = urllib.request.Request("http://localhost:4000" + path, json.dumps(body).encode(),
                                         {"content-type": "application/json"})
            try:
                print(urllib.request.urlopen(req, timeout=10).read().decode())
@@ -92,17 +92,14 @@ hidden:
            }
        gateways:
          default:
-           port: 3000
-       routes:
-       - policies:
-           directResponse:
-             body: "ok"
-             status: 200
+           port: 4000
+       ui: {}
        EOF
        trap 'stop_gateway' EXIT
        start_gateway config.yaml
-       wait_http http://localhost:15000/ui/ 30
-       [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:15000/ui/cel/)" = "200" ]
+       wait_http http://localhost:4000/ui/ 30
+       code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:4000/ui/cel/)
+       [ "$code" = "200" ] || { echo "FAIL: expected CEL playground at /ui/cel/ to serve 200, got $code"; exit 1; }
        cel_expect '1 + 1' 2
        cel_expect '"agentgateway".startsWith("agent")' true
        cel_expect '"/tenants/acme/orders".hasTenantPrefix("acme")' true

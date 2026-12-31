@@ -42,13 +42,15 @@ hidden:
     cat > config.yaml <<'EOF'
     # yaml-language-server: $schema=https://agentgateway.dev/schema/config
     config:
-      adminAddr: localhost:15000
       database:
         url: "sqlite://./data.db?mode=rwc"
       modelCatalog:
       - file: ./costs/catalog.json
+    gateways:
+      default:
+        port: 4000
+    ui: {}
     llm:
-      port: 4000
       models:
       - name: "*"
         provider: openAI
@@ -78,7 +80,7 @@ hidden:
     YAMLTest -f - <<'EOF'
     - name: Costs dashboard page serves
       http:
-        url: "http://localhost:15000/ui/llm/costs"
+        url: "http://localhost:4000/ui/llm/costs"
         method: GET
       source:
         type: local
@@ -87,7 +89,7 @@ hidden:
       retries: 3
     - name: Analytics dashboard page serves
       http:
-        url: "http://localhost:15000/ui/llm/analytics"
+        url: "http://localhost:4000/ui/llm/analytics"
         method: GET
       source:
         type: local
