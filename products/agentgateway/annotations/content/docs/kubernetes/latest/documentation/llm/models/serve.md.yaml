@@ -77,16 +77,29 @@ tags:
     only: true
     lead: ' '
 - paths: serve-model-cleanup
-  fingerprint: dac83ec24a2168e8
+  block: 23
+  fingerprint: 0e5fbfd1bf609d71
   lang: sh
-  lines: 0c39afe5 bee798d4
-  preview: kubectl delete agentgatewaymodel gpt-4 openai-models {{< reuse "agw-docs/snippet
+  lines: 991ae59a bee798d4
+  preview: kubectl delete {{< reuse "agw-docs/snippets/agentgatewaymodel.md" >}} gpt-4 open
   form:
     attr: paths="serve-model-cleanup"
     only: true
     lead: ' '
-  status: needs-update
 hidden:
+- after:
+    block: 2
+    fingerprint: eb0e75a7992d5dc5
+    lang: json
+    lines: eb0e75a7
+    preview: '[{"group":"gateway.networking.k8s.io","kind":"HTTPRoute"},{"group":"{{< reuse "a'
+  content: |2-
+       {{< doc-test paths="serve-model" >}}
+       # NOTE: status.listeners[].supportedKinds does not currently advertise
+       # AgentgatewayModel even when the API is enabled and the kind is in
+       # allowedRoutes, so we do not gate on it here. The model-serving checks below
+       # (with their own warmup loops) verify the listener actually serves models.
+       {{< /doc-test >}}
 - after:
     block: 8
     fingerprint: 3286ef74e04ce1e6
@@ -237,16 +250,3 @@ hidden:
       || { echo "FAIL: /v1/models did not list gpt-4 and ${want}"; echo "$models"; exit 1; }
     echo "model discovery endpoint lists gpt-4 and ${want}"
     {{< /doc-test >}}
-- after:
-    fingerprint: 2b48bb938cfd5a8c
-    lang: json
-    lines: 2b48bb93
-    preview: '[{"group":"gateway.networking.k8s.io","kind":"HTTPRoute"},{"group":"agentgateway'
-  content: |2-
-       {{< doc-test paths="serve-model" >}}
-       # NOTE: status.listeners[].supportedKinds does not currently advertise
-       # AgentgatewayModel even when the API is enabled and the kind is in
-       # allowedRoutes, so we do not gate on it here. The model-serving checks below
-       # (with their own warmup loops) verify the listener actually serves models.
-       {{< /doc-test >}}
-  status: needs-update
