@@ -126,34 +126,3 @@ hidden:
        PY
        stop_agw
        {{< /doc-test >}}
-- after:
-    section: Set up agentgateway
-    line: 559df0c1dd804193
-    occurrence: 1
-    words: 5ca4f385
-    block_before:
-      fingerprint: 39ab82ac9f4b94b4
-      lang: sh
-      lines: 82def27f 3af99526 8e026dfb abc56510 f6931a7b
-      preview: cat > config.yaml <<'EOF'
-  content: |-
-    {{< doc-test paths="claude-code-openai-validate" >}}
-    agentgateway -f config.yaml --validate-only
-    {{< /doc-test >}}
-  status: needs-update
-- after:
-    section: Set up agentgateway
-    line: 559df0c1dd804193
-    occurrence: 3
-    words: 5ca4f385
-    block_before:
-      fingerprint: 39ab82ac9f4b94b4
-      lang: sh
-      lines: 82def27f 3af99526 8e026dfb abc56510 f6931a7b
-      preview: cat > config.yaml <<'EOF'
-  content: |-
-    {{< doc-test paths="claude-code-anthropic-validate" >}}
-    export ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY:-test}"
-    agentgateway -f config.yaml --validate-only
-    {{< /doc-test >}}
-  status: needs-update
